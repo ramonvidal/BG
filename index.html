@@ -22,10 +22,10 @@ header{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(
 .ib:active{transform:scale(.96)}
 #boardWrap{flex:1;min-height:0;position:relative;background:radial-gradient(ellipse at center,#1a2338 0%,#0f1420 75%)}
 #board{width:100%;height:100%;display:block;touch-action:manipulation}
-#bar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel);border-top:1px solid var(--line);min-height:56px}
-#msg{flex:1;font-size:14px;line-height:1.3;min-width:0}
+#bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;background:var(--panel);border-top:1px solid var(--line);min-height:56px}
+#msg{flex:1 1 170px;font-size:14px;line-height:1.3;min-width:0}
 #msg .chip{margin-right:4px}
-#btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
 .ab{background:var(--panel2);border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px;white-space:nowrap}
 .ab.pri{background:var(--acc);color:#1b1b1b}
 .ab.warn{background:#3a2430;color:#ffb3c0}
