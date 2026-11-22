@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0f1420">
+<title>Perímetro: Contrato de Pesquisa</title>
+<style>
+:root{--bg:#0f1420;--panel:#182033;--panel2:#222c46;--line:#2f3a58;--txt:#e8ecf5;--mut:#8f9bb5;--acc:#ffcc4d;--ok:#5ee6a8;--bad:#ff6b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:900px;margin:0 auto}
+header{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:var(--panel);border-bottom:1px solid var(--line)}
+#who{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px;min-width:0}
+#who .dot{width:12px;height:12px;border-radius:50%;flex:none}
+#who .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat{font-size:13px;color:var(--mut);white-space:nowrap;display:flex;align-items:center;gap:3px}
+.stat b{color:var(--txt)}
+.sp{flex:1}
+.ib{background:var(--panel2);border-radius:10px;padding:7px 10px;font-size:13px;font-weight:600}
+.ib:active{transform:scale(.96)}
+#boardWrap{flex:1;min-height:0;position:relative;background:radial-gradient(ellipse at center,#1a2338 0%,#0f1420 75%)}
+#board{width:100%;height:100%;display:block;touch-action:manipulation}
+#bar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel);border-top:1px solid var(--line);min-height:56px}
+#msg{flex:1;font-size:14px;line-height:1.3;min-width:0}
+#msg .chip{margin-right:4px}
+#btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ab{background:var(--panel2);border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.ab.pri{background:var(--acc);color:#1b1b1b}
+.ab.warn{background:#3a2430;color:#ffb3c0}
+.ab.on{background:var(--ok);color:#10261c}
+.ab:disabled{opacity:.35;cursor:default}
+.ab:not(:disabled):active{transform:scale(.96)}
+#market{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 8px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:#121a2b}
+.slot{background:var(--panel);border:2px solid transparent;border-radius:14px;display:flex;flex-direction:column;align-items:center;padding:4px 2px 6px;gap:2px;position:relative;transition:border-color .15s,opacity .15s}
+.slot svg{display:block}
+.slot .mt{width:100%;max-width:84px;height:64px;border-radius:10px;border:2px solid transparent}
+.slot .mk{width:34px;height:34px;border-radius:50%;border:2px solid transparent}
+.slot.sel{border-color:var(--acc)}
+.slot .mt.sel,.slot .mk.sel{border-color:var(--acc);background:rgba(255,204,77,.12)}
+.slot.used{opacity:.35}
+.override .slot{border-style:dashed;border-color:var(--line)}
+.lbl{font-size:10px;color:var(--mut);text-align:center;line-height:1.1;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.spot{fill:rgba(255,204,77,.10);stroke:var(--acc);stroke-width:1.6;stroke-dasharray:4 3;cursor:pointer;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{fill:rgba(255,204,77,.25)}}
+.hl{fill:rgba(94,230,168,.18);stroke:var(--ok);stroke-width:2.4;pointer-events:none;animation:pulse2 1.2s ease-in-out infinite}
+@keyframes pulse2{50%{fill:rgba(94,230,168,.38)}}
+.pend{fill:none;stroke:var(--acc);stroke-width:3;pointer-events:none}
+.ov{position:fixed;inset:0;background:rgba(8,11,18,.86);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.ov.hide{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;max-width:520px;width:100%;max-height:88vh;overflow:auto;-webkit-user-select:text;user-select:text}
+.card h1{margin:0 0 4px;font-size:24px}
+.card h2{margin:0 0 10px;font-size:20px}
+.card h3{margin:14px 0 6px;font-size:15px;color:var(--acc)}
+.card p,.card li{font-size:14px;line-height:1.45;color:#cdd4e4}
+.card ul{padding-left:18px;margin:6px 0}
+.sub{color:var(--mut);font-size:13px;margin:0 0 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.big{flex:1;min-width:110px;background:var(--panel2);border-radius:12px;padding:14px 10px;font-weight:800;font-size:16px}
+.big.pri{background:var(--acc);color:#1b1b1b}
+.legend{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13.5px;line-height:1.35;color:#cdd4e4}
+.legend svg{flex:none}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
+td:first-child,th:first-child{text-align:left}
+tr.tot td{font-weight:800;font-size:15px;color:var(--acc);border-bottom:0}
+#toast{position:fixed;left:50%;bottom:calc(210px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2a3555;color:#fff;padding:9px 14px;border-radius:12px;font-size:14px;font-weight:600;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.4);max-width:90%;text-align:center}
+#toast.show{opacity:1}
+.chip{display:inline-block;vertical-align:middle}
+@media (max-height:640px){.slot .mt{height:52px}.slot .mk{width:28px;height:28px}#bar{min-height:50px;padding:6px 8px}.ab{padding:8px 10px;font-size:13px}}
+@media (max-width:360px){.stat.hide-s{display:none}.ab{padding:8px 9px;font-size:13px}}
+</style>
+</head>
+<body>
+<!-- definições compartilhadas: padrões dos habitats -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="ph0" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#4f86d4"/><rect x="2" y="2" width="8" height="8" rx="1.6" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1"/></pattern>
+    <pattern id="ph1" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#9468d4"/><path d="M1 11V5h4v6M7 11V2h4" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="1.2"/></pattern>
+    <pattern id="ph2" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#86c540"/><circle cx="3" cy="3" r="1.7" fill="rgba(0,0,0,.16)"/><circle cx="9" cy="8.5" r="1.1" fill="rgba(0,0,0,.16)"/></pattern>
+    <pattern id="ph3" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#2bb8a8"/><path d="M6 1.5L8.6 6L6 10.5L3.4 6Z" fill="rgba(255,255,255,.22)"/></pattern>
+    <pattern id="ph4" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#e2873c"/><path d="M0 6Q3 2.5 6 6T12 6" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="1.2"/></pattern>
+  </defs>
+</svg>
+
+<div id="app">
+  <header>
+    <div id="who"><span class="dot"></span><span class="nm"></span></div>
+    <span class="stat" id="stTurn"></span>
+    <span class="stat" id="stCodes"></span>
+    <span class="sp"></span>
+    <button class="ib" id="bScore">Pontos <b id="stPts"></b></button>
+    <button class="ib" id="bRules" aria-label="Regras">?</button>
+    <button class="ib" id="bRestart" aria-label="Reiniciar">↺</button>
+  </header>
+  <div id="boardWrap"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div id="bar"><div id="msg"></div><div id="btns"></div></div>
+  <div id="market"></div>
+</div>
+
+<div class="ov" id="ovSetup">
+  <div class="card">
+    <h1>Perímetro</h1>
+    <p class="sub">Contrato de Pesquisa — mapeie o planeta, posicione a equipe e mantenha todos vivos. A unidade de segurança preferia estar assistindo séries.</p>
+    <p>Quantos jogadores? (mesmo aparelho, passando a vez)</p>
+    <div class="row" id="setupBtns"></div>
+    <div class="row"><button class="big" id="bRules2">Ler as regras</button></div>
+  </div>
+</div>
+
+<div class="ov hide" id="ovRules"><div class="card" id="rulesCard"></div></div>
+<div class="ov hide" id="ovScore"><div class="card" id="scoreCard"></div></div>
+<div class="ov hide" id="ovPass"><div class="card" style="text-align:center" id="passCard"></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ================= DADOS ================= */
+const TURNS = 20;
+const HAB = [
+  {name:"Domo da Base",     color:"#4f86d4"},
+  {name:"Ruínas Alienígenas",color:"#9468d4"},
+  {name:"Pântano Ácido",    color:"#86c540"},
+  {name:"Floresta de Cristal",color:"#2bb8a8"},
+  {name:"Dunas de Ferrugem",color:"#e2873c"},
+];
+const CR = [
+  {name:"Sentinela",       color:"#d7263d", rule:"2 pts por Pesquisador adjacente (máx. 6 por Sentinela)."},
+  {name:"Drone",           color:"#1b84d6", rule:"Conta os Drones sem outro Drone vizinho: 1→2, 2→5, 3→8, 4→12, 5→16, 6→20, 7+→24."},
+  {name:"Pesquisador",     color:"#e89a00", rule:"Cada grupo conectado: 1→2, 2→5, 3→8, 4→12, 5+→15."},
+  {name:"Fera-escavadora", color:"#7b4a2b", rule:"Sua maior linha reta de Feras: 1→1, 2→3, 3→6, 4→10, 5→15 (+5 por Fera extra)."},
+  {name:"Bot de carga",    color:"#4a5d70", rule:"Cada Bot: tipos diferentes de outras criaturas vizinhas: 1→1, 2→3, 3→5, 4→8."},
+];
+const PCOL = ["#ffcc4d","#5ee6a8","#ff7ab6","#7ab8ff"];
+const S = 30;                     // raio do hexágono (unidades SVG)
+const SQ3 = Math.sqrt(3);
+// direções axiais (hex "pointy-top"): índice = lado
+const DIRS = [[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+
+/* ================= ÍCONES ================= */
+const ICON = [
+  c => `<path d="M0-8L7-5.5L6.2 2.5Q4.5 6.8 0 9Q-4.5 6.8-6.2 2.5L-7-5.5Z" fill="#fff"/><rect x="-4.6" y="-3.2" width="9.2" height="2.8" rx="1.2" fill="${c}"/>`,
+  c => `<g stroke="#fff" stroke-width="1.7" fill="none"><path d="M-5-5L5 5M5-5L-5 5"/><circle cx="-5.6" cy="-5.6" r="2.8"/><circle cx="5.6" cy="-5.6" r="2.8"/><circle cx="-5.6" cy="5.6" r="2.8"/><circle cx="5.6" cy="5.6" r="2.8"/></g><circle r="3" fill="#fff"/>`,
+  c => `<circle cy="-4.6" r="3.4" fill="#fff"/><path d="M-6.6 8.6Q-6.6 0.4 0 0.4Q6.6 0.4 6.6 8.6Z" fill="#fff"/>`,
+  c => `<g stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M-6.5-7Q-2.5-1-5.5 7.5"/><path d="M-0.5-8.5Q3.5-1 0.5 8.5"/><path d="M5.5-7Q9.5-1 6.5 7.5"/></g>`,
+  c => `<rect x="-7.2" y="-7.5" width="14.4" height="10.5" rx="2.6" fill="#fff"/><rect x="-4.3" y="-4.8" width="8.6" height="3.2" rx="1.4" fill="${c}"/><circle cx="-4.2" cy="6" r="2.7" fill="#fff"/><circle cx="4.2" cy="6" r="2.7" fill="#fff"/>`,
+];
+function tokenSVG(c,x,y,r){
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="${CR[c].color}" stroke="#fff" stroke-width="${(r*0.13).toFixed(2)}"/>`+
+         `<g transform="translate(${x} ${y}) scale(${(r/12.5).toFixed(3)})">${ICON[c](CR[c].color)}</g>`;
+}
+function chipSVG(x,y,s){ // ícone do "código de override"
+  return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-5" y="-5" width="10" height="10" rx="2" fill="#ffcc4d" stroke="#3b2f00" stroke-width="1"/><path d="M-2.5-1.5h5M-2.5 1.5h3" stroke="#3b2f00" stroke-width="1.2"/><path d="M-5-2h-2M-5 2h-2M5-2h2M5 2h2M-2-5v-2M2-5v-2M-2 5v2M2 5v2" stroke="#ffcc4d" stroke-width="1"/></g>`;
+}
+function chipInline(sz=16){return `<svg class="chip" width="${sz}" height="${sz}" viewBox="-8 -8 16 16">${chipSVG(0,0,1)}</svg>`}
+function tokInline(c,sz=22){return `<svg class="chip" width="${sz}" height="${sz}" viewBox="-13 -13 26 26">${tokenSVG(c,0,0,11.5)}</svg>`}
+function habInline(h,sz=20){return `<svg class="chip" width="${sz}" height="${sz}" viewBox="-11 -11 22 22"><polygon points="${polyStr(hexPts(0,0,10))}" fill="url(#ph${h})" stroke="rgba(0,0,0,.35)"/></svg>`}
+
+/* ================= GEOMETRIA ================= */
+const key=(q,r)=>q+","+r;
+const pix=(q,r)=>[S*SQ3*(q+r/2), S*1.5*r];
+function ptAt(cx,cy,s,deg){const a=deg*Math.PI/180;return [cx+s*Math.cos(a),cy+s*Math.sin(a)]}
+function hexPts(cx,cy,s){const p=[];for(let i=0;i<6;i++)p.push(ptAt(cx,cy,s,60*i-30));return p}
+function polyStr(a){return a.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}
+// habitat em um lado (0..5) considerando a rotação
+function sideHalf(t,s){ if(t.habs.length===1) return 0; return (((s-t.rot)%6)+6)%6 < 3 ? 0 : 1; }
+function sideHab(t,s){ return t.habs[sideHalf(t,s)]; }
+
+function tileSVG(t,cx,cy,s){
+  let g="";
+  if(t.habs.length===1){
+    g+=`<polygon points="${polyStr(hexPts(cx,cy,s))}" fill="url(#ph${t.habs[0]})"/>`;
+  }else{
+    const b=-60*t.rot;
+    const A=[30,-30,-90,-150].map(d=>ptAt(cx,cy,s,b+d));
+    const B=[-150,-210,-270,-330].map(d=>ptAt(cx,cy,s,b+d));
+    g+=`<polygon points="${polyStr(A)}" fill="url(#ph${t.habs[0]})"/><polygon points="${polyStr(B)}" fill="url(#ph${t.habs[1]})"/>`;
+    const L=[ptAt(cx,cy,s,b+30),ptAt(cx,cy,s,b-150)];
+    g+=`<line x1="${L[0][0].toFixed(1)}" y1="${L[0][1].toFixed(1)}" x2="${L[1][0].toFixed(1)}" y2="${L[1][1].toFixed(1)}" stroke="rgba(0,0,0,.25)" stroke-width="1"/>`;
+  }
+  g+=`<polygon points="${polyStr(hexPts(cx,cy,s*0.985))}" fill="none" stroke="rgba(10,14,24,.55)" stroke-width="${(s*0.06).toFixed(1)}"/>`;
+  if(t.token!==null){
+    g+=tokenSVG(t.token,cx,cy,s*0.5);
+  }else{
+    const n=t.allow.length;
+    const pos = n===1?[[0,0]] : n===2?[[-0.3,0],[0.3,0]] : [[0,-0.27],[-0.3,0.24],[0.3,0.24]];
+    const rr = n===1? s*0.3 : s*0.215;
+    g+=`<circle cx="${cx}" cy="${cy}" r="${(s*0.58).toFixed(1)}" fill="rgba(10,14,24,.28)"/>`;
+    t.allow.forEach((c,i)=>{ g+=tokenSVG(c,+(cx+pos[i][0]*s).toFixed(1),+(cy+pos[i][1]*s).toFixed(1),+rr.toFixed(1)); });
+    if(n===1) g+=chipSVG(cx,cy+s*0.6,s*0.034);
+  }
+  return g;
+}
+
+/* ================= UTIL ================= */
+const rnd=n=>Math.floor(Math.random()*n);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const $=id=>document.getElementById(id);
+let toastT=null;
+function toast(m){const t=$("toast");t.innerHTML=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2200)}
+
+/* ================= ESTADO ================= */
+let G=null;
+function makeTile(single){
+  const a=rnd(5); const habs=[a];
+  if(!single){let b;do{b=rnd(5)}while(b===a);habs.push(b)}
+  const n=single?1:(Math.random()<0.4?3:2);
+  const allow=shuffle([0,1,2,3,4]).slice(0,n).sort((x,y)=>x-y);
+  return {habs,rot:rnd(6),allow,token:null,q:0,r:0};
+}
+function drawToken(){ if(!G.bag.length){for(let c=0;c<5;c++)G.bag.push(c);} return G.bag.splice(rnd(G.bag.length),1)[0]; }
+function drawTile(){ return G.deck.pop() || makeTile(Math.random()<0.27); }
+const curP=()=>G.players[G.cur];
+
+function newGame(n){
+  G={n,players:[],deck:[],bag:[],market:[],cur:0,phase:"tile",sel:{tile:null,token:null},pending:null,override:false,tokenType:null,placedKey:null,over:false};
+  for(let i=0;i<130;i++)G.deck.push(makeTile(Math.random()<0.27));
+  for(let c=0;c<5;c++)for(let i=0;i<20;i++)G.bag.push(c);
+  for(let i=0;i<n;i++){
+    const tiles={};
+    const start=[[0,0,true],[1,0,false],[0,1,false]];
+    start.forEach(([q,r,single])=>{const t=makeTile(single);t.q=q;t.r=r;tiles[key(q,r)]=t;});
+    G.players.push({name:n===1?"Você":"Jogador "+(i+1),color:PCOL[i],tiles,codes:0,turns:0});
+  }
+  for(let i=0;i<4;i++)G.market.push({tile:drawTile(),token:drawToken()});
+  checkOverpop(true);
+  $("ovSetup").classList.add("hide");
+  render();
+  if(n>1) showPass();
+}
+
+function checkOverpop(silent){
+  let guard=0;
+  while(G.market.every(s=>s.token===G.market[0].token) && guard<40){
+    G.market.forEach(s=>G.bag.push(s.token));
+    G.market.forEach(s=>s.token=drawToken());
+    guard++;
+  }
+  if(guard&&!silent) toast("4 fichas iguais — fichas do mercado renovadas!");
+}
+
+function validSpots(p){
+  const out=new Map();
+  for(const k in p.tiles){const t=p.tiles[k];
+    for(const d of DIRS){const q=t.q+d[0],r=t.r+d[1],kk=key(q,r); if(!p.tiles[kk]) out.set(kk,[q,r]);}
+  }
+  return [...out.values()];
+}
+function candidates(p,c){ return Object.keys(p.tiles).filter(k=>{const t=p.tiles[k];return t.token===null&&t.allow.includes(c)}); }
+
+/* ================= AÇÕES ================= */
+function onMarket(i,part){
+  if(!G||G.over||G.phase!=="tile")return;
+  if(G.override){
+    if(part==="tile"){ if(G.sel.tile!==i&&G.pending) G.pending.rot=G.market[i].tile.rot; G.sel.tile=i; }
+    else G.sel.token=i;
+  }else{
+    if(G.sel.tile!==i&&G.pending) G.pending.rot=G.market[i].tile.rot;
+    G.sel.tile=i; G.sel.token=i;
+  }
+  render();
+}
+function onSpot(q,r){
+  if(G.sel.tile===null){toast("Primeiro escolha um par no mercado.");return}
+  if(G.pending&&G.pending.q===q&&G.pending.r===r){ rotate(); return; }
+  G.pending={q,r,rot:G.pending?G.pending.rot:G.market[G.sel.tile].tile.rot};
+  render();
+}
+function rotate(){ if(!G.pending)return; G.pending.rot=(G.pending.rot+1)%6; render(); }
+function toggleOverride(){
+  const p=curP();
+  if(!G.override && p.codes<1) return;
+  G.override=!G.override;
+  if(!G.override && G.sel.tile!==G.sel.token){ G.sel.token=G.sel.tile; }
+  render();
+}
+function refreshTokens(){
+  const p=curP(); if(G.phase!=="tile"||p.codes<1)return;
+  p.codes--;
+  G.market.forEach(s=>G.bag.push(s.token));
+  G.market.forEach(s=>s.token=drawToken());
+  checkOverpop();
+  G.override=false;
+  if(G.sel.tile!==null) G.sel.token=G.sel.tile;
+  toast("Fichas renovadas (−1 código)");
+  render();
+}
+function confirmTile(){
+  const p=curP();
+  if(!G.pending||G.sel.tile===null||G.sel.token===null)return;
+  if(G.sel.tile!==G.sel.token){ if(p.codes<1)return; p.codes--; }
+  const t=G.market[G.sel.tile].tile;
+  t.rot=G.pending.rot; t.q=G.pending.q; t.r=G.pending.r;
+  const k=key(t.q,t.r); p.tiles[k]=t; G.placedKey=k;
+  G.tokenType=G.market[G.sel.token].token;
+  G.phase="token"; G.pending=null; G.override=false;
+  render();
+}
+function placeToken(k){
+  const p=curP(),t=p.tiles[k];
+  if(!t||t.token!==null||!t.allow.includes(G.tokenType))return;
+  t.token=G.tokenType;
+  if(t.habs.length===1){p.codes++;toast(`+1 código de override ${chipInline()}`);}
+  finishTurn(false);
+}
+function finishTurn(discard){
+  const p=curP(),m=G.market;
+  m[G.sel.tile].tile=drawTile();
+  if(discard){G.bag.push(G.tokenType);toast("Ficha descartada.");}
+  m[G.sel.token].token=drawToken();
+  p.turns++;
+  G.sel={tile:null,token:null}; G.phase="tile"; G.tokenType=null; G.placedKey=null; G.override=false;
+  checkOverpop();
+  if(G.players.every(pl=>pl.turns>=TURNS)){ G.over=true; render(); setTimeout(()=>showScores(true),500); return; }
+  if(G.n>1){ render(); setTimeout(()=>{G.cur=(G.cur+1)%G.n; render(); showPass();},450); }
+  else render();
+}
+
+/* ================= PONTUAÇÃO ================= */
+const T_PES=[0,2,5,8,12,15], T_DRO=[0,2,5,8,12,16,20,24], T_FER=[0,1,3,6,10,15], T_BOT=[0,1,3,5,8];
+function scoreBase(p){
+  const T=p.tiles, at=(q,r)=>T[key(q,r)], tok=(q,r)=>{const t=at(q,r);return t?t.token:null};
+  const cr=[0,0,0,0,0];
+  const list=c=>Object.values(T).filter(t=>t.token===c);
+  // Sentinelas
+  for(const t of list(0)){ let n=0; for(const d of DIRS) if(tok(t.q+d[0],t.r+d[1])===2) n++; cr[0]+=Math.min(6,2*n); }
+  // Drones isolados
+  let iso=0; for(const t of list(1)){ if(!DIRS.some(d=>tok(t.q+d[0],t.r+d[1])===1)) iso++; }
+  cr[1]= iso<T_DRO.length?T_DRO[iso]:24;
+  // Pesquisadores (grupos)
+  const seen=new Set();
+  for(const t of list(2)){ const k0=key(t.q,t.r); if(seen.has(k0))continue;
+    let size=0; const st=[t]; seen.add(k0);
+    while(st.length){const u=st.pop();size++;for(const d of DIRS){const kk=key(u.q+d[0],u.r+d[1]);const v=T[kk];if(v&&v.token===2&&!seen.has(kk)){seen.add(kk);st.push(v)}}}
+    cr[2]+=T_PES[Math.min(size,5)];
+  }
+  // Feras (maior linha reta)
+  let best=0; const axes=[DIRS[0],DIRS[1],DIRS[5]];
+  for(const t of list(3)) for(const [dq,dr] of axes){
+    if(tok(t.q-dq,t.r-dr)===3) continue;
+    let run=1; while(tok(t.q+dq*run,t.r+dr*run)===3) run++;
+    best=Math.max(best,run);
+  }
+  cr[3]= best<=5?T_FER[best]:15+5*(best-5);
+  // Bots
+  for(const t of list(4)){ const set=new Set(); for(const d of DIRS){const c=tok(t.q+d[0],t.r+d[1]); if(c!==null&&c!==4) set.add(c);} cr[4]+=T_BOT[set.size]; }
+  // Habitats: maior região conectada (union-find nas metades)
+  const par={}; const f=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x};
+  const node=(t,h)=>key(t.q,t.r)+"|"+h;
+  for(const t of Object.values(T)) for(let h=0;h<t.habs.length;h++) par[node(t,h)]=node(t,h);
+  for(const t of Object.values(T)) for(let s=0;s<6;s++){
+    const nb=at(t.q+DIRS[s][0],t.r+DIRS[s][1]); if(!nb)continue;
+    const o=(s+3)%6;
+    if(sideHab(t,s)===sideHab(nb,o)){ const a=f(node(t,sideHalf(t,s))),b=f(node(nb,sideHalf(nb,o))); if(a!==b)par[a]=b; }
+  }
+  const groups={};
+  for(const t of Object.values(T)) for(let h=0;h<t.habs.length;h++){
+    const r=f(node(t,h)); (groups[r]||(groups[r]={hab:t.habs[h],tiles:new Set()})).tiles.add(key(t.q,t.r));
+  }
+  const hab=[0,0,0,0,0];
+  for(const g of Object.values(groups)) hab[g.hab]=Math.max(hab[g.hab],g.tiles.size);
+  return {cr,hab,codes:p.codes};
+}
+function allScores(){
+  const sc=G.players.map(scoreBase);
+  for(const s of sc) s.bonus=[0,0,0,0,0];
+  for(let h=0;h<5;h++){
+    if(G.n===1){ if(sc[0].hab[h]>=7) sc[0].bonus[h]=2; continue; }
+    const mx=Math.max(...sc.map(s=>s.hab[h])); if(mx<=0)continue;
+    const w=sc.filter(s=>s.hab[h]===mx);
+    w.forEach(s=>s.bonus[h]= w.length===1?2:1);
+  }
+  for(const s of sc){
+    s.crT=s.cr.reduce((a,b)=>a+b,0); s.habT=s.hab.reduce((a,b)=>a+b,0)+s.bonus.reduce((a,b)=>a+b,0);
+    s.total=s.crT+s.habT+s.codes;
+  }
+  return sc;
+}
+
+/* ================= RENDER ================= */
+function render(){ if(!G)return; renderHeader(); renderBoard(); renderBar(); renderMarket(); }
+function renderHeader(){
+  const p=curP(), sc=allScores()[G.cur];
+  document.querySelector("#who .dot").style.background=p.color;
+  document.querySelector("#who .nm").textContent=p.name;
+  $("stTurn").innerHTML=`Turno <b>${Math.min(p.turns+1,TURNS)}</b>/${TURNS}`;
+  $("stCodes").innerHTML=`${chipInline(15)}<b>${p.codes}</b>`;
+  $("stPts").textContent=sc.total;
+}
+function renderBoard(){
+  const p=curP(), svg=$("board");
+  let out="", xs=[], ys=[];
+  const cand = G.phase==="token" ? new Set(candidates(p,G.tokenType)) : new Set();
+  for(const k in p.tiles){
+    const t=p.tiles[k], [x,y]=pix(t.q,t.r); xs.push(x); ys.push(y);
+    const c=cand.has(k);
+    out+=`<g ${c?`data-k="${k}" style="cursor:pointer"`:""}>${tileSVG(t,x,y,S)}${c?`<polygon class="hl" points="${polyStr(hexPts(x,y,S*0.93))}"/>`:""}${k===G.placedKey&&!c?`<polygon class="pend" style="stroke:rgba(255,204,77,.55)" points="${polyStr(hexPts(x,y,S*0.95))}"/>`:""}</g>`;
+  }
+  if(G.phase==="tile"&&!G.over){
+    for(const [q,r] of validSpots(p)){
+      const [x,y]=pix(q,r); xs.push(x); ys.push(y);
+      if(G.pending&&G.pending.q===q&&G.pending.r===r&&G.sel.tile!==null){
+        const t=Object.assign({},G.market[G.sel.tile].tile,{rot:G.pending.rot,token:null});
+        out+=`<g data-spot="${q},${r}" style="cursor:pointer">${tileSVG(t,x,y,S)}<polygon class="pend" points="${polyStr(hexPts(x,y,S*0.95))}"/></g>`;
+      }else{
+        out+=`<polygon class="spot" data-spot="${q},${r}" points="${polyStr(hexPts(x,y,S*0.9))}"/>`;
+      }
+    }
+  }
+  const pad=S*1.15;
+  let x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;
+  const minW=S*9,minH=S*8;
+  if(x1-x0<minW){const c=(x0+x1)/2;x0=c-minW/2;x1=c+minW/2}
+  if(y1-y0<minH){const c=(y0+y1)/2;y0=c-minH/2;y1=c+minH/2}
+  svg.setAttribute("viewBox",`${x0.toFixed(1)} ${y0.toFixed(1)} ${(x1-x0).toFixed(1)} ${(y1-y0).toFixed(1)}`);
+  svg.setAttribute("preserveAspectRatio","xMidYMid meet");
+  svg.innerHTML=out;
+}
+function btn(label,fn,cls="",dis=false){return {label,fn,cls,dis}}
+function renderBar(){
+  const p=curP(), msg=$("msg"), box=$("btns"); const B=[];
+  if(G.over){ msg.innerHTML="Fim de jogo!"; B.push(btn("Ver placar",()=>showScores(true),"pri")); }
+  else if(G.phase==="tile"){
+    if(G.sel.tile===null||G.sel.token===null){
+      msg.innerHTML = G.override ? "Override: toque numa <b>peça</b> e numa <b>ficha</b> de pares diferentes." : "Escolha um par no mercado.";
+    }else if(!G.pending){
+      msg.innerHTML=`Toque num espaço <span style="color:var(--acc)">destacado</span> para colocar a peça.`;
+    }else{
+      msg.innerHTML=`Toque na peça para girar. Depois confirme.`;
+    }
+    B.push(btn(G.override?"Override ✓":"Override "+chipInline(14),toggleOverride,G.override?"on":"",!G.override&&p.codes<1));
+    B.push(btn("Renovar fichas",refreshTokens,"",p.codes<1||G.override));
+    if(G.pending){ B.push(btn("↻",rotate)); B.push(btn("Confirmar",confirmTile,"pri",G.sel.token===null)); }
+  }else{
+    const c=G.tokenType, n=candidates(p,c).length;
+    msg.innerHTML = n ? `${tokInline(c)} Coloque <b>${CR[c].name}</b> numa peça verde (opcional).`
+                      : `${tokInline(c)} Nenhuma peça aceita <b>${CR[c].name}</b>. A ficha será descartada.`;
+    B.push(btn(n?"Descartar ficha":"Descartar e passar",()=>finishTurn(true),n?"warn":"pri"));
+  }
+  box.innerHTML="";
+  B.forEach(b=>{const e=document.createElement("button");e.className="ab "+b.cls;e.innerHTML=b.label;e.disabled=b.dis;e.onclick=b.fn;box.appendChild(e)});
+}
+function renderMarket(){
+  const mk=$("market"); mk.classList.toggle("override",G.override);
+  let h="";
+  G.market.forEach((s,i)=>{
+    const st=G.sel.tile===i, sk=G.sel.token===i, both=st&&sk&&!G.override;
+    const used = G.phase==="token" && (st||sk);
+    const t=Object.assign({},s.tile,{token:null, rot:(st&&G.pending)?G.pending.rot:s.tile.rot});
+    const habTxt = s.tile.habs.map(x=>HAB[x].name.split(" ")[0]).join("/");
+    h+=`<div class="slot ${both?"sel":""} ${used?"used":""}" data-i="${i}">
+      <svg class="mt ${G.override&&st?"sel":""}" data-part="tile" viewBox="-31 -31 62 62">${tileSVG(t,0,0,30)}</svg>
+      <div class="lbl">${habTxt}</div>
+      <svg class="mk ${G.override&&sk?"sel":""}" data-part="token" viewBox="-13 -13 26 26">${tokenSVG(s.token,0,0,11.5)}</svg>
+    </div>`;
+  });
+  mk.innerHTML=h;
+}
+
+/* ================= TELAS ================= */
+function showPass(){
+  const p=curP();
+  $("passCard").innerHTML=`<p class="sub">Passe o aparelho para</p><h2 style="color:${p.color};font-size:28px">${p.name}</h2>
+    <p>Turno ${p.turns+1} de ${TURNS} · ${chipInline()} ${p.codes} código(s)</p>
+    <div class="row"><button class="big pri" id="bGo">Estou pronto</button></div>`;
+  $("ovPass").classList.remove("hide");
+  $("bGo").onclick=()=>$("ovPass").classList.add("hide");
+}
+function showScores(final){
+  const sc=allScores();
+  let h=`<h2>${final?"Fim do contrato!":"Pontuação atual"}</h2>`;
+  if(final){
+    const mx=Math.max(...sc.map(s=>s.total)); const w=G.players.filter((p,i)=>sc[i].total===mx).map(p=>p.name);
+    h+= G.n===1 ? `<p class="sub">Você terminou com <b style="color:var(--acc)">${mx}</b> pontos. ${mx>=95?"Contrato exemplar — a equipe sobreviveu!":mx>=80?"Bom trabalho, unidade.":"A seguradora vai querer conversar..."}</p>`
+                : `<p class="sub">Vencedor: <b style="color:var(--acc)">${w.join(" e ")}</b> com ${mx} pontos.</p>`;
+  }
+  h+=`<table><tr><th></th>${G.players.map(p=>`<th style="color:${p.color}">${p.name}</th>`).join("")}</tr>`;
+  CR.forEach((c,i)=>{h+=`<tr><td>${tokInline(i,18)} ${c.name}</td>${sc.map(s=>`<td>${s.cr[i]}</td>`).join("")}</tr>`});
+  HAB.forEach((hb,i)=>{h+=`<tr><td>${habInline(i,16)} ${hb.name}</td>${sc.map(s=>`<td>${s.hab[i]}${s.bonus[i]?` <span style="color:var(--ok)">+${s.bonus[i]}</span>`:""}</td>`).join("")}</tr>`});
+  h+=`<tr><td>${chipInline()} Códigos</td>${sc.map(s=>`<td>${s.codes}</td>`).join("")}</tr>`;
+  h+=`<tr class="tot"><td>Total</td>${sc.map(s=>`<td>${s.total}</td>`).join("")}</tr></table>`;
+  h+=`<div class="row">${final?`<button class="big pri" id="bAgain">Jogar de novo</button><button class="big" id="bClose">Ver tabuleiros</button>`:`<button class="big pri" id="bClose">Fechar</button>`}</div>`;
+  if(final && G.n>1) h+=`<div class="row">${G.players.map((p,i)=>`<button class="big" data-view="${i}" style="color:${p.color}">${p.name}</button>`).join("")}</div>`;
+  $("scoreCard").innerHTML=h; $("ovScore").classList.remove("hide");
+  $("bClose").onclick=()=>$("ovScore").classList.add("hide");
+  if(final){
+    $("bAgain").onclick=()=>{$("ovScore").classList.add("hide");$("ovSetup").classList.remove("hide")};
+    $("scoreCard").querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{G.cur=+b.dataset.view;render();$("ovScore").classList.add("hide")});
+  }
+}
+function showRules(){
+  $("rulesCard").innerHTML=`<h2>Como jogar</h2>
+  <p>Você mapeia uma zona de pesquisa num planeta hostil. Cada jogador tem <b>${TURNS} turnos</b> e começa com 3 peças.</p>
+  <h3>Seu turno</h3>
+  <ul>
+   <li>Toque num <b>par</b> do mercado (peça + ficha).</li>
+   <li>Toque num espaço <span style="color:var(--acc)">destacado</span>, vizinho ao seu mapa. Toque de novo na peça (ou em ↻) para girar e depois em <b>Confirmar</b>.</li>
+   <li>Se quiser, coloque a ficha numa peça <b>vazia</b> que mostre aquela criatura (as peças possíveis ficam verdes). Se não houver nenhuma, a ficha é descartada.</li>
+   <li>Se as 4 fichas do mercado forem iguais, elas são renovadas automaticamente.</li>
+  </ul>
+  <h3>${chipInline()} Códigos de override</h3>
+  <p>Ganhe 1 ao colocar uma criatura numa peça de <b>habitat único</b> (marcada com o chip). Gaste 1 para <b>Override</b> (pegar peça e ficha de pares diferentes) ou para <b>Renovar fichas</b> do mercado. Cada código que sobrar vale 1 ponto no fim.</p>
+  <h3>Criaturas</h3>
+  ${CR.map((c,i)=>`<div class="legend">${tokInline(i,26)}<div><b>${c.name}</b>: ${c.rule}</div></div>`).join("")}
+  <h3>Habitats</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:6px 12px">${HAB.map((h,i)=>`<span class="legend">${habInline(i,20)} ${h.name}</span>`).join("")}</div>
+  <p>Sua <b>maior região contínua</b> de cada habitat vale 1 pt por peça (os lados que se tocam precisam ter o mesmo habitat). A maior região entre os jogadores ganha <b>+2</b> (empate: +1 para cada um). No solo, uma região com 7 ou mais peças vale +2.</p>
+  <div class="row"><button class="big pri" id="bRulesOk">Entendi</button></div>`;
+  $("ovRules").classList.remove("hide");
+  $("bRulesOk").onclick=()=>$("ovRules").classList.add("hide");
+}
+
+/* ================= EVENTOS ================= */
+$("board").addEventListener("click",e=>{
+  if(!G||G.over)return;
+  const el=e.target.closest("[data-spot],[data-k]"); if(!el)return;
+  if(el.dataset.spot&&G.phase==="tile"){const [q,r]=el.dataset.spot.split(",").map(Number);onSpot(q,r);}
+  else if(el.dataset.k&&G.phase==="token") placeToken(el.dataset.k);
+});
+$("market").addEventListener("click",e=>{
+  const s=e.target.closest(".slot"); if(!s)return;
+  const part=e.target.closest("[data-part]");
+  onMarket(+s.dataset.i, part?part.dataset.part:"tile");
+});
+$("bScore").onclick=()=>G&&showScores(false);
+$("bRules").onclick=showRules; $("bRules2").onclick=showRules;
+$("bRestart").onclick=()=>{ if(!G||confirm("Reiniciar a partida?")){ $("ovScore").classList.add("hide"); $("ovPass").classList.add("hide"); $("ovSetup").classList.remove("hide"); } };
+$("setupBtns").innerHTML=[1,2,3,4].map(n=>`<button class="big ${n===1?"pri":""}" data-n="${n}">${n===1?"Solo":n+" jogadores"}</button>`).join("");
+$("setupBtns").querySelectorAll("button").forEach(b=>b.onclick=()=>newGame(+b.dataset.n));
+</script>
+</body>
+</html>
