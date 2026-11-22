@@ -59,6 +59,26 @@ header{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .big{flex:1;min-width:110px;background:var(--panel2);border-radius:12px;padding:14px 10px;font-weight:800;font-size:16px}
 .big.hide{display:none}
+.gx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.gx.one{grid-template-columns:1fr}
+.ex{background:#141b2c;border-radius:12px;padding:6px 6px 8px;text-align:center;border:2px solid var(--line)}
+.ex.ok{border-color:var(--ok)} .ex.bad{border-color:var(--bad)}
+.ex svg{width:100%;height:118px;display:block}
+.ex .cap{font-size:12.5px;color:#cdd4e4;line-height:1.25;margin-top:2px}
+.ex .pts{font-weight:800;font-size:16px;margin-top:2px}
+.ex.ok .pts{color:var(--ok)} .ex.bad .pts{color:var(--bad)}
+.gtxt{background:#ff3b6b;color:#fff;border-radius:14px;padding:11px 13px;font-weight:600;line-height:1.45;font-size:14.5px}
+.gtxt b{font-weight:800}
+.gtab{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.gtab span{background:rgba(255,255,255,.2);border-radius:8px;padding:3px 7px;font-weight:800;font-size:13px}
+.ghead{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.ghead h2{margin:0}
+.gnav{display:flex;align-items:center;gap:8px;margin-top:12px}
+.gnav .big{padding:12px 8px}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:10px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--acc)}
+.clk td:first-child{cursor:pointer;text-decoration:underline dotted var(--mut)}
 #coach{position:fixed;inset:0;z-index:15;pointer-events:none}
 #coach.block{pointer-events:auto;background:rgba(8,11,18,.5)}
 .c-ring{position:fixed;border:3px solid #ff3b6b;border-radius:14px;box-shadow:0 0 0 3px rgba(255,255,255,.6);pointer-events:none;animation:cring 1.2s ease-in-out infinite}
@@ -96,6 +116,7 @@ tr.tot td{font-weight:800;font-size:15px;color:var(--acc);border-bottom:0}
     <pattern id="ph2" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#86c540"/><circle cx="3" cy="3" r="1.7" fill="rgba(0,0,0,.16)"/><circle cx="9" cy="8.5" r="1.1" fill="rgba(0,0,0,.16)"/></pattern>
     <pattern id="ph3" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#2bb8a8"/><path d="M6 1.5L8.6 6L6 10.5L3.4 6Z" fill="rgba(255,255,255,.22)"/></pattern>
     <pattern id="ph4" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#e2873c"/><path d="M0 6Q3 2.5 6 6T12 6" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="1.2"/></pattern>
+    <pattern id="ph5" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#3b4660"/><circle cx="6" cy="6" r="0.9" fill="rgba(255,255,255,.12)"/></pattern>
   </defs>
 </svg>
 
@@ -124,11 +145,12 @@ tr.tot td{font-weight:800;font-size:15px;color:var(--acc);border-bottom:0}
     <div class="row" id="aiBtns"></div>
     <h3>Mesmo aparelho, passando a vez</h3>
     <div class="row" id="setupBtns"></div>
-    <div class="row"><button class="big" id="bRules2">Ler as regras</button><button class="big hide" id="bResume">Voltar à partida</button></div>
+    <div class="row"><button class="big" id="bRules2">Ler as regras</button><button class="big" id="bGuide2">Como pontuar</button><button class="big hide" id="bResume">Voltar à partida</button></div>
   </div>
 </div>
 
 <div class="ov hide" id="ovRules"><div class="card" id="rulesCard"></div></div>
+<div class="ov hide" id="ovGuide" style="z-index:22"><div class="card" id="guideCard"></div></div>
 <div class="ov hide" id="ovScore"><div class="card" id="scoreCard"></div></div>
 <div class="ov hide" id="ovPass"><div class="card" style="text-align:center" id="passCard"></div></div>
 <div id="coach"></div>
@@ -202,7 +224,7 @@ function tileSVG(t,cx,cy,s){
   g+=`<polygon points="${polyStr(hexPts(cx,cy,s*0.985))}" fill="none" stroke="rgba(10,14,24,.55)" stroke-width="${(s*0.06).toFixed(1)}"/>`;
   if(t.token!==null){
     g+=tokenSVG(t.token,cx,cy,s*0.5);
-  }else{
+  }else if(t.allow.length){
     const n=t.allow.length;
     const pos = n===1?[[0,0]] : n===2?[[-0.3,0],[0.3,0]] : [[0,-0.27],[-0.3,0.24],[0.3,0.24]];
     const rr = n===1? s*0.3 : s*0.215;
@@ -629,20 +651,23 @@ function showScores(final){
                 : `<p class="sub">Vencedor: <b style="color:var(--acc)">${w.join(" e ")}</b> com ${mx} pontos.</p>`;
   }
   h+=`<table><tr><th></th>${G.players.map(p=>`<th style="color:${p.color}">${p.name}</th>`).join("")}</tr>`;
-  CR.forEach((c,i)=>{h+=`<tr><td>${tokInline(i,18)} ${c.name}</td>${sc.map(s=>`<td>${s.cr[i]}</td>`).join("")}</tr>`});
-  HAB.forEach((hb,i)=>{h+=`<tr><td>${habInline(i,16)} ${hb.name}</td>${sc.map(s=>`<td>${s.hab[i]}${s.bonus[i]?` <span style="color:var(--ok)">+${s.bonus[i]}</span>`:""}</td>`).join("")}</tr>`});
-  h+=`<tr><td>${chipInline()} Códigos</td>${sc.map(s=>`<td>${s.codes}</td>`).join("")}</tr>`;
+  CR.forEach((c,i)=>{h+=`<tr class="clk" data-g="cr${i}"><td>${tokInline(i,18)} ${c.name}</td>${sc.map(s=>`<td>${s.cr[i]}</td>`).join("")}</tr>`});
+  HAB.forEach((hb,i)=>{h+=`<tr class="clk" data-g="hab"><td>${habInline(i,16)} ${hb.name}</td>${sc.map(s=>`<td>${s.hab[i]}${s.bonus[i]?` <span style="color:var(--ok)">+${s.bonus[i]}</span>`:""}</td>`).join("")}</tr>`});
+  h+=`<tr class="clk" data-g="codes"><td>${chipInline()} Códigos</td>${sc.map(s=>`<td>${s.codes}</td>`).join("")}</tr>`;
   h+=`<tr class="tot"><td>Total</td>${sc.map(s=>`<td>${s.total}</td>`).join("")}</tr></table>`;
+  h+=`<p class="sub" style="margin:8px 0 0">Toque no nome de uma linha para ver como ela pontua.</p>`;
   h+=`<div class="row">${final?`<button class="big pri" id="bAgain">Jogar de novo</button><button class="big" id="bClose">Fechar</button>`:`<button class="big pri" id="bClose">Fechar</button>`}</div>`;
   if(G.n>1 && (final || !curP().ai)) h+=`<p class="sub" style="margin:12px 0 0">Ver o mapa de:</p><div class="row" style="margin-top:6px">${G.players.map((p,i)=>`<button class="big" data-view="${i}" style="color:${p.color}">${p.name}</button>`).join("")}</div>`;
   $("scoreCard").innerHTML=h; $("ovScore").classList.remove("hide");
   $("bClose").onclick=()=>$("ovScore").classList.add("hide");
   if(final) $("bAgain").onclick=()=>{$("ovScore").classList.add("hide");$("bResume").classList.add("hide");$("ovSetup").classList.remove("hide")};
+  $("scoreCard").querySelectorAll("[data-g]").forEach(r=>r.onclick=()=>showGuide(GUIDE.findIndex(g=>g.id===r.dataset.g)));
   $("scoreCard").querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{
     const i=+b.dataset.view; G.view=(!G.over&&i===G.cur)?null:i; render(); $("ovScore").classList.add("hide"); });
 }
 function showRules(){
   $("rulesCard").innerHTML=`<h2>Como jogar</h2>
+  <div class="row" style="margin:6px 0 4px"><button class="big pri" id="bRulesGuide">Como pontuar — exemplos desenhados</button></div>
   <p>Você mapeia uma zona de pesquisa num planeta hostil. Cada jogador tem <b>${TURNS} turnos</b> e começa com 3 peças.</p>
   <h3>Seu turno</h3>
   <ul>
@@ -661,12 +686,82 @@ function showRules(){
   <div class="row"><button class="big pri" id="bRulesOk">Entendi</button></div>`;
   $("ovRules").classList.remove("hide");
   $("bRulesOk").onclick=()=>$("ovRules").classList.add("hide");
+  $("bRulesGuide").onclick=()=>showGuide(0);
+}
+
+/* ================= GUIA DE PONTUAÇÃO ================= */
+const NEU=5; // terreno neutro (cinza), só para os desenhos de exemplo
+const X=(q,r,token=null,o={})=>Object.assign({q,r,habs:[NEU],rot:0,allow:[],token},o);
+const tab=a=>`<div class="gtab">${a.map(x=>`<span>${x}</span>`).join("")}</div>`;
+const GUIDE=[
+  {id:"intro",title:"Como você faz pontos",
+   text:`No fim das 20 vezes, sua pontuação soma três coisas:<br><b>1. Criaturas</b>: cada tipo pontua de um jeito diferente.<br><b>2. Terrenos</b>: sua maior área de cada cor.<br><b>3. Códigos</b> que sobrarem: 1 ponto cada.<br><br>Nas próximas páginas, cada regra tem um exemplo <b style="color:#c8ffe6">bom ✓</b> e um <b style="color:#ffe0e5">ruim ✗</b>.`,
+   ex:[]},
+  {id:"cr2",c:2,title:"Pesquisador",
+   text:`Pesquisadores encostados formam um <b>grupo</b>. Cada grupo pontua pelo tamanho. <b>Mantenha-os juntos!</b>`+tab(["1 → 2","2 → 5","3 → 8","4 → 12","5+ → 15"]),
+   ex:[{ok:1,cap:"3 juntos: um grupo de 3",tiles:[X(0,0,2),X(1,0,2),X(0,1,2)]},
+       {ok:0,cap:"3 separados: 2 + 2 + 2",tiles:[X(0,0,2),X(1,0),X(2,0,2),X(0,1),X(1,1),X(0,2,2)]}]},
+  {id:"cr0",c:0,title:"Sentinela",
+   text:`Cada Sentinela ganha <b>2 pontos por Pesquisador encostado</b> nela (no máximo 6). Sentinela sem Pesquisador por perto não vale nada.`+tab(["0 → 0","1 → 2","2 → 4","3+ → 6"]),
+   ex:[{ok:1,cap:"3 Pesquisadores encostados",tiles:[X(0,0,0),X(1,0,2),X(-1,0,2),X(0,1,2)]},
+       {ok:0,cap:"Nenhum Pesquisador perto",tiles:[X(0,0,0),X(1,0,1),X(-1,0,4),X(0,1)]}]},
+  {id:"cr1",c:1,title:"Drone",
+   text:`Só contam os Drones <b>sem outro Drone encostado</b>. Espalhe-os pelo mapa: quanto mais Drones isolados, mais pontos.`+tab(["1 → 2","2 → 5","3 → 8","4 → 12","5 → 16","6 → 20","7+ → 24"]),
+   ex:[{ok:1,cap:"3 Drones afastados",tiles:[X(0,0,1),X(1,0),X(2,0,1),X(0,1),X(1,1),X(0,2,1)]},
+       {ok:0,cap:"3 Drones encostados",tiles:[X(0,0,1),X(1,0,1),X(0,1,1)]}]},
+  {id:"cr3",c:3,title:"Fera-escavadora",
+   text:`Feras pontuam em <b>linha reta</b>, em qualquer uma das 3 direções do hexágono. Cada linha pontua pelo tamanho. Cada Fera conta em uma linha só, e Fera fora de linha vale 0.`+tab(["2 → 3","3 → 6","4 → 10","5 → 15","+5 por Fera a mais"]),
+   ex:[{ok:1,cap:"3 em linha reta",tiles:[X(0,0,3),X(1,0,3),X(2,0,3)]},
+       {ok:0,cap:"3 em triângulo: só 1 par conta",tiles:[X(0,0,3),X(1,0,3),X(0,1,3)]}]},
+  {id:"cr4",c:4,title:"Bot de carga",
+   text:`Cada Bot conta quantos <b>tipos diferentes</b> de outras criaturas estão encostados nele. Repetir o mesmo tipo não ajuda.`+tab(["1 tipo → 1","2 → 3","3 → 5","4 → 8"]),
+   ex:[{ok:1,cap:"3 tipos diferentes",tiles:[X(0,0,4),X(1,0,2),X(-1,0,0),X(0,1,1)]},
+       {ok:0,cap:"3 do mesmo tipo",tiles:[X(0,0,4),X(1,0,2),X(-1,0,2),X(0,1,2)]}]},
+  {id:"hab",h:0,title:"Terrenos (cores)",
+   text:`Para cada cor, conta só a sua <b>maior área ligada</b>: 1 ponto por peça. Duas peças só se ligam se o <b>lado que se toca tiver a mesma cor</b>. Por isso girar a peça faz diferença!<br><br><b>Bônus:</b> quem tiver a maior área de uma cor ganha +2 (empate: +1 cada). No solo, uma área com 7 ou mais peças ganha +2.`,
+   ex:[{ok:1,cap:"Lado azul virado para o azul",tiles:[X(0,0,null,{habs:[0]}),X(0,1,null,{habs:[0]}),X(1,0,null,{habs:[0,4],rot:3})]},
+       {ok:0,cap:"Mesma peça, girada errado",tiles:[X(0,0,null,{habs:[0]}),X(0,1,null,{habs:[0]}),X(1,0,null,{habs:[0,4],rot:0})]}]},
+  {id:"codes",title:"Códigos de override",
+   text:`Peças com o <b>chip dourado</b> têm uma cor só. Pôr uma criatura nelas dá <b>1 código</b>.<br>Use um código para <b>Override</b> (pegar a peça de um par e a criatura de outro) ou para <b>Renovar fichas</b>. Os códigos que sobrarem valem <b>1 ponto cada</b> no final.`,
+   ex:[{ok:1,cap:"Peça com chip dourado",pts:"aceita 1 criatura",tiles:[X(0,0,null,{habs:[3],allow:[2]})]},
+       {ok:1,cap:"Criatura colocada nela",pts:"+1 código",tiles:[X(0,0,2,{habs:[3],allow:[2]})]}]},
+];
+function exampleSVG(tiles){
+  const xs=[],ys=[]; let g="";
+  for(const t of tiles){const [x,y]=pix(t.q,t.r);xs.push(x);ys.push(y);g+=tileSVG(t,x,y,S);}
+  const pad=S*1.05, x0=Math.min(...xs)-pad, y0=Math.min(...ys)-pad, w=Math.max(...xs)+pad-x0, h=Math.max(...ys)+pad-y0;
+  return `<svg viewBox="${x0} ${y0} ${w} ${h}" preserveAspectRatio="xMidYMid meet">${g}</svg>`;
+}
+function examplePts(page,ex){
+  if(ex.pts) return ex.pts;
+  const tiles={}; ex.tiles.forEach(t=>tiles[key(t.q,t.r)]=Object.assign({},t));
+  const sb=scoreBase({tiles,codes:0});
+  const v = page.c!==undefined ? sb.cr[page.c] : sb.hab[page.h];
+  return `= ${v} ponto${v===1?"":"s"}`;
+}
+function showGuide(i){
+  i=Math.max(0,Math.min(GUIDE.length-1,i|0));
+  const pg=GUIDE[i];
+  const icon = pg.c!==undefined ? tokInline(pg.c,30) : pg.h!==undefined ? habInline(pg.h,28) : pg.id==="codes" ? chipInline(26) : "";
+  let h=`<p class="sub" style="margin:0 0 6px">Como pontuar · ${i+1} de ${GUIDE.length}</p><div class="ghead">${icon}<h2>${pg.title}</h2></div>`;
+  if(pg.ex.length) h+=`<div class="gx">${pg.ex.map(e=>`<div class="ex ${e.ok?"ok":"bad"}">${exampleSVG(e.tiles)}<div class="cap">${e.ok?"✓":"✗"} ${e.cap}</div><div class="pts">${examplePts(pg,e)}</div></div>`).join("")}</div>`;
+  h+=`<div class="gtxt">${pg.text}</div>`;
+  h+=`<div class="dots">${GUIDE.map((_,j)=>`<i class="${j===i?"on":""}"></i>`).join("")}</div>`;
+  h+=`<div class="gnav"><button class="big" id="gPrev" ${i===0?"disabled style='opacity:.35'":""}>‹ Anterior</button>`+
+     (i<GUIDE.length-1?`<button class="big pri" id="gNext">Próximo ›</button>`:`<button class="big pri" id="gDone">Entendi</button>`)+`</div>`+
+     `<div class="row" style="margin-top:8px"><button class="big" id="gClose" style="padding:10px">Fechar</button></div>`;
+  $("guideCard").innerHTML=h; $("ovGuide").classList.remove("hide"); $("guideCard").scrollTop=0;
+  $("gPrev").onclick=()=>showGuide(i-1);
+  if($("gNext")) $("gNext").onclick=()=>showGuide(i+1);
+  const close=()=>$("ovGuide").classList.add("hide");
+  if($("gDone")) $("gDone").onclick=close;
+  $("gClose").onclick=close;
 }
 
 /* ================= TUTORIAL ================= */
 const TIPS=[
   {t:["#bScore"],x:"Boa, sua primeira vez acabou! Seus <b>pontos</b> aparecem aqui. Toque nesse botão a qualquer momento para ver o placar detalhado."},
-  {t:["#bRules"],x:"Cada criatura pontua de um jeito. Ex.: <b>Pesquisadores</b> gostam de ficar juntos, e <b>Sentinelas</b> ganham pontos ao lado deles. Toque em <b>?</b> para ver todas as regras."},
+  {t:["#bRules"],x:"Cada criatura pontua de um jeito. Ex.: <b>Pesquisadores</b> gostam de ficar juntos, e <b>Sentinelas</b> ganham pontos ao lado deles. Toque em <b>Ver exemplos</b> para entender cada uma (ou depois, em <b>?</b>).",extra:"Ver exemplos"},
   {t:["#board"],x:"Terrenos também valem pontos: sua <b>maior área de cada cor</b> vale 1 ponto por peça. Por isso vale girar as peças para encostar cores iguais."},
   {t:["#stCodes"],x:"Peças com o <b>chip dourado</b> têm uma cor só. Pôr uma criatura nelas dá 1 <b>código</b>. Com um código você pode usar <b>Override</b> (pegar peça e criatura de pares diferentes) ou <b>Renovar fichas</b>."},
   {t:[],x:"Agora é com você! São <b>20 vezes</b>. Faça o máximo de pontos que conseguir. Boa sorte!",last:true},
@@ -707,7 +802,7 @@ function coach(){
     h+=`<div class="c-ring" style="left:${r.left-5}px;top:${r.top-5}px;width:${r.width+10}px;height:${r.height+10}px"></div>`;
     u=u?{l:Math.min(u.l,r.left),t:Math.min(u.t,r.top),r:Math.max(u.r,r.right),b:Math.max(u.b,r.bottom)}:{l:r.left,t:r.top,r:r.right,b:r.bottom};
   }
-  const btns = tip ? `<div class="c-row"><button class="skip" data-c="skip">${TIPS[G.tut.tip].last?"":"Pular dicas"}</button><button data-c="next">${TIPS[G.tut.tip].last?"Jogar!":"Próximo"}</button></div>`
+  const btns = tip ? `<div class="c-row"><button class="skip" data-c="skip">${TIPS[G.tut.tip].last?"":"Pular dicas"}</button><span>${TIPS[G.tut.tip].extra?`<button class="skip" data-c="extra" style="margin-right:10px">${TIPS[G.tut.tip].extra}</button>`:""}<button data-c="next">${TIPS[G.tut.tip].last?"Jogar!":"Próximo"}</button></span></div>`
                    : `<div class="c-row"><span></span><button class="skip" data-c="skip">Pular tutorial</button></div>`;
   h+=`<div class="c-bal">${txt}${btns}</div>`;
   box.innerHTML=h;
@@ -718,6 +813,7 @@ function coach(){
   else top=u.b+16;
   bal.style.top=Math.max(8,Math.min(H-bh-8,top))+"px";
   box.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{
+    if(b.dataset.c==="extra"){ showGuide(0); return; }
     if(b.dataset.c==="skip"||TIPS[G.tut.tip]?.last) G.tut.done=true;
     else { G.tut.tip++; }
     coach();
@@ -739,6 +835,7 @@ $("market").addEventListener("click",e=>{
 });
 $("bScore").onclick=()=>G&&showScores(false);
 $("bTut").onclick=startTutorial;
+$("bGuide2").onclick=()=>showGuide(0);
 $("bRules").onclick=showRules; $("bRules2").onclick=showRules;
 $("bRestart").onclick=()=>{ $("ovScore").classList.add("hide"); $("ovPass").classList.add("hide"); $("bResume").classList.toggle("hide",!G||G.over); $("ovSetup").classList.remove("hide"); };
 $("bResume").onclick=()=>$("ovSetup").classList.add("hide");
