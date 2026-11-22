@@ -59,6 +59,15 @@ header{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .big{flex:1;min-width:110px;background:var(--panel2);border-radius:12px;padding:14px 10px;font-weight:800;font-size:16px}
 .big.hide{display:none}
+#coach{position:fixed;inset:0;z-index:15;pointer-events:none}
+#coach.block{pointer-events:auto;background:rgba(8,11,18,.5)}
+.c-ring{position:fixed;border:3px solid #ff3b6b;border-radius:14px;box-shadow:0 0 0 3px rgba(255,255,255,.6);pointer-events:none;animation:cring 1.2s ease-in-out infinite}
+@keyframes cring{50%{box-shadow:0 0 0 8px rgba(255,59,107,.35)}}
+.c-bal{position:fixed;left:10px;right:10px;max-width:500px;margin:0 auto;background:#ff3b6b;color:#fff;font-weight:700;font-size:15px;line-height:1.4;padding:11px 13px;border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.5);pointer-events:none}
+.c-bal .c-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.c-bal button{pointer-events:auto;background:#fff;color:#c01843;border-radius:9px;padding:8px 14px;font-weight:800}
+.c-bal button.skip{background:transparent;color:#ffe3ea;text-decoration:underline;font-weight:600;padding:8px 2px}
+.c-bal small{font-weight:600;opacity:.9}
 .seg{display:flex;background:var(--panel2);border-radius:12px;padding:4px;gap:4px}
 .seg button{flex:1;padding:10px;border-radius:9px;background:transparent;font-weight:700;color:var(--mut)}
 .seg button.on{background:var(--ok);color:#10261c}
@@ -109,6 +118,7 @@ tr.tot td{font-weight:800;font-size:15px;color:var(--acc);border-bottom:0}
   <div class="card">
     <h1>Perímetro</h1>
     <p class="sub">Contrato de Pesquisa — mapeie o planeta, posicione a equipe e mantenha todos vivos. A unidade de segurança preferia estar assistindo séries.</p>
+    <div class="row" style="margin-top:4px"><button class="big pri" id="bTut">Tutorial — aprenda jogando</button></div>
     <h3>Contra a IA</h3>
     <div class="seg" id="lvl"><button data-l="easy" class="on">Fácil</button><button data-l="hard">Difícil</button></div>
     <div class="row" id="aiBtns"></div>
@@ -121,6 +131,7 @@ tr.tot td{font-weight:800;font-size:15px;color:var(--acc);border-bottom:0}
 <div class="ov hide" id="ovRules"><div class="card" id="rulesCard"></div></div>
 <div class="ov hide" id="ovScore"><div class="card" id="scoreCard"></div></div>
 <div class="ov hide" id="ovPass"><div class="card" style="text-align:center" id="passCard"></div></div>
+<div id="coach"></div>
 <div id="toast"></div>
 
 <script>
@@ -513,7 +524,7 @@ function allScores(){
 }
 
 /* ================= RENDER ================= */
-function render(){ if(!G)return; renderHeader(); renderBoard(); renderBar(); renderMarket(); }
+function render(){ if(!G)return; renderHeader(); renderBoard(); renderBar(); renderMarket(); coach(); }
 function renderHeader(){
   const vi=G.view!==null?G.view:G.cur, p=G.players[vi], sc=allScores()[vi];
   document.querySelector("#who .dot").style.background=p.color;
@@ -652,6 +663,68 @@ function showRules(){
   $("bRulesOk").onclick=()=>$("ovRules").classList.add("hide");
 }
 
+/* ================= TUTORIAL ================= */
+const TIPS=[
+  {t:["#bScore"],x:"Boa, sua primeira vez acabou! Seus <b>pontos</b> aparecem aqui. Toque nesse botão a qualquer momento para ver o placar detalhado."},
+  {t:["#bRules"],x:"Cada criatura pontua de um jeito. Ex.: <b>Pesquisadores</b> gostam de ficar juntos, e <b>Sentinelas</b> ganham pontos ao lado deles. Toque em <b>?</b> para ver todas as regras."},
+  {t:["#board"],x:"Terrenos também valem pontos: sua <b>maior área de cada cor</b> vale 1 ponto por peça. Por isso vale girar as peças para encostar cores iguais."},
+  {t:["#stCodes"],x:"Peças com o <b>chip dourado</b> têm uma cor só. Pôr uma criatura nelas dá 1 <b>código</b>. Com um código você pode usar <b>Override</b> (pegar peça e criatura de pares diferentes) ou <b>Renovar fichas</b>."},
+  {t:[],x:"Agora é com você! São <b>20 vezes</b>. Faça o máximo de pontos que conseguir. Boa sorte!",last:true},
+];
+function startTutorial(){
+  newGame([{name:"Você",ai:null}]);
+  // garante que os pares do mercado tenham criaturas que cabem na própria peça
+  G.market.forEach(s=>{
+    const c=s.tile.allow[rnd(s.tile.allow.length)];
+    if(c===s.token) return;
+    G.bag.push(s.token); const j=G.bag.indexOf(c); if(j>=0) G.bag.splice(j,1); s.token=c;
+  });
+  checkOverpop(true);
+  G.tut={tip:null,done:false};
+  render();
+}
+function endTutorial(){ if(G&&G.tut){G.tut.done=true;} coach(); }
+function coach(){
+  const box=$("coach");
+  const clear=()=>{box.innerHTML="";box.className="";};
+  if(!G||!G.tut||G.tut.done||G.over){clear();return;}
+  const p=curP(); let tg=[], txt="", tip=false;
+  if(p.turns>=1 && G.tut.tip===null) G.tut.tip=0;
+  if(G.tut.tip!==null){
+    tip=true; const T=TIPS[G.tut.tip]; tg=T.t; txt=T.x;
+  }else if(G.phase==="tile"){
+    if(G.sel.tile===null){ tg=["#market"]; txt="<b>1.</b> Toque num <b>par</b> aqui embaixo: uma peça de terreno + a criatura que vem com ela."; }
+    else if(!G.pending){ tg=[]; txt="<b>2.</b> Toque num <b>hexágono tracejado amarelo</b> para colocar a peça no seu mapa."; }
+    else { tg=["#board .pend","#btns .pri"]; txt="<b>3.</b> Toque na peça para <b>girar</b> e encostar cores iguais às vizinhas. Depois toque em <b>Confirmar</b>."; }
+  }else{
+    if(candidates(p,G.tokenType).length){ tg=["#board .hl"]; txt=`<b>4.</b> Toque numa peça <b>verde</b> para colocar ${tokInline(G.tokenType,20)} <b>${CR[G.tokenType].name}</b>.<br><small>Cada peça só aceita as criaturas desenhadas nela.</small>`; }
+    else { tg=["#btns .ab"]; txt="<b>4.</b> Nenhuma peça aceita essa criatura. Toque em <b>Descartar e passar</b>."; }
+  }
+  box.className=tip?"block":"";
+  let h="", u=null;
+  for(const sel of tg) for(const el of document.querySelectorAll(sel)){
+    const r=el.getBoundingClientRect(); if(!r.width) continue;
+    h+=`<div class="c-ring" style="left:${r.left-5}px;top:${r.top-5}px;width:${r.width+10}px;height:${r.height+10}px"></div>`;
+    u=u?{l:Math.min(u.l,r.left),t:Math.min(u.t,r.top),r:Math.max(u.r,r.right),b:Math.max(u.b,r.bottom)}:{l:r.left,t:r.top,r:r.right,b:r.bottom};
+  }
+  const btns = tip ? `<div class="c-row"><button class="skip" data-c="skip">${TIPS[G.tut.tip].last?"":"Pular dicas"}</button><button data-c="next">${TIPS[G.tut.tip].last?"Jogar!":"Próximo"}</button></div>`
+                   : `<div class="c-row"><span></span><button class="skip" data-c="skip">Pular tutorial</button></div>`;
+  h+=`<div class="c-bal">${txt}${btns}</div>`;
+  box.innerHTML=h;
+  const bal=box.querySelector(".c-bal"), bh=bal.offsetHeight, H=window.innerHeight;
+  let top;
+  if(!u || tg[0]==="#board"){ const br=$("boardWrap").getBoundingClientRect(); top=br.top+10; }
+  else if((u.t+u.b)/2>H/2) top=u.t-bh-16;
+  else top=u.b+16;
+  bal.style.top=Math.max(8,Math.min(H-bh-8,top))+"px";
+  box.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{
+    if(b.dataset.c==="skip"||TIPS[G.tut.tip]?.last) G.tut.done=true;
+    else { G.tut.tip++; }
+    coach();
+  });
+}
+window.addEventListener("resize",()=>coach());
+
 /* ================= EVENTOS ================= */
 $("board").addEventListener("click",e=>{
   if(!G||G.over||G.busy||curP().ai||G.view!==null)return;
@@ -665,13 +738,14 @@ $("market").addEventListener("click",e=>{
   onMarket(+s.dataset.i, part?part.dataset.part:"tile");
 });
 $("bScore").onclick=()=>G&&showScores(false);
+$("bTut").onclick=startTutorial;
 $("bRules").onclick=showRules; $("bRules2").onclick=showRules;
 $("bRestart").onclick=()=>{ $("ovScore").classList.add("hide"); $("ovPass").classList.add("hide"); $("bResume").classList.toggle("hide",!G||G.over); $("ovSetup").classList.remove("hide"); };
 $("bResume").onclick=()=>$("ovSetup").classList.add("hide");
 let aiLevel="easy";
 const LVL={easy:"Fácil",hard:"Difícil"};
 $("lvl").querySelectorAll("button").forEach(b=>b.onclick=()=>{aiLevel=b.dataset.l;$("lvl").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))});
-$("aiBtns").innerHTML=[1,2,3].map(n=>`<button class="big ${n===1?"pri":""}" data-a="${n}">${n===1?"1 IA":n+" IAs"}</button>`).join("");
+$("aiBtns").innerHTML=[1,2,3].map(n=>`<button class="big" data-a="${n}">${n===1?"1 IA":n+" IAs"}</button>`).join("");
 $("aiBtns").querySelectorAll("button").forEach(b=>b.onclick=()=>{
   const k=+b.dataset.a, spec=[{name:"Você",ai:null}];
   for(let i=1;i<=k;i++) spec.push({name:(k===1?"IA ":"IA "+i+" ")+LVL[aiLevel],ai:aiLevel});
