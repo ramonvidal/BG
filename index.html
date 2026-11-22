@@ -18,7 +18,7 @@ header{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(
 .stat{font-size:13px;color:var(--mut);white-space:nowrap;display:flex;align-items:center;gap:3px}
 .stat b{color:var(--txt)}
 .sp{flex:1}
-.ib{background:var(--panel2);border-radius:10px;padding:7px 10px;font-size:13px;font-weight:600}
+.ib{background:var(--panel2);border-radius:10px;padding:7px 10px;font-size:13px;font-weight:600;white-space:nowrap;flex:none}
 .ib:active{transform:scale(.96)}
 #boardWrap{flex:1;min-height:0;position:relative;background:radial-gradient(ellipse at center,#1a2338 0%,#0f1420 75%)}
 #board{width:100%;height:100%;display:block;touch-action:manipulation}
@@ -59,6 +59,11 @@ header{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .big{flex:1;min-width:110px;background:var(--panel2);border-radius:12px;padding:14px 10px;font-weight:800;font-size:16px}
 .big.hide{display:none}
+.seg{display:flex;background:var(--panel2);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;padding:10px;border-radius:9px;background:transparent;font-weight:700;color:var(--mut)}
+.seg button.on{background:var(--ok);color:#10261c}
+.think{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:6px;animation:blink 0.8s infinite alternate}
+@keyframes blink{to{opacity:.2}}
 .big.pri{background:var(--acc);color:#1b1b1b}
 .legend{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13.5px;line-height:1.35;color:#cdd4e4}
 .legend svg{flex:none}
@@ -104,7 +109,10 @@ tr.tot td{font-weight:800;font-size:15px;color:var(--acc);border-bottom:0}
   <div class="card">
     <h1>Perímetro</h1>
     <p class="sub">Contrato de Pesquisa — mapeie o planeta, posicione a equipe e mantenha todos vivos. A unidade de segurança preferia estar assistindo séries.</p>
-    <p>Quantos jogadores? (mesmo aparelho, passando a vez)</p>
+    <h3>Contra a IA</h3>
+    <div class="seg" id="lvl"><button data-l="easy" class="on">Fácil</button><button data-l="hard">Difícil</button></div>
+    <div class="row" id="aiBtns"></div>
+    <h3>Mesmo aparelho, passando a vez</h3>
     <div class="row" id="setupBtns"></div>
     <div class="row"><button class="big" id="bRules2">Ler as regras</button><button class="big hide" id="bResume">Voltar à partida</button></div>
   </div>
@@ -214,21 +222,30 @@ function drawToken(){ if(!G.bag.length){for(let c=0;c<5;c++)G.bag.push(c);} retu
 function drawTile(){ return G.deck.pop() || makeTile(Math.random()<0.27); }
 const curP=()=>G.players[G.cur];
 
-function newGame(n){
-  G={n,players:[],deck:[],bag:[],market:[],cur:0,phase:"tile",sel:{tile:null,token:null},pending:null,override:false,tokenType:null,placedKey:null,over:false};
+// spec: lista de jogadores [{name, ai: null | "easy" | "hard"}]
+function newGame(spec){
+  const n=spec.length;
+  G={n,players:[],deck:[],bag:[],market:[],cur:0,phase:"tile",sel:{tile:null,token:null},pending:null,override:false,tokenType:null,placedKey:null,over:false,view:null};
   for(let i=0;i<130;i++)G.deck.push(makeTile(Math.random()<0.27));
   for(let c=0;c<5;c++)for(let i=0;i<20;i++)G.bag.push(c);
-  for(let i=0;i<n;i++){
+  spec.forEach((sp,i)=>{
     const tiles={};
     const start=[[0,0,true],[1,0,false],[0,1,false]];
     start.forEach(([q,r,single])=>{const t=makeTile(single);t.q=q;t.r=r;tiles[key(q,r)]=t;});
-    G.players.push({name:n===1?"Você":"Jogador "+(i+1),color:PCOL[i],tiles,codes:0,turns:0});
-  }
+    G.players.push({name:sp.name,ai:sp.ai||null,color:PCOL[i],tiles,codes:0,turns:0});
+  });
   for(let i=0;i<4;i++)G.market.push({tile:drawTile(),token:drawToken()});
   checkOverpop(true);
   $("ovSetup").classList.add("hide");
   render();
-  if(n>1) showPass();
+  startTurn();
+}
+const humanCount=()=>G.players.filter(p=>!p.ai).length;
+function startTurn(){
+  G.view=null;
+  const p=curP();
+  if(p.ai) aiTurn();
+  else if(humanCount()>1) showPass();
 }
 
 function checkOverpop(silent){
@@ -252,7 +269,7 @@ function candidates(p,c){ return Object.keys(p.tiles).filter(k=>{const t=p.tiles
 
 /* ================= AÇÕES ================= */
 function onMarket(i,part){
-  if(!G||G.over||G.phase!=="tile")return;
+  if(!G||G.over||G.busy||G.phase!=="tile"||curP().ai||G.view!==null)return;
   if(G.override){
     if(part==="tile"){ if(G.sel.tile!==i&&G.pending) G.pending.rot=G.market[i].tile.rot; G.sel.tile=i; }
     else G.sel.token=i;
@@ -314,8 +331,102 @@ function finishTurn(discard){
   G.sel={tile:null,token:null}; G.phase="tile"; G.tokenType=null; G.placedKey=null; G.override=false;
   checkOverpop();
   if(G.players.every(pl=>pl.turns>=TURNS)){ G.over=true; render(); setTimeout(()=>showScores(true),500); return; }
-  if(G.n>1){ render(); setTimeout(()=>{G.cur=(G.cur+1)%G.n; render(); showPass();},450); }
-  else render();
+  render();
+  if(G.n>1){
+    const g=G; G.busy=true; renderBar();
+    setTimeout(()=>{ if(G!==g)return; G.busy=false; G.cur=(G.cur+1)%G.n; G.view=null; render(); startTurn(); }, p.ai?900*AI_SPEED:450);
+  } else startTurn();
+}
+
+/* ================= IA ================= */
+let AI_SPEED=1; // multiplicador das pausas de animação (0 = instantâneo, usado em testes)
+const sleep=ms=>new Promise(res=>setTimeout(res,ms*AI_SPEED));
+async function aiTurn(){
+  const g=G, p=curP();
+  render();
+  await sleep(450); if(G!==g)return;
+  const mv=aiChoose(p,p.ai);
+  G.override=mv.ov; G.sel={tile:mv.ti,token:mv.ki}; render();
+  if(mv.ov) toast(`${p.name} usou override ${chipInline()}`);
+  await sleep(600); if(G!==g)return;
+  G.pending={q:mv.q,r:mv.r,rot:mv.rot}; render();
+  await sleep(700); if(G!==g)return;
+  confirmTile();
+  await sleep(650); if(G!==g)return;
+  if(mv.tk) placeToken(mv.tk); else finishTurn(true);
+}
+// pontuação própria (sem o bônus de maioria entre jogadores)
+function rawVal(p){const s=scoreBase(p);let v=s.codes;for(const x of s.cr)v+=x;for(const x of s.hab)v+=x;return v;}
+/* Fácil: só pares normais, avalia o ganho imediato com bastante "ruído" (erra de propósito).
+   Difícil: também considera override, valoriza códigos, e desempata as melhores jogadas
+   pelo potencial futuro das peças vazias (quanto elas ainda podem render). */
+function aiChoose(p,level){
+  const hard=level==="hard", M=G.market, T=p.tiles;
+  const left=TURNS-p.turns-1;
+  const CODE= hard&&left>2 ? 1.25 : 1;
+  const base=rawVal(p);
+  const empties=Object.keys(T).filter(k=>T[k].token===null);
+  // melhor lugar para cada criatura em peças que já estão no mapa
+  const exist=[];
+  for(let c=0;c<5;c++){
+    let best={v:0,k:null};
+    for(const k of empties){ const t=T[k]; if(!t.allow.includes(c))continue;
+      t.token=c; const v=rawVal(p)-base+(t.habs.length===1?CODE:0); t.token=null;
+      if(v>best.v) best={v,k}; }
+    exist.push(best);
+  }
+  // cada peça do mercado em cada espaço livre, com a melhor rotação
+  const spots=validSpots(p), tileEval=[];
+  for(let ti=0;ti<4;ti++){
+    const src=M[ti].tile, single=src.habs.length===1, arr=[];
+    for(const [q,r] of spots){
+      const k=key(q,r), tc=Object.assign({},src,{q,r,token:null});
+      T[k]=tc; let bh=-1e9, br=0;
+      for(let rot=0;rot<(single?1:6);rot++){
+        tc.rot=rot; const v=rawVal(p)-base;
+        if(v>bh+1e-9||(Math.abs(v-bh)<1e-9&&Math.random()<0.3)){bh=v;br=rot;}
+      }
+      tc.rot=br; const onNew={};
+      for(const c of src.allow){ tc.token=c; onNew[c]=rawVal(p)-base-bh+(single?CODE:0); tc.token=null; }
+      delete T[k];
+      arr.push({q,r,k,hab:bh,rot:br,onNew});
+    }
+    tileEval.push(arr);
+  }
+  const moves=[];
+  for(let ti=0;ti<4;ti++) for(let ki=0;ki<4;ki++){
+    const ov=ti!==ki; if(ov&&(!hard||p.codes<1))continue;
+    const c=M[ki].token;
+    for(const s of tileEval[ti]){
+      let tv=0,tk=null;
+      if(exist[c].k&&exist[c].v>tv){tv=exist[c].v;tk=exist[c].k}
+      if(s.onNew[c]!==undefined&&s.onNew[c]>tv){tv=s.onNew[c];tk=s.k}
+      moves.push({ti,ki,ov,q:s.q,r:s.r,rot:s.rot,k:s.k,tk,c,v:s.hab+tv-(ov?CODE:0)});
+    }
+  }
+  if(!hard){ // iniciante: quase ignora as regiões de habitat e escolhe com bastante ruído
+    for(const m of moves) m.v=(m.v-tileEval[m.ti].find(s=>s.k===m.k).hab*0.75)+Math.random()*8;
+    return moves.reduce((a,b)=>b.v>a.v?b:a);
+  }
+  // Difícil: reavalia as 14 melhores pelo potencial do mapa depois da jogada
+  moves.sort((a,b)=>b.v-a.v);
+  const w=0.35*Math.min(1,left/6);
+  let best=null;
+  for(const m of moves.slice(0,14)){
+    const tc=Object.assign({},M[m.ti].tile,{q:m.q,r:m.r,rot:m.rot,token:null});
+    T[m.k]=tc; if(m.tk) T[m.tk].token=m.c;
+    let pot=0;
+    if(w>0){
+      const b=rawVal(p);
+      for(const k in T){ const t=T[k]; if(t.token!==null)continue; let bv=0;
+        for(const c of t.allow){ t.token=c; const v=rawVal(p)-b; t.token=null; if(v>bv)bv=v; }
+        pot+=bv; }
+    }
+    if(m.tk) T[m.tk].token=null; delete T[m.k];
+    m.f=m.v+w*pot+Math.random()*0.01;
+    if(!best||m.f>best.f) best=m;
+  }
+  return best;
 }
 
 /* ================= PONTUAÇÃO ================= */
@@ -404,7 +515,7 @@ function allScores(){
 /* ================= RENDER ================= */
 function render(){ if(!G)return; renderHeader(); renderBoard(); renderBar(); renderMarket(); }
 function renderHeader(){
-  const p=curP(), sc=allScores()[G.cur];
+  const vi=G.view!==null?G.view:G.cur, p=G.players[vi], sc=allScores()[vi];
   document.querySelector("#who .dot").style.background=p.color;
   document.querySelector("#who .nm").textContent=p.name;
   $("stTurn").innerHTML=`Turno <b>${Math.min(p.turns+1,TURNS)}</b>/${TURNS}`;
@@ -412,15 +523,15 @@ function renderHeader(){
   $("stPts").textContent=sc.total;
 }
 function renderBoard(){
-  const p=curP(), svg=$("board");
+  const live=G.view===null&&!G.over, p=G.view!==null?G.players[G.view]:curP(), svg=$("board");
   let out="", xs=[], ys=[];
-  const cand = G.phase==="token" ? new Set(candidates(p,G.tokenType)) : new Set();
+  const cand = live&&G.phase==="token" ? new Set(candidates(p,G.tokenType)) : new Set();
   for(const k in p.tiles){
     const t=p.tiles[k], [x,y]=pix(t.q,t.r); xs.push(x); ys.push(y);
     const c=cand.has(k);
-    out+=`<g ${c?`data-k="${k}" style="cursor:pointer"`:""}>${tileSVG(t,x,y,S)}${c?`<polygon class="hl" points="${polyStr(hexPts(x,y,S*0.93))}"/>`:""}${k===G.placedKey&&!c?`<polygon class="pend" style="stroke:rgba(255,204,77,.55)" points="${polyStr(hexPts(x,y,S*0.95))}"/>`:""}</g>`;
+    out+=`<g ${c?`data-k="${k}" style="cursor:pointer"`:""}>${tileSVG(t,x,y,S)}${c?`<polygon class="hl" points="${polyStr(hexPts(x,y,S*0.93))}"/>`:""}${live&&k===G.placedKey&&!c?`<polygon class="pend" style="stroke:rgba(255,204,77,.55)" points="${polyStr(hexPts(x,y,S*0.95))}"/>`:""}</g>`;
   }
-  if(G.phase==="tile"&&!G.over){
+  if(live&&G.phase==="tile"){
     for(const [q,r] of validSpots(p)){
       const [x,y]=pix(q,r); xs.push(x); ys.push(y);
       if(G.pending&&G.pending.q===q&&G.pending.r===r&&G.sel.tile!==null){
@@ -443,7 +554,15 @@ function renderBoard(){
 function btn(label,fn,cls="",dis=false){return {label,fn,cls,dis}}
 function renderBar(){
   const p=curP(), msg=$("msg"), box=$("btns"); const B=[];
-  if(G.over){ msg.innerHTML="Fim de jogo!"; B.push(btn("Ver placar",()=>showScores(true),"pri")); }
+  if(G.view!==null){
+    const vp=G.players[G.view];
+    msg.innerHTML=`Mapa de <b style="color:${vp.color}">${vp.name}</b>`;
+    if(G.over) B.push(btn("Ver placar",()=>showScores(true),"pri"));
+    else B.push(btn("Voltar",()=>{G.view=null;render()},"pri"));
+  }
+  else if(G.over){ msg.innerHTML="Fim de jogo!"; B.push(btn("Ver placar",()=>showScores(true),"pri")); }
+  else if(G.busy){ msg.innerHTML=`<span class="think"></span>Próximo jogador…`; }
+  else if(p.ai){ msg.innerHTML=`<span class="think"></span><b style="color:${p.color}">${p.name}</b> está jogando…`; }
   else if(G.phase==="tile"){
     if(G.sel.tile===null||G.sel.token===null){
       msg.innerHTML = G.override ? "Override: toque numa <b>peça</b> e numa <b>ficha</b> de pares diferentes." : "Escolha um par no mercado.";
@@ -503,14 +622,13 @@ function showScores(final){
   HAB.forEach((hb,i)=>{h+=`<tr><td>${habInline(i,16)} ${hb.name}</td>${sc.map(s=>`<td>${s.hab[i]}${s.bonus[i]?` <span style="color:var(--ok)">+${s.bonus[i]}</span>`:""}</td>`).join("")}</tr>`});
   h+=`<tr><td>${chipInline()} Códigos</td>${sc.map(s=>`<td>${s.codes}</td>`).join("")}</tr>`;
   h+=`<tr class="tot"><td>Total</td>${sc.map(s=>`<td>${s.total}</td>`).join("")}</tr></table>`;
-  h+=`<div class="row">${final?`<button class="big pri" id="bAgain">Jogar de novo</button><button class="big" id="bClose">Ver tabuleiros</button>`:`<button class="big pri" id="bClose">Fechar</button>`}</div>`;
-  if(final && G.n>1) h+=`<div class="row">${G.players.map((p,i)=>`<button class="big" data-view="${i}" style="color:${p.color}">${p.name}</button>`).join("")}</div>`;
+  h+=`<div class="row">${final?`<button class="big pri" id="bAgain">Jogar de novo</button><button class="big" id="bClose">Fechar</button>`:`<button class="big pri" id="bClose">Fechar</button>`}</div>`;
+  if(G.n>1 && (final || !curP().ai)) h+=`<p class="sub" style="margin:12px 0 0">Ver o mapa de:</p><div class="row" style="margin-top:6px">${G.players.map((p,i)=>`<button class="big" data-view="${i}" style="color:${p.color}">${p.name}</button>`).join("")}</div>`;
   $("scoreCard").innerHTML=h; $("ovScore").classList.remove("hide");
   $("bClose").onclick=()=>$("ovScore").classList.add("hide");
-  if(final){
-    $("bAgain").onclick=()=>{$("ovScore").classList.add("hide");$("ovSetup").classList.remove("hide")};
-    $("scoreCard").querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{G.cur=+b.dataset.view;render();$("ovScore").classList.add("hide")});
-  }
+  if(final) $("bAgain").onclick=()=>{$("ovScore").classList.add("hide");$("bResume").classList.add("hide");$("ovSetup").classList.remove("hide")};
+  $("scoreCard").querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.view; G.view=(!G.over&&i===G.cur)?null:i; render(); $("ovScore").classList.add("hide"); });
 }
 function showRules(){
   $("rulesCard").innerHTML=`<h2>Como jogar</h2>
@@ -536,7 +654,7 @@ function showRules(){
 
 /* ================= EVENTOS ================= */
 $("board").addEventListener("click",e=>{
-  if(!G||G.over)return;
+  if(!G||G.over||G.busy||curP().ai||G.view!==null)return;
   const el=e.target.closest("[data-spot],[data-k]"); if(!el)return;
   if(el.dataset.spot&&G.phase==="tile"){const [q,r]=el.dataset.spot.split(",").map(Number);onSpot(q,r);}
   else if(el.dataset.k&&G.phase==="token") placeToken(el.dataset.k);
@@ -550,8 +668,19 @@ $("bScore").onclick=()=>G&&showScores(false);
 $("bRules").onclick=showRules; $("bRules2").onclick=showRules;
 $("bRestart").onclick=()=>{ $("ovScore").classList.add("hide"); $("ovPass").classList.add("hide"); $("bResume").classList.toggle("hide",!G||G.over); $("ovSetup").classList.remove("hide"); };
 $("bResume").onclick=()=>$("ovSetup").classList.add("hide");
-$("setupBtns").innerHTML=[1,2,3,4].map(n=>`<button class="big ${n===1?"pri":""}" data-n="${n}">${n===1?"Solo":n+" jogadores"}</button>`).join("");
-$("setupBtns").querySelectorAll("button").forEach(b=>b.onclick=()=>newGame(+b.dataset.n));
+let aiLevel="easy";
+const LVL={easy:"Fácil",hard:"Difícil"};
+$("lvl").querySelectorAll("button").forEach(b=>b.onclick=()=>{aiLevel=b.dataset.l;$("lvl").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))});
+$("aiBtns").innerHTML=[1,2,3].map(n=>`<button class="big ${n===1?"pri":""}" data-a="${n}">${n===1?"1 IA":n+" IAs"}</button>`).join("");
+$("aiBtns").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  const k=+b.dataset.a, spec=[{name:"Você",ai:null}];
+  for(let i=1;i<=k;i++) spec.push({name:(k===1?"IA ":"IA "+i+" ")+LVL[aiLevel],ai:aiLevel});
+  newGame(spec);
+});
+$("setupBtns").innerHTML=[1,2,3,4].map(n=>`<button class="big" data-n="${n}">${n===1?"Solo":n+" jogadores"}</button>`).join("");
+$("setupBtns").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  const n=+b.dataset.n; newGame(Array.from({length:n},(_,i)=>({name:n===1?"Você":"Jogador "+(i+1),ai:null})));
+});
 </script>
 </body>
 </html>
