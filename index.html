@@ -58,6 +58,7 @@ header{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(
 .sub{color:var(--mut);font-size:13px;margin:0 0 14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .big{flex:1;min-width:110px;background:var(--panel2);border-radius:12px;padding:14px 10px;font-weight:800;font-size:16px}
+.big.hide{display:none}
 .big.pri{background:var(--acc);color:#1b1b1b}
 .legend{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13.5px;line-height:1.35;color:#cdd4e4}
 .legend svg{flex:none}
@@ -105,7 +106,7 @@ tr.tot td{font-weight:800;font-size:15px;color:var(--acc);border-bottom:0}
     <p class="sub">Contrato de Pesquisa — mapeie o planeta, posicione a equipe e mantenha todos vivos. A unidade de segurança preferia estar assistindo séries.</p>
     <p>Quantos jogadores? (mesmo aparelho, passando a vez)</p>
     <div class="row" id="setupBtns"></div>
-    <div class="row"><button class="big" id="bRules2">Ler as regras</button></div>
+    <div class="row"><button class="big" id="bRules2">Ler as regras</button><button class="big hide" id="bResume">Voltar à partida</button></div>
   </div>
 </div>
 
@@ -547,7 +548,8 @@ $("market").addEventListener("click",e=>{
 });
 $("bScore").onclick=()=>G&&showScores(false);
 $("bRules").onclick=showRules; $("bRules2").onclick=showRules;
-$("bRestart").onclick=()=>{ if(!G||confirm("Reiniciar a partida?")){ $("ovScore").classList.add("hide"); $("ovPass").classList.add("hide"); $("ovSetup").classList.remove("hide"); } };
+$("bRestart").onclick=()=>{ $("ovScore").classList.add("hide"); $("ovPass").classList.add("hide"); $("bResume").classList.toggle("hide",!G||G.over); $("ovSetup").classList.remove("hide"); };
+$("bResume").onclick=()=>$("ovSetup").classList.add("hide");
 $("setupBtns").innerHTML=[1,2,3,4].map(n=>`<button class="big ${n===1?"pri":""}" data-n="${n}">${n===1?"Solo":n+" jogadores"}</button>`).join("");
 $("setupBtns").querySelectorAll("button").forEach(b=>b.onclick=()=>newGame(+b.dataset.n));
 </script>
