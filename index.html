@@ -40,6 +40,7 @@ header{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(
 .slot.sel{border-color:var(--acc)}
 .slot .mt.sel,.slot .mk.sel{border-color:var(--acc);background:rgba(255,204,77,.12)}
 .slot.used{opacity:.35}
+.slot .mk.wipe{border-color:var(--bad);opacity:.45;background:rgba(255,107,107,.25)}
 .override .slot{border-style:dashed;border-color:var(--line)}
 .lbl{font-size:10px;color:var(--mut);text-align:center;line-height:1.1;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .spot{fill:rgba(255,204,77,.10);stroke:var(--acc);stroke-width:1.6;stroke-dasharray:4 3;cursor:pointer;animation:pulse 1.6s ease-in-out infinite}
@@ -140,6 +141,9 @@ tr.tot td{font-weight:800;font-size:15px;color:var(--acc);border-bottom:0}
     <h1>Perímetro</h1>
     <p class="sub">Contrato de Pesquisa — mapeie o planeta, posicione a equipe e mantenha todos vivos. A unidade de segurança preferia estar assistindo séries.</p>
     <div class="row" style="margin-top:4px"><button class="big pri" id="bTut">Tutorial — aprenda jogando</button></div>
+    <h3>Regras de pontuação</h3>
+    <div class="seg" id="smode"><button data-m="A" class="on">Iniciante (A)</button><button data-m="R">Sorteadas (A/B/C)</button></div>
+    <p class="sub" id="smodeTxt" style="margin:6px 0 0">Todas as criaturas usam a regra A. Bom para a primeira partida.</p>
     <h3>Contra a IA</h3>
     <div class="seg" id="lvl"><button data-l="easy" class="on">Fácil</button><button data-l="hard">Difícil</button></div>
     <div class="row" id="aiBtns"></div>
@@ -160,6 +164,7 @@ tr.tot td{font-weight:800;font-size:15px;color:var(--acc);border-bottom:0}
 "use strict";
 /* ================= DADOS ================= */
 const TURNS = 20;
+const NEU = 5; // terreno neutro (cinza), só para os desenhos de exemplo
 const HAB = [
   {name:"Domo da Base",     color:"#4f86d4"},
   {name:"Ruínas Alienígenas",color:"#9468d4"},
@@ -256,9 +261,10 @@ function drawTile(){ return G.deck.pop() || makeTile(Math.random()<0.27); }
 const curP=()=>G.players[G.cur];
 
 // spec: lista de jogadores [{name, ai: null | "easy" | "hard"}]
-function newGame(spec){
+function newGame(spec,opts={}){
   const n=spec.length;
-  G={n,players:[],deck:[],bag:[],market:[],cur:0,phase:"tile",sel:{tile:null,token:null},pending:null,override:false,tokenType:null,placedKey:null,over:false,view:null};
+  G={n,players:[],deck:[],bag:[],market:[],cur:0,phase:"tile",sel:{tile:null,token:null},pending:null,override:false,tokenType:null,placedKey:null,over:false,view:null,wipe:null,freeUsed:false,
+     rules: opts.rules==="R" ? [0,1,2,3,4].map(()=>rnd(3)) : [0,0,0,0,0]};
   for(let i=0;i<130;i++)G.deck.push(makeTile(Math.random()<0.27));
   for(let c=0;c<5;c++)for(let i=0;i<20;i++)G.bag.push(c);
   spec.forEach((sp,i)=>{
@@ -271,7 +277,7 @@ function newGame(spec){
   checkOverpop(true);
   $("ovSetup").classList.add("hide");
   render();
-  startTurn();
+  if(opts.rules==="R" && !opts.silent) showGameRules(true); else startTurn();
 }
 const humanCount=()=>G.players.filter(p=>!p.ai).length;
 function startTurn(){
@@ -303,6 +309,7 @@ function candidates(p,c){ return Object.keys(p.tiles).filter(k=>{const t=p.tiles
 /* ================= AÇÕES ================= */
 function onMarket(i,part){
   if(!G||G.over||G.busy||G.phase!=="tile"||curP().ai||G.view!==null)return;
+  if(G.wipe){ G.wipe.has(i)?G.wipe.delete(i):G.wipe.add(i); render(); return; }
   if(G.override){
     if(part==="tile"){ if(G.sel.tile!==i&&G.pending) G.pending.rot=G.market[i].tile.rot; G.sel.tile=i; }
     else G.sel.token=i;
@@ -326,16 +333,31 @@ function toggleOverride(){
   if(!G.override && G.sel.tile!==G.sel.token){ G.sel.token=G.sel.tile; }
   render();
 }
+// Renovar fichas: escolher quais criaturas trocar (custa 1 código)
 function refreshTokens(){
   const p=curP(); if(G.phase!=="tile"||p.codes<1)return;
-  p.codes--;
-  G.market.forEach(s=>G.bag.push(s.token));
-  G.market.forEach(s=>s.token=drawToken());
-  checkOverpop();
-  G.override=false;
-  if(G.sel.tile!==null) G.sel.token=G.sel.tile;
-  toast("Fichas renovadas (−1 código)");
+  G.wipe=new Set(); G.override=false; G.sel={tile:null,token:null}; G.pending=null;
   render();
+}
+function swapTokens(idxs){
+  idxs.forEach(i=>G.bag.push(G.market[i].token));
+  idxs.forEach(i=>G.market[i].token=drawToken());
+}
+function confirmWipe(){
+  const p=curP(); if(!G.wipe||!G.wipe.size||p.codes<1)return;
+  p.codes--; swapTokens([...G.wipe]); G.wipe=null;
+  checkOverpop(); toast("Criaturas trocadas (−1 código)"); render();
+}
+function cancelWipe(){ G.wipe=null; render(); }
+// 3 criaturas iguais: troca grátis, uma vez por vez
+function threeSame(){
+  const cnt={}; G.market.forEach((s,i)=>(cnt[s.token]=cnt[s.token]||[]).push(i));
+  return Object.values(cnt).find(a=>a.length===3)||null;
+}
+function freeSwap3(){
+  const idx=threeSame(); if(!idx||G.freeUsed||G.phase!=="tile")return;
+  G.freeUsed=true; G.sel={tile:null,token:null}; G.pending=null; G.override=false;
+  swapTokens(idx); checkOverpop(); toast("3 criaturas iguais trocadas de graça"); render();
 }
 function confirmTile(){
   const p=curP();
@@ -361,7 +383,7 @@ function finishTurn(discard){
   if(discard){G.bag.push(G.tokenType);toast("Ficha descartada.");}
   m[G.sel.token].token=drawToken();
   p.turns++;
-  G.sel={tile:null,token:null}; G.phase="tile"; G.tokenType=null; G.placedKey=null; G.override=false;
+  G.sel={tile:null,token:null}; G.phase="tile"; G.tokenType=null; G.placedKey=null; G.override=false; G.wipe=null; G.freeUsed=false;
   checkOverpop();
   if(G.players.every(pl=>pl.turns>=TURNS)){ G.over=true; render(); setTimeout(()=>showScores(true),500); return; }
   render();
@@ -492,51 +514,100 @@ function ferasScore(fs){
   }
   return f((1<<fs.length)-1);
 }
-function scoreBase(p){
-  const T=p.tiles, at=(q,r)=>T[key(q,r)], tok=(q,r)=>{const t=at(q,r);return t?t.token:null};
-  const cr=[0,0,0,0,0];
-  const list=c=>Object.values(T).filter(t=>t.token===c);
-  // Sentinelas
-  for(const t of list(0)){ let n=0; for(const d of DIRS) if(tok(t.q+d[0],t.r+d[1])===2) n++; cr[0]+=Math.min(6,2*n); }
-  // Drones isolados
-  let iso=0; for(const t of list(1)){ if(!DIRS.some(d=>tok(t.q+d[0],t.r+d[1])===1)) iso++; }
-  cr[1]= iso<T_DRO.length?T_DRO[iso]:24;
-  // Pesquisadores (grupos)
-  const seen=new Set();
-  for(const t of list(2)){ const k0=key(t.q,t.r); if(seen.has(k0))continue;
-    let size=0; const st=[t]; seen.add(k0);
-    while(st.length){const u=st.pop();size++;for(const d of DIRS){const kk=key(u.q+d[0],u.r+d[1]);const v=T[kk];if(v&&v.token===2&&!seen.has(kk)){seen.add(kk);st.push(v)}}}
-    cr[2]+=T_PES[Math.min(size,5)];
-  }
-  // Feras (cada linha reta pontua; cada Fera em uma só linha)
-  cr[3]=ferasScore(list(3));
-  // Bots
-  for(const t of list(4)){ const set=new Set(); for(const d of DIRS){const c=tok(t.q+d[0],t.r+d[1]); if(c!==null&&c!==4) set.add(c);} cr[4]+=T_BOT[set.size]; }
+/* ---- Regras de pontuação: 3 variantes (A, B, C) por criatura ---- */
+function ctxOf(T){
+  const all=Object.values(T), at=(q,r)=>T[key(q,r)], tok=(q,r)=>{const t=at(q,r);return t?t.token:null};
+  const list=c=>all.filter(t=>t.token===c);
+  const nbs=t=>DIRS.map(d=>at(t.q+d[0],t.r+d[1])); // undefined = espaço vazio
+  const groups=c=>{ const seen=new Set(), out=[];
+    for(const t of list(c)){ const k0=key(t.q,t.r); if(seen.has(k0))continue; const g=[], st=[t]; seen.add(k0);
+      while(st.length){const u=st.pop();g.push(u);for(const v of nbs(u)) if(v&&v.token===c&&!seen.has(key(v.q,v.r))){seen.add(key(v.q,v.r));st.push(v)}}
+      out.push(g); }
+    return out; };
+  return {T,all,at,tok,list,nbs,groups};
+}
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const RULES=[
+ /* 0 Sentinela */ [
+  {n:"Escolta",   x:"Cada Sentinela ganha <b>2 pontos por Pesquisador encostado</b> nela (máx. 6).", tab:["0 → 0","1 → 2","2 → 4","3+ → 6"],
+   f:c=>sum(c.list(0).map(t=>Math.min(6,2*c.nbs(t).filter(v=>v&&v.token===2).length)))},
+  {n:"Duplas",    x:"Cada <b>dupla de Sentinelas</b> (exatamente 2 encostadas, sem outra Sentinela junto) vale <b>5 pontos</b>. Grupos de 1 ou de 3+ não valem.", tab:["dupla → 5"],
+   f:c=>5*c.groups(0).filter(g=>g.length===2).length},
+  {n:"Posto isolado", x:"Cada Sentinela <b>sem nenhuma criatura encostada</b> vale <b>4 pontos</b>.", tab:["sozinha → 4"],
+   f:c=>4*c.list(0).filter(t=>c.nbs(t).every(v=>!v||v.token===null)).length},
+ ],
+ /* 1 Drone */ [
+  {n:"Isolados",  x:"Só contam os Drones <b>sem outro Drone encostado</b>. Quanto mais Drones isolados, mais pontos.", tab:["1 → 2","2 → 5","3 → 8","4 → 12","5 → 16","6 → 20","7+ → 24"],
+   f:c=>{const n=c.list(1).filter(t=>!c.nbs(t).some(v=>v&&v.token===1)).length; return n<T_DRO.length?T_DRO[n]:24;}},
+  {n:"Linha de visão", x:"Cada Drone ganha <b>2 pontos por direção</b> em que enxerga outro Drone em <b>linha reta</b>, a qualquer distância (máx. 6 por Drone).", tab:["1 direção → 2","2 → 4","3+ → 6"],
+   f:c=>sum(c.list(1).map(t=>{let n=0; for(const [dq,dr] of DIRS){ for(let s=1;s<30;s++){const u=c.at(t.q+dq*s,t.r+dr*s); if(u&&u.token===1){n++;break;}} } return Math.min(6,2*n);}))},
+  {n:"Mapeamento", x:"Cada Drone conta as <b>cores diferentes</b> na peça dele e nas peças encostadas.", tab:["1 cor → 0","2 → 1","3 → 2","4 → 3","5 → 5"],
+   f:c=>sum(c.list(1).map(t=>{const cs=new Set(t.habs); for(const v of c.nbs(t)) if(v) v.habs.forEach(h=>cs.add(h)); cs.delete(NEU); return [0,0,1,2,3,5][Math.min(5,cs.size)];}))},
+ ],
+ /* 2 Pesquisador */ [
+  {n:"Grupos",    x:"Pesquisadores encostados formam um <b>grupo</b>. <b>Cada grupo</b> pontua pelo tamanho.", tab:["1 → 2","2 → 5","3 → 8","4 → 12","5+ → 15"],
+   f:c=>sum(c.groups(2).map(g=>T_PES[Math.min(5,g.length)]))},
+  {n:"Equipes",   x:"Só valem grupos de <b>2 ou 3</b> Pesquisadores. Grupos de 1 ou de 4+ não valem nada.", tab:["2 → 4","3 → 9","1 ou 4+ → 0"],
+   f:c=>sum(c.groups(2).map(g=>g.length===2?4:g.length===3?9:0))},
+  {n:"Grande base", x:"Só conta o seu <b>maior grupo</b> de Pesquisadores, mas ele vale muito.", tab:["1 → 1","2 → 3","3 → 6","4 → 10","5 → 15","6+ → 21"],
+   f:c=>[0,1,3,6,10,15,21][Math.min(6,Math.max(0,...c.groups(2).map(g=>g.length)))]},
+ ],
+ /* 3 Fera */ [
+  {n:"Linhas",    x:"Feras pontuam em <b>linha reta</b> (3 direções possíveis). Cada linha pontua pelo tamanho; cada Fera conta em uma linha só.", tab:["2 → 3","3 → 6","4 → 10","5 → 15","+5 por Fera a mais"],
+   f:c=>ferasScore(c.list(3))},
+  {n:"Território", x:"Cada <b>grupo de Feras</b> conta quantos <b>tipos diferentes</b> de outras criaturas estão encostados no grupo.", tab:["1 tipo → 2","2 → 4","3 → 7","4 → 10"],
+   f:c=>sum(c.groups(3).map(g=>{const ts=new Set(); for(const t of g) for(const v of c.nbs(t)) if(v&&v.token!==null&&v.token!==3) ts.add(v.token); return [0,2,4,7,10][ts.size];}))},
+  {n:"Escavação", x:"Feras gostam da borda do mapa: cada Fera ganha <b>1 ponto por lado sem peça</b> (espaço vazio) encostado nela, até 4.", tab:["1 lado → 1","2 → 2","3 → 3","4+ → 4"],
+   f:c=>sum(c.list(3).map(t=>Math.min(4,c.nbs(t).filter(v=>!v).length)))},
+ ],
+ /* 4 Bot */ [
+  {n:"Variedade", x:"Cada Bot conta quantos <b>tipos diferentes</b> de outras criaturas estão encostados nele.", tab:["1 tipo → 1","2 → 3","3 → 5","4 → 8"],
+   f:c=>sum(c.list(4).map(t=>{const ts=new Set(); for(const v of c.nbs(t)) if(v&&v.token!==null&&v.token!==4) ts.add(v.token); return T_BOT[ts.size];}))},
+  {n:"Comboio",   x:"Bots encostados formam um <b>comboio</b>: cada Bot num comboio de 2 ou mais vale <b>3 pontos</b>. Bot sozinho vale 0.", tab:["por Bot no comboio → 3"],
+   f:c=>sum(c.groups(4).map(g=>g.length>=2?3*g.length:0))},
+  {n:"Depósito",  x:"Cada Bot ganha <b>2 pontos por peça vazia</b> (sem criatura) encostada nele, até 6.", tab:["1 peça vazia → 2","2 → 4","3+ → 6"],
+   f:c=>sum(c.list(4).map(t=>Math.min(6,2*c.nbs(t).filter(v=>v&&v.token===null).length)))},
+ ],
+];
+const LET=["A","B","C"];
+const BONUS_TXT="<b>Bônus de área:</b> com 3–4 jogadores, a maior área de cada cor ganha <b>+3</b> e a segunda maior <b>+1</b> (empate na maior: +2 para cada um, e ninguém leva o +1). Com 2 jogadores, a maior ganha <b>+2</b> (empate: +1 cada). No solo, uma área com 7 ou mais peças ganha <b>+2</b>.";
+const BASIC=[0,0,0,0,0];
+const activeRules=()=> (G&&G.rules)||BASIC;
+function scoreBase(p,rules){
+  rules=rules||activeRules();
+  const T=p.tiles, at=(q,r)=>T[key(q,r)];
+  const c=ctxOf(T);
+  const cr=[0,1,2,3,4].map(i=>RULES[i][rules[i]].f(c));
   // Habitats: maior região conectada (union-find nas metades)
   const par={}; const f=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x};
   const node=(t,h)=>key(t.q,t.r)+"|"+h;
-  for(const t of Object.values(T)) for(let h=0;h<t.habs.length;h++) par[node(t,h)]=node(t,h);
-  for(const t of Object.values(T)) for(let s=0;s<6;s++){
+  for(const t of c.all) for(let h=0;h<t.habs.length;h++) par[node(t,h)]=node(t,h);
+  for(const t of c.all) for(let s=0;s<6;s++){
     const nb=at(t.q+DIRS[s][0],t.r+DIRS[s][1]); if(!nb)continue;
     const o=(s+3)%6;
     if(sideHab(t,s)===sideHab(nb,o)){ const a=f(node(t,sideHalf(t,s))),b=f(node(nb,sideHalf(nb,o))); if(a!==b)par[a]=b; }
   }
   const groups={};
-  for(const t of Object.values(T)) for(let h=0;h<t.habs.length;h++){
+  for(const t of c.all) for(let h=0;h<t.habs.length;h++){
     const r=f(node(t,h)); (groups[r]||(groups[r]={hab:t.habs[h],tiles:new Set()})).tiles.add(key(t.q,t.r));
   }
   const hab=[0,0,0,0,0];
-  for(const g of Object.values(groups)) hab[g.hab]=Math.max(hab[g.hab],g.tiles.size);
+  for(const g of Object.values(groups)) if(g.hab<5) hab[g.hab]=Math.max(hab[g.hab],g.tiles.size);
   return {cr,hab,codes:p.codes};
 }
 function allScores(){
-  const sc=G.players.map(scoreBase);
+  const sc=G.players.map(p=>scoreBase(p));
   for(const s of sc) s.bonus=[0,0,0,0,0];
   for(let h=0;h<5;h++){
     if(G.n===1){ if(sc[0].hab[h]>=7) sc[0].bonus[h]=2; continue; }
-    const mx=Math.max(...sc.map(s=>s.hab[h])); if(mx<=0)continue;
-    const w=sc.filter(s=>s.hab[h]===mx);
-    w.forEach(s=>s.bonus[h]= w.length===1?2:1);
+    const vals=[...new Set(sc.map(s=>s.hab[h]).filter(v=>v>0))].sort((a,b)=>b-a);
+    if(!vals.length) continue;
+    const first=sc.filter(s=>s.hab[h]===vals[0]);
+    if(G.n===2){ first.forEach(s=>s.bonus[h]= first.length===1?2:1); continue; }
+    // 3–4 jogadores: maior +3, segunda maior +1; empate na maior: +2 cada e ninguém leva o +1
+    if(first.length>1){ first.forEach(s=>s.bonus[h]=2); continue; }
+    first[0].bonus[h]=3;
+    if(vals.length>1){ const second=sc.filter(s=>s.hab[h]===vals[1]); second.forEach(s=>s.bonus[h]=1); }
   }
   for(const s of sc){
     s.crT=s.cr.reduce((a,b)=>a+b,0); s.habT=s.hab.reduce((a,b)=>a+b,0)+s.bonus.reduce((a,b)=>a+b,0);
@@ -596,6 +667,11 @@ function renderBar(){
   else if(G.over){ msg.innerHTML="Fim de jogo!"; B.push(btn("Ver placar",()=>showScores(true),"pri")); }
   else if(G.busy){ msg.innerHTML=`<span class="think"></span>Próximo jogador…`; }
   else if(p.ai){ msg.innerHTML=`<span class="think"></span><b style="color:${p.color}">${p.name}</b> está jogando…`; }
+  else if(G.wipe){
+    msg.innerHTML=`Toque nas <b>criaturas</b> do mercado que quer trocar (${G.wipe.size} marcada${G.wipe.size===1?"":"s"}).`;
+    B.push(btn("Cancelar",cancelWipe));
+    B.push(btn(`Trocar (−1 ${chipInline(14)})`,confirmWipe,"pri",!G.wipe.size));
+  }
   else if(G.phase==="tile"){
     if(G.sel.tile===null||G.sel.token===null){
       msg.innerHTML = G.override ? "Override: toque numa <b>peça</b> e numa <b>ficha</b> de pares diferentes." : "Escolha um par no mercado.";
@@ -606,6 +682,7 @@ function renderBar(){
     }
     B.push(btn(G.override?"Override ✓":"Override "+chipInline(14),toggleOverride,G.override?"on":"",!G.override&&p.codes<1));
     B.push(btn("Renovar fichas",refreshTokens,"",p.codes<1||G.override));
+    if(threeSame()&&!G.freeUsed&&!G.pending) B.push(btn("Trocar 3 iguais (grátis)",freeSwap3,"on"));
     if(G.pending){ B.push(btn("↻",rotate)); B.push(btn("Confirmar",confirmTile,"pri",G.sel.token===null)); }
   }else{
     const c=G.tokenType, n=candidates(p,c).length;
@@ -627,7 +704,7 @@ function renderMarket(){
     h+=`<div class="slot ${both?"sel":""} ${used?"used":""}" data-i="${i}">
       <svg class="mt ${G.override&&st?"sel":""}" data-part="tile" viewBox="-31 -31 62 62">${tileSVG(t,0,0,30)}</svg>
       <div class="lbl">${habTxt}</div>
-      <svg class="mk ${G.override&&sk?"sel":""}" data-part="token" viewBox="-13 -13 26 26">${tokenSVG(s.token,0,0,11.5)}</svg>
+      <svg class="mk ${G.override&&sk?"sel":""} ${G.wipe&&G.wipe.has(i)?"wipe":""}" data-part="token" viewBox="-13 -13 26 26">${tokenSVG(s.token,0,0,11.5)}</svg>
     </div>`;
   });
   mk.innerHTML=h;
@@ -651,7 +728,7 @@ function showScores(final){
                 : `<p class="sub">Vencedor: <b style="color:var(--acc)">${w.join(" e ")}</b> com ${mx} pontos.</p>`;
   }
   h+=`<table><tr><th></th>${G.players.map(p=>`<th style="color:${p.color}">${p.name}</th>`).join("")}</tr>`;
-  CR.forEach((c,i)=>{h+=`<tr class="clk" data-g="cr${i}"><td>${tokInline(i,18)} ${c.name}</td>${sc.map(s=>`<td>${s.cr[i]}</td>`).join("")}</tr>`});
+  CR.forEach((c,i)=>{h+=`<tr class="clk" data-g="cr${i}"><td>${tokInline(i,18)} ${c.name} <span style="color:var(--mut)">(${LET[activeRules()[i]]})</span></td>${sc.map(s=>`<td>${s.cr[i]}</td>`).join("")}</tr>`});
   HAB.forEach((hb,i)=>{h+=`<tr class="clk" data-g="hab"><td>${habInline(i,16)} ${hb.name}</td>${sc.map(s=>`<td>${s.hab[i]}${s.bonus[i]?` <span style="color:var(--ok)">+${s.bonus[i]}</span>`:""}</td>`).join("")}</tr>`});
   h+=`<tr class="clk" data-g="codes"><td>${chipInline()} Códigos</td>${sc.map(s=>`<td>${s.codes}</td>`).join("")}</tr>`;
   h+=`<tr class="tot"><td>Total</td>${sc.map(s=>`<td>${s.total}</td>`).join("")}</tr></table>`;
@@ -674,15 +751,17 @@ function showRules(){
    <li>Toque num <b>par</b> do mercado (peça + ficha).</li>
    <li>Toque num espaço <span style="color:var(--acc)">destacado</span>, vizinho ao seu mapa. Toque de novo na peça (ou em ↻) para girar e depois em <b>Confirmar</b>.</li>
    <li>Se quiser, coloque a ficha numa peça <b>vazia</b> que mostre aquela criatura (as peças possíveis ficam verdes). Se não houver nenhuma, a ficha é descartada.</li>
-   <li>Se as 4 fichas do mercado forem iguais, elas são renovadas automaticamente.</li>
+   <li>Se as 4 criaturas do mercado forem iguais, elas são trocadas automaticamente.</li>
+   <li>Se <b>3</b> forem iguais, você pode trocar essas 3 <b>de graça</b>, uma vez por vez (botão <b>Trocar 3 iguais</b>).</li>
   </ul>
   <h3>${chipInline()} Códigos de override</h3>
-  <p>Ganhe 1 ao colocar uma criatura numa peça de <b>habitat único</b> (marcada com o chip). Gaste 1 para <b>Override</b> (pegar peça e ficha de pares diferentes) ou para <b>Renovar fichas</b> do mercado. Cada código que sobrar vale 1 ponto no fim.</p>
+  <p>Ganhe 1 ao colocar uma criatura numa peça de <b>habitat único</b> (marcada com o chip). Gaste 1 para <b>Override</b> (pegar peça e ficha de pares diferentes) ou para <b>Renovar fichas</b>: você escolhe quais criaturas do mercado quer trocar (1 a 4). Cada código que sobrar vale 1 ponto no fim.</p>
   <h3>Criaturas</h3>
-  ${CR.map((c,i)=>`<div class="legend">${tokInline(i,26)}<div><b>${c.name}</b>: ${c.rule}</div></div>`).join("")}
+  <p class="sub" style="margin:0 0 6px">${G&&G.rules.some(x=>x)?"Regras sorteadas para esta partida:":"Regras desta partida:"}</p>
+  ${CR.map((c,i)=>{const r=RULES[i][activeRules()[i]];return `<div class="legend">${tokInline(i,26)}<div><b>${c.name} — ${LET[activeRules()[i]]}: ${r.n}</b><br>${r.x} <span style="color:var(--mut)">(${r.tab.join(" · ")})</span></div></div>`}).join("")}
   <h3>Habitats</h3>
   <div style="display:flex;flex-wrap:wrap;gap:6px 12px">${HAB.map((h,i)=>`<span class="legend">${habInline(i,20)} ${h.name}</span>`).join("")}</div>
-  <p>Sua <b>maior região contínua</b> de cada habitat vale 1 pt por peça (os lados que se tocam precisam ter o mesmo habitat). A maior região entre os jogadores ganha <b>+2</b> (empate: +1 para cada um). No solo, uma região com 7 ou mais peças vale +2.</p>
+  <p>Sua <b>maior região contínua</b> de cada habitat vale 1 pt por peça (os lados que se tocam precisam ter o mesmo habitat). ${BONUS_TXT}</p>
   <div class="row"><button class="big pri" id="bRulesOk">Entendi</button></div>`;
   $("ovRules").classList.remove("hide");
   $("bRulesOk").onclick=()=>$("ovRules").classList.add("hide");
@@ -690,35 +769,49 @@ function showRules(){
 }
 
 /* ================= GUIA DE PONTUAÇÃO ================= */
-const NEU=5; // terreno neutro (cinza), só para os desenhos de exemplo
 const X=(q,r,token=null,o={})=>Object.assign({q,r,habs:[NEU],rot:0,allow:[],token},o);
 const tab=a=>`<div class="gtab">${a.map(x=>`<span>${x}</span>`).join("")}</div>`;
 const GUIDE=[
   {id:"intro",title:"Como você faz pontos",
-   text:`No fim das 20 vezes, sua pontuação soma três coisas:<br><b>1. Criaturas</b>: cada tipo pontua de um jeito diferente.<br><b>2. Terrenos</b>: sua maior área de cada cor.<br><b>3. Códigos</b> que sobrarem: 1 ponto cada.<br><br>Nas próximas páginas, cada regra tem um exemplo <b style="color:#c8ffe6">bom ✓</b> e um <b style="color:#ffe0e5">ruim ✗</b>.`,
+   text:`No fim das 20 vezes, sua pontuação soma três coisas:<br><b>1. Criaturas</b>: cada tipo pontua de um jeito diferente.<br><b>2. Terrenos</b>: sua maior área de cada cor.<br><b>3. Códigos</b> que sobrarem: 1 ponto cada.<br><br>Cada criatura tem <b>3 regras possíveis (A, B e C)</b>. No modo Iniciante todas usam a A; no modo Sorteadas, cada partida sorteia uma. Nas próximas páginas, cada regra tem um exemplo <b style="color:#c8ffe6">bom ✓</b> e um <b style="color:#ffe0e5">ruim ✗</b>.`,
    ex:[]},
-  {id:"cr2",c:2,title:"Pesquisador",
-   text:`Pesquisadores encostados formam um <b>grupo</b>. Cada grupo pontua pelo tamanho. <b>Mantenha-os juntos!</b>`+tab(["1 → 2","2 → 5","3 → 8","4 → 12","5+ → 15"]),
-   ex:[{ok:1,cap:"3 juntos: um grupo de 3",tiles:[X(0,0,2),X(1,0,2),X(0,1,2)]},
-       {ok:0,cap:"3 separados: 2 + 2 + 2",tiles:[X(0,0,2),X(1,0),X(2,0,2),X(0,1),X(1,1),X(0,2,2)]}]},
-  {id:"cr0",c:0,title:"Sentinela",
-   text:`Cada Sentinela ganha <b>2 pontos por Pesquisador encostado</b> nela (no máximo 6). Sentinela sem Pesquisador por perto não vale nada.`+tab(["0 → 0","1 → 2","2 → 4","3+ → 6"]),
-   ex:[{ok:1,cap:"3 Pesquisadores encostados",tiles:[X(0,0,0),X(1,0,2),X(-1,0,2),X(0,1,2)]},
-       {ok:0,cap:"Nenhum Pesquisador perto",tiles:[X(0,0,0),X(1,0,1),X(-1,0,4),X(0,1)]}]},
-  {id:"cr1",c:1,title:"Drone",
-   text:`Só contam os Drones <b>sem outro Drone encostado</b>. Espalhe-os pelo mapa: quanto mais Drones isolados, mais pontos.`+tab(["1 → 2","2 → 5","3 → 8","4 → 12","5 → 16","6 → 20","7+ → 24"]),
-   ex:[{ok:1,cap:"3 Drones afastados",tiles:[X(0,0,1),X(1,0),X(2,0,1),X(0,1),X(1,1),X(0,2,1)]},
-       {ok:0,cap:"3 Drones encostados",tiles:[X(0,0,1),X(1,0,1),X(0,1,1)]}]},
-  {id:"cr3",c:3,title:"Fera-escavadora",
-   text:`Feras pontuam em <b>linha reta</b>, em qualquer uma das 3 direções do hexágono. Cada linha pontua pelo tamanho. Cada Fera conta em uma linha só, e Fera fora de linha vale 0.`+tab(["2 → 3","3 → 6","4 → 10","5 → 15","+5 por Fera a mais"]),
-   ex:[{ok:1,cap:"3 em linha reta",tiles:[X(0,0,3),X(1,0,3),X(2,0,3)]},
-       {ok:0,cap:"3 em triângulo: só 1 par conta",tiles:[X(0,0,3),X(1,0,3),X(0,1,3)]}]},
-  {id:"cr4",c:4,title:"Bot de carga",
-   text:`Cada Bot conta quantos <b>tipos diferentes</b> de outras criaturas estão encostados nele. Repetir o mesmo tipo não ajuda.`+tab(["1 tipo → 1","2 → 3","3 → 5","4 → 8"]),
-   ex:[{ok:1,cap:"3 tipos diferentes",tiles:[X(0,0,4),X(1,0,2),X(-1,0,0),X(0,1,1)]},
-       {ok:0,cap:"3 do mesmo tipo",tiles:[X(0,0,4),X(1,0,2),X(-1,0,2),X(0,1,2)]}]},
+  {id:"cr2",c:2,title:"Pesquisador",vx:[
+    [{ok:1,cap:"3 juntos: um grupo de 3",tiles:[X(0,0,2),X(1,0,2),X(0,1,2)]},
+     {ok:0,cap:"3 separados: 2 + 2 + 2",tiles:[X(0,0,2),X(1,0),X(2,0,2),X(0,1),X(1,1),X(0,2,2)]}],
+    [{ok:1,cap:"Grupo de 3",tiles:[X(0,0,2),X(1,0,2),X(0,1,2)]},
+     {ok:0,cap:"Grupo de 4: grande demais",tiles:[X(0,0,2),X(1,0,2),X(0,1,2),X(1,1,2)]}],
+    [{ok:1,cap:"Um grupo de 4",tiles:[X(0,0,2),X(1,0,2),X(0,1,2),X(1,1,2)]},
+     {ok:0,cap:"Dois grupos de 2: só o maior conta",tiles:[X(0,0,2),X(1,0,2),X(0,1),X(1,1),X(0,2,2),X(1,2,2)]}]]},
+  {id:"cr0",c:0,title:"Sentinela",vx:[
+    [{ok:1,cap:"3 Pesquisadores encostados",tiles:[X(0,0,0),X(1,0,2),X(-1,0,2),X(0,1,2)]},
+     {ok:0,cap:"Nenhum Pesquisador perto",tiles:[X(0,0,0),X(1,0,1),X(-1,0,4),X(0,1)]}],
+    [{ok:1,cap:"Uma dupla",tiles:[X(0,0,0),X(1,0,0),X(0,1)]},
+     {ok:0,cap:"Trio: não é dupla",tiles:[X(0,0,0),X(1,0,0),X(0,1,0)]}],
+    [{ok:1,cap:"Sozinha, só peças vazias",tiles:[X(0,0,0),X(1,0),X(0,1)]},
+     {ok:0,cap:"Com um Pesquisador ao lado",tiles:[X(0,0,0),X(1,0,2),X(0,1)]}]]},
+  {id:"cr1",c:1,title:"Drone",vx:[
+    [{ok:1,cap:"3 Drones afastados",tiles:[X(0,0,1),X(1,0),X(2,0,1),X(0,1),X(1,1),X(0,2,1)]},
+     {ok:0,cap:"3 Drones encostados",tiles:[X(0,0,1),X(1,0),X(0,1)].map((t,i)=>(t.token=1,t))}],
+    [{ok:1,cap:"Cada um vê os outros 2",tiles:[X(0,0,1),X(1,0),X(2,0,1),X(0,1),X(1,1),X(0,2,1)]},
+     {ok:0,cap:"Fora da linha reta",tiles:[X(0,0,1),X(1,0),X(1,1),X(2,1,1)]}],
+    [{ok:1,cap:"5 cores em volta",tiles:[X(0,0,1,{habs:[0]}),X(1,0,null,{habs:[1]}),X(-1,0,null,{habs:[2]}),X(0,1,null,{habs:[3]}),X(0,-1,null,{habs:[4]})]},
+     {ok:0,cap:"Tudo da mesma cor",tiles:[X(0,0,1,{habs:[3]}),X(1,0,null,{habs:[3]}),X(-1,0,null,{habs:[3]}),X(0,1,null,{habs:[3]}),X(0,-1,null,{habs:[3]})]}]]},
+  {id:"cr3",c:3,title:"Fera-escavadora",vx:[
+    [{ok:1,cap:"3 em linha reta",tiles:[X(0,0,3),X(1,0,3),X(2,0,3)]},
+     {ok:0,cap:"3 em triângulo: só 1 par conta",tiles:[X(0,0,3),X(1,0,3),X(0,1,3)]}],
+    [{ok:1,cap:"3 tipos em volta do grupo",tiles:[X(0,0,3),X(1,0,3),X(0,1,2),X(2,-1,0),X(-1,0,1)]},
+     {ok:0,cap:"Só Pesquisadores em volta",tiles:[X(0,0,3),X(1,0,3),X(0,1,2),X(1,1,2)]}],
+    [{ok:1,cap:"Na borda do mapa",tiles:[X(0,0,3),X(1,0)]},
+     {ok:0,cap:"Cercada de peças",tiles:[X(0,0,3),X(1,0),X(1,-1),X(0,-1),X(-1,0),X(-1,1),X(0,1)]}]]},
+  {id:"cr4",c:4,title:"Bot de carga",vx:[
+    [{ok:1,cap:"3 tipos diferentes",tiles:[X(0,0,4),X(1,0,2),X(-1,0,0),X(0,1,1)]},
+     {ok:0,cap:"3 do mesmo tipo",tiles:[X(0,0,4),X(1,0,2),X(-1,0,2),X(0,1,2)]}],
+    [{ok:1,cap:"Comboio de 3",tiles:[X(0,0,4),X(1,0,4),X(2,0,4)]},
+     {ok:0,cap:"3 Bots separados",tiles:[X(0,0,4),X(1,0),X(2,0,4),X(0,1),X(1,1),X(0,2,4)]}],
+    [{ok:1,cap:"3 peças vazias em volta",tiles:[X(0,0,4),X(1,0),X(-1,0),X(0,1)]},
+     {ok:0,cap:"Cercado de criaturas",tiles:[X(0,0,4),X(1,0,2),X(-1,0,0),X(0,1,1)]}]]},
   {id:"hab",h:0,title:"Terrenos (cores)",
-   text:`Para cada cor, conta só a sua <b>maior área ligada</b>: 1 ponto por peça. Duas peças só se ligam se o <b>lado que se toca tiver a mesma cor</b>. Por isso girar a peça faz diferença!<br><br><b>Bônus:</b> quem tiver a maior área de uma cor ganha +2 (empate: +1 cada). No solo, uma área com 7 ou mais peças ganha +2.`,
+   text:`Para cada cor, conta só a sua <b>maior área ligada</b>: 1 ponto por peça. Duas peças só se ligam se o <b>lado que se toca tiver a mesma cor</b>. Por isso girar a peça faz diferença!<br><br>`+BONUS_TXT,
    ex:[{ok:1,cap:"Lado azul virado para o azul",tiles:[X(0,0,null,{habs:[0]}),X(0,1,null,{habs:[0]}),X(1,0,null,{habs:[0,4],rot:3})]},
        {ok:0,cap:"Mesma peça, girada errado",tiles:[X(0,0,null,{habs:[0]}),X(0,1,null,{habs:[0]}),X(1,0,null,{habs:[0,4],rot:0})]}]},
   {id:"codes",title:"Códigos de override",
@@ -732,26 +825,43 @@ function exampleSVG(tiles){
   const pad=S*1.05, x0=Math.min(...xs)-pad, y0=Math.min(...ys)-pad, w=Math.max(...xs)+pad-x0, h=Math.max(...ys)+pad-y0;
   return `<svg viewBox="${x0} ${y0} ${w} ${h}" preserveAspectRatio="xMidYMid meet">${g}</svg>`;
 }
-function examplePts(page,ex){
+function examplePts(page,ex,v){
   if(ex.pts) return ex.pts;
   const tiles={}; ex.tiles.forEach(t=>tiles[key(t.q,t.r)]=Object.assign({},t));
-  const sb=scoreBase({tiles,codes:0});
-  const v = page.c!==undefined ? sb.cr[page.c] : sb.hab[page.h];
-  return `= ${v} ponto${v===1?"":"s"}`;
+  const rules=[0,0,0,0,0]; if(page.c!==undefined) rules[page.c]=v;
+  const sb=scoreBase({tiles,codes:0},rules);
+  const val = page.c!==undefined ? sb.cr[page.c] : sb.hab[page.h];
+  return `= ${val} ponto${val===1?"":"s"}`;
 }
-function showGuide(i){
+function showGameRules(starting){
+  let h=`<h2>Regras desta partida</h2><p class="sub">Cada criatura recebeu uma regra sorteada. Toque numa delas para ver exemplos desenhados.</p>`;
+  h+=CR.map((c,i)=>{const v=activeRules()[i], r=RULES[i][v];
+    return `<div class="legend clk" data-gp="${i}" style="cursor:pointer;background:var(--panel2);border-radius:12px;padding:8px">${tokInline(i,30)}<div><b>${c.name} — ${LET[v]}: ${r.n}</b><br><span style="font-size:13px">${r.x}</span></div></div>`;}).join("");
+  h+=`<div class="row"><button class="big pri" id="grGo">${starting?"Começar":"Fechar"}</button></div>`;
+  $("rulesCard").innerHTML=h; $("ovRules").classList.remove("hide");
+  $("rulesCard").querySelectorAll("[data-gp]").forEach(e=>e.onclick=()=>showGuide(GUIDE.findIndex(g=>g.c===+e.dataset.gp)));
+  $("grGo").onclick=()=>{ $("ovRules").classList.add("hide"); if(starting) startTurn(); };
+}
+function showGuide(i,v){
   i=Math.max(0,Math.min(GUIDE.length-1,i|0));
   const pg=GUIDE[i];
+  const act = pg.c!==undefined ? activeRules()[pg.c] : 0;
+  if(v===undefined) v=act;
+  const exs = pg.vx ? pg.vx[v] : pg.ex;
+  const text = pg.vx ? `<b>Regra ${LET[v]} — ${RULES[pg.c][v].n}</b><br>${RULES[pg.c][v].x}`+tab(RULES[pg.c][v].tab) : pg.text;
   const icon = pg.c!==undefined ? tokInline(pg.c,30) : pg.h!==undefined ? habInline(pg.h,28) : pg.id==="codes" ? chipInline(26) : "";
   let h=`<p class="sub" style="margin:0 0 6px">Como pontuar · ${i+1} de ${GUIDE.length}</p><div class="ghead">${icon}<h2>${pg.title}</h2></div>`;
-  if(pg.ex.length) h+=`<div class="gx">${pg.ex.map(e=>`<div class="ex ${e.ok?"ok":"bad"}">${exampleSVG(e.tiles)}<div class="cap">${e.ok?"✓":"✗"} ${e.cap}</div><div class="pts">${examplePts(pg,e)}</div></div>`).join("")}</div>`;
-  h+=`<div class="gtxt">${pg.text}</div>`;
+  if(pg.vx) h+=`<div class="seg" style="margin:6px 0 0">${[0,1,2].map(j=>`<button data-v="${j}" class="${j===v?"on":""}">${LET[j]}${j===act&&G?" ★":""}</button>`).join("")}</div>`+
+     (G?`<p class="sub" style="margin:4px 0 0">★ = regra usada nesta partida</p>`:"");
+  if(exs.length) h+=`<div class="gx">${exs.map(e=>`<div class="ex ${e.ok?"ok":"bad"}">${exampleSVG(e.tiles)}<div class="cap">${e.ok?"✓":"✗"} ${e.cap}</div><div class="pts">${examplePts(pg,e,v)}</div></div>`).join("")}</div>`;
+  h+=`<div class="gtxt">${text}</div>`;
   h+=`<div class="dots">${GUIDE.map((_,j)=>`<i class="${j===i?"on":""}"></i>`).join("")}</div>`;
   h+=`<div class="gnav"><button class="big" id="gPrev" ${i===0?"disabled style='opacity:.35'":""}>‹ Anterior</button>`+
      (i<GUIDE.length-1?`<button class="big pri" id="gNext">Próximo ›</button>`:`<button class="big pri" id="gDone">Entendi</button>`)+`</div>`+
      `<div class="row" style="margin-top:8px"><button class="big" id="gClose" style="padding:10px">Fechar</button></div>`;
   $("guideCard").innerHTML=h; $("ovGuide").classList.remove("hide"); $("guideCard").scrollTop=0;
   $("gPrev").onclick=()=>showGuide(i-1);
+  $("guideCard").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>showGuide(i,+b.dataset.v));
   if($("gNext")) $("gNext").onclick=()=>showGuide(i+1);
   const close=()=>$("ovGuide").classList.add("hide");
   if($("gDone")) $("gDone").onclick=close;
@@ -839,18 +949,22 @@ $("bGuide2").onclick=()=>showGuide(0);
 $("bRules").onclick=showRules; $("bRules2").onclick=showRules;
 $("bRestart").onclick=()=>{ $("ovScore").classList.add("hide"); $("ovPass").classList.add("hide"); $("bResume").classList.toggle("hide",!G||G.over); $("ovSetup").classList.remove("hide"); };
 $("bResume").onclick=()=>$("ovSetup").classList.add("hide");
-let aiLevel="easy";
+let aiLevel="easy", scoreMode="A";
+$("smode").querySelectorAll("button").forEach(b=>b.onclick=()=>{scoreMode=b.dataset.m;
+  $("smode").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+  $("smodeTxt").textContent= scoreMode==="A" ? "Todas as criaturas usam a regra A. Bom para a primeira partida."
+    : "Cada criatura recebe uma regra sorteada (A, B ou C). Cada partida fica diferente.";});
 const LVL={easy:"Fácil",hard:"Difícil"};
 $("lvl").querySelectorAll("button").forEach(b=>b.onclick=()=>{aiLevel=b.dataset.l;$("lvl").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))});
 $("aiBtns").innerHTML=[1,2,3].map(n=>`<button class="big" data-a="${n}">${n===1?"1 IA":n+" IAs"}</button>`).join("");
 $("aiBtns").querySelectorAll("button").forEach(b=>b.onclick=()=>{
   const k=+b.dataset.a, spec=[{name:"Você",ai:null}];
   for(let i=1;i<=k;i++) spec.push({name:(k===1?"IA ":"IA "+i+" ")+LVL[aiLevel],ai:aiLevel});
-  newGame(spec);
+  newGame(spec,{rules:scoreMode});
 });
 $("setupBtns").innerHTML=[1,2,3,4].map(n=>`<button class="big" data-n="${n}">${n===1?"Solo":n+" jogadores"}</button>`).join("");
 $("setupBtns").querySelectorAll("button").forEach(b=>b.onclick=()=>{
-  const n=+b.dataset.n; newGame(Array.from({length:n},(_,i)=>({name:n===1?"Você":"Jogador "+(i+1),ai:null})));
+  const n=+b.dataset.n; newGame(Array.from({length:n},(_,i)=>({name:n===1?"Você":"Jogador "+(i+1),ai:null})),{rules:scoreMode});
 });
 </script>
 </body>
