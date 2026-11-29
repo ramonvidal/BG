@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0f1420">
+<title>Protocolo: Evacuação</title>
+<style>
+:root{--bg:#0f1420;--panel:#182033;--panel2:#222c46;--line:#2f3a58;--txt:#e8ecf5;--mut:#8f9bb5;--acc:#ffcc4d;--ok:#5ee6a8;--bad:#ff6b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:600px;margin:0 auto}
+header{display:flex;align-items:center;gap:7px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:var(--panel);border-bottom:1px solid var(--line)}
+.ttl{font-weight:800;font-size:14px;white-space:nowrap}
+.pill{border-radius:999px;padding:4px 9px;font-size:12px;font-weight:800;color:#141414;white-space:nowrap}
+.sp{flex:1}
+.ib{background:var(--panel2);border-radius:10px;padding:7px 11px;font-size:13px;font-weight:700;flex:none;white-space:nowrap}
+#boardWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px;background:radial-gradient(ellipse at center,#1a2338 0%,#0f1420 75%)}
+#board{width:100%;height:100%;display:block;touch-action:manipulation}
+#panel{background:var(--panel);border-top:1px solid var(--line);padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.tab{background:var(--panel2);border-radius:10px;padding:5px 5px;border:2px solid transparent;text-align:left;font-size:12px;line-height:1.25;min-width:0}
+.tab.sel{border-color:var(--acc)}
+.tab.dead{opacity:.35}
+.tab .nm{font-weight:800;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}
+.tab .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.pips{display:flex;gap:2px;margin-top:3px;align-items:center}
+.pips i{width:8px;height:8px;border-radius:2px;background:var(--acc)}
+.pips i.off{background:#3a4560}
+.hp{color:#ff8fa3;font-weight:800}
+#msg{font-size:13.5px;line-height:1.3;margin:7px 2px 6px;min-height:18px;color:#cdd4e4}
+#inv{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+.it{background:#141b2c;border:2px solid var(--line);border-radius:10px;padding:5px 7px;font-size:11.5px;text-align:left;line-height:1.25;color:#cdd4e4}
+.it b{display:block;font-size:12.5px;color:var(--txt)}
+.it.on{border-color:var(--bad);background:#3a2430}
+.it.weap{border-color:#3f5f8f}
+#acts{display:flex;gap:6px;flex-wrap:wrap}
+.ab{background:var(--panel2);border-radius:10px;padding:9px 11px;font-weight:700;font-size:13.5px;white-space:nowrap}
+.ab.pri{background:var(--acc);color:#1b1b1b}
+.ab:disabled{opacity:.35}
+.ab:not(:disabled):active,.ib:active{transform:scale(.96)}
+.mv{fill:rgba(94,230,168,.16);stroke:var(--ok);stroke-width:2.5;stroke-dasharray:6 4;cursor:pointer}
+.atk{fill:rgba(255,107,107,.22);stroke:var(--bad);stroke-width:3;cursor:pointer;animation:pulse 0.9s infinite alternate}
+.drh{fill:rgba(255,204,77,.25);stroke:var(--acc);stroke-width:2.5;animation:pulse 0.9s infinite alternate}
+@keyframes pulse{to{opacity:.5}}
+.ov{position:fixed;inset:0;background:rgba(8,11,18,.86);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.ov.hide{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.card h1{margin:0 0 4px;font-size:25px}
+.card h2{margin:0 0 10px;font-size:20px}
+.card h3{margin:14px 0 6px;font-size:15px;color:var(--acc)}
+.card p,.card li{font-size:14px;line-height:1.45;color:#cdd4e4}
+.card ul{padding-left:18px;margin:6px 0}
+.sub{color:var(--mut);font-size:13px;margin:0 0 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.big{flex:1;min-width:110px;background:var(--panel2);border-radius:12px;padding:14px 10px;font-weight:800;font-size:16px}
+.big.pri{background:var(--acc);color:#1b1b1b}
+.legend{display:flex;align-items:center;gap:9px;margin:6px 0;font-size:13.5px;line-height:1.35;color:#cdd4e4}
+.legend svg{flex:none}
+#dice{display:flex;gap:8px;justify-content:center;margin:12px 0}
+#toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#2a3555;color:#fff;padding:9px 14px;border-radius:12px;font-size:14px;font-weight:600;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.4);max-width:92%;text-align:center}
+#toast.show{opacity:1}
+@media (max-height:680px){.ab{padding:7px 9px;font-size:13px}#msg{margin:5px 2px 4px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="ttl" id="hRound">Rodada 1</span>
+    <span class="pill" id="hDanger">Azul</span>
+    <span class="sp"></span>
+    <span class="ttl" id="hObj"></span>
+    <button class="ib" id="bRules">?</button>
+    <button class="ib" id="bRestart" aria-label="Reiniciar">↺</button>
+  </header>
+  <div id="boardWrap"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div id="panel">
+    <div id="tabs"></div>
+    <div id="msg"></div>
+    <div id="inv"></div>
+    <div id="acts"></div>
+  </div>
+</div>
+
+<div class="ov" id="ovSetup"><div class="card">
+  <h1>Protocolo: Evacuação</h1>
+  <p class="sub">A estação de pesquisa caiu. Fauna alienígena e drones hackeados tomaram os corredores. Recupere os 3 núcleos de dados e leve todos até a nave de saída. Jogo cooperativo: todos jogam juntos contra a estação.</p>
+  <p>Quantos sobreviventes na equipe?</p>
+  <div class="row" id="setupBtns"></div>
+  <div class="row"><button class="big" id="bRules2">Como jogar</button><button class="big" id="bResume" style="display:none">Voltar à partida</button></div>
+</div></div>
+<div class="ov hide" id="ovRules"><div class="card" id="rulesCard"></div></div>
+<div class="ov hide" id="ovDice"><div class="card" style="text-align:center" id="diceCard"></div></div>
+<div class="ov hide" id="ovPick"><div class="card" id="pickCard"></div></div>
+<div class="ov hide" id="ovEnd"><div class="card" style="text-align:center" id="endCard"></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ================= MAPA ================= */
+// '.' = corredor; letras = salas (cada letra é uma sala)
+const MAP=[
+ "aa.bbb",
+ "aa.bbb",
+ "......",
+ "cc.d.e",
+ "cc.d.e",
+ "......",
+ "f.gg.h",
+ "f.gg.h"];
+const W=6,H=8,C=60;
+const DOORS=[[1,1,2,1],[3,1,3,2],[1,4,1,5],[3,4,4,4],[5,3,4,3],[0,6,0,5],[2,6,2,5],[5,7,4,7]];
+const SPAWNS=[[0,2],[2,0],[5,5]];
+const EXIT=[5,2], START=[1,7];
+const OBJS=[[4,0],[0,4],[3,7]];
+const D4=[[1,0],[-1,0],[0,1],[0,-1]];
+
+/* ================= DADOS ================= */
+const SURV=[
+ {n:"K7",full:"K7 — constructo de segurança",col:"#e04b5a",maxW:4,start:[],integ:"pulso",skill:"Blindagem de fábrica: aguenta 4 ferimentos. Canhão de pulso embutido no braço (não ocupa espaço)."},
+ {n:"Vale",full:"Dra. Imani Vale — pesquisadora",col:"#f5b82e",maxW:3,start:["faca"],skill:"Análise de campo: a primeira busca da rodada é grátis."},
+ {n:"Okafor",full:"Tomé Okafor — piloto",col:"#2a9df4",maxW:3,start:["pistola"],skill:"Reflexos: o primeiro movimento da rodada é grátis (sair de área com inimigos ainda custa +1 por inimigo)."},
+ {n:"Sato",full:"Ravi Sato — técnico",col:"#5ee6a8",maxW:3,start:["plasma"],skill:"Acesso remoto: abrir portas não gasta ação."},
+];
+const EN={
+ r:{n:"Rastejador",pl:"Rastejadores",tough:1,xp:1,acts:1,col:"#7fbf3a"},
+ s:{n:"Saltador",pl:"Saltadores",tough:1,xp:1,acts:2,col:"#e2873c"},
+ b:{n:"Blindado",pl:"Blindados",tough:2,xp:2,acts:1,col:"#8f9bb5"},
+ c:{n:"Colosso",pl:"Colossos",tough:3,xp:5,acts:1,col:"#9468d4"},
+};
+const PRIO={c:0,b:1,s:2,r:3}; // ordem em que os acertos são aplicados
+const ITEMS={
+ pulso:  {n:"Canhão de pulso",kind:"ranged",min:0,max:2,dice:2,acc:4,dmg:1},
+ faca:   {n:"Faca de sobrevivência",kind:"melee",dice:1,acc:3,dmg:1},
+ pistola:{n:"Pistola de atordoamento",kind:"ranged",min:0,max:1,dice:1,acc:4,dmg:1},
+ rifle:  {n:"Rifle de projéteis",kind:"ranged",min:1,max:3,dice:2,acc:4,dmg:1},
+ plasma: {n:"Cortador de plasma",kind:"melee",dice:1,acc:4,dmg:2},
+ machado:{n:"Machado hidráulico",kind:"melee",dice:2,acc:3,dmg:2},
+ energia:{n:"Rifle de energia",kind:"ranged",min:0,max:2,dice:2,acc:4,dmg:2},
+ carga:  {n:"Carga explosiva",kind:"bomb",min:0,max:1,dmg:3},
+ kit:    {n:"Kit médico",kind:"heal"},
+ colete: {n:"Colete de impacto",kind:"armor"},
+};
+const ITEM_DECK={faca:3,pistola:3,rifle:2,plasma:2,machado:1,energia:1,carga:2,kit:3,colete:2,nada:5};
+const SPAWN_DECK=[ // quantidades por nível de perigo [Azul, Amarelo, Laranja, Vermelho]
+ [6,"r",[1,2,2,3]],[3,"r",[1,2,3,4]],[4,"r",[0,1,1,2]],[3,"s",[1,1,2,2]],[2,"b",[0,1,1,2]],[2,"c",[0,0,1,1]]];
+const LEVELS=[{n:"Azul",col:"#5b9df0",xp:0},{n:"Amarelo",col:"#ffcc4d",xp:7},{n:"Laranja",col:"#ff9f43",xp:19},{n:"Vermelho",col:"#ff5d5d",xp:43}];
+const MAX_INV=4;
+
+/* ================= UTIL ================= */
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+let toastT=null;
+function toast(m,ms=2300){const t=$("toast");t.innerHTML=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),ms)}
+let SPEED=1; const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
+const lvlOf=xp=>xp>=43?3:xp>=19?2:xp>=7?1:0;
+
+/* ================= GEOMETRIA ================= */
+const cellAt=(x,y)=>(x<0||y<0||x>=W||y>=H)?null:MAP[y][x];
+const isRoom=(x,y)=>{const c=cellAt(x,y);return c!==null&&c!=="."};
+function ekey(x1,y1,x2,y2){return (x1<x2||(x1===x2&&y1<y2))?`${x1},${y1}|${x2},${y2}`:`${x2},${y2}|${x1},${y1}`}
+const DOORKEYS=new Set(DOORS.map(d=>ekey(...d)));
+function edge(x1,y1,x2,y2){
+  const a=cellAt(x1,y1),b=cellAt(x2,y2); if(a===null||b===null) return null;
+  const k=ekey(x1,y1,x2,y2);
+  if(DOORKEYS.has(k)) return G.doors[k]?"open":"closed";
+  return a===b?"open":"wall";
+}
+const pass=(x1,y1,x2,y2)=>edge(x1,y1,x2,y2)==="open";
+const ROOMCELLS={};
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=MAP[y][x];if(c!==".")(ROOMCELLS[c]=ROOMCELLS[c]||[]).push([x,y]);}
+
+/* ================= ESTADO ================= */
+let G=null, uid=0;
+const alive=()=>G.surv.filter(s=>!s.dead);
+const sel=()=>G.surv[G.sel];
+const enAt=(x,y)=>G.en.filter(e=>e.x===x&&e.y===y);
+const svAt=(x,y)=>alive().filter(s=>s.x===x&&s.y===y);
+const actionsFor=s=>3+(s.xp>=7?1:0)+(s.xp>=43?1:0);
+const danger=()=>lvlOf(Math.max(0,...alive().map(s=>s.xp)));
+
+function newGame(n){
+  const items=[]; for(const k in ITEM_DECK) for(let i=0;i<ITEM_DECK[k];i++) items.push(k);
+  G={round:0,phase:"players",sel:0,mode:null,en:[],doors:{},opened:{},objs:OBJS.map(([x,y])=>({x,y,taken:false})),
+     itemDeck:shuffle(items),spawnDeck:[],surv:[],over:false};
+  for(let i=0;i<n;i++){const d=SURV[i];
+    G.surv.push({id:i,n:d.n,col:d.col,maxW:d.maxW,x:START[0],y:START[1],wounds:0,xp:0,act:0,inv:d.start.slice(),integ:d.integ||null,dead:false,searched:false,freeMove:false,freeSearch:false});}
+  ["ovSetup","ovEnd","ovRules","ovDice","ovPick"].forEach(id=>$(id).classList.add("hide"));
+  // primeiro surgimento
+  const sp=[]; for(const [x,y] of SPAWNS) sp.push(spawnAt(x,y));
+  startRound();
+  toast("Ameaças detectadas: "+spawnSummary(sp));
+}
+function drawSpawn(){ if(!G.spawnDeck.length){ for(const [k,t,n] of SPAWN_DECK) for(let i=0;i<k;i++) G.spawnDeck.push({t,n}); shuffle(G.spawnDeck);} return G.spawnDeck.pop(); }
+function spawnAt(x,y){
+  const card=drawSpawn(); let t=card.t; const n=card.n[danger()];
+  if(t==="c"&&G.en.some(e=>e.t==="c")) t="b";
+  for(let i=0;i<n;i++) G.en.push({t,x,y,id:++uid});
+  return {t,n};
+}
+function spawnSummary(list){
+  const tot={}; for(const {t,n} of list) if(n) tot[t]=(tot[t]||0)+n;
+  const parts=Object.keys(tot).map(t=>`${tot[t]} ${tot[t]>1?EN[t].pl:EN[t].n}`);
+  return parts.length?parts.join(", "):"nada surgiu";
+}
+function drawItem(){ if(!G.itemDeck.length){ for(const k in ITEM_DECK) for(let i=0;i<ITEM_DECK[k];i++) G.itemDeck.push(k); shuffle(G.itemDeck);} return G.itemDeck.pop(); }
+function startRound(){
+  G.round++; G.phase="players"; G.mode=null;
+  for(const s of alive()){ s.act=actionsFor(s); s.searched=false; s.freeMove=false; s.freeSearch=false; }
+  if(sel().dead) G.sel=alive()[0].id;
+  render();
+}
+
+/* ================= REGRAS DE AÇÃO ================= */
+function moveCost(s){ return (s.id===2&&!s.freeMove?0:1)+enAt(s.x,s.y).length; }
+function canMoveTo(s,x,y){ return Math.abs(s.x-x)+Math.abs(s.y-y)===1 && pass(s.x,s.y,x,y) && moveCost(s)<=s.act; }
+function doorCost(s){ return s.id===3?0:1; }
+function adjDoors(s){ const out=[]; for(const [dx,dy] of D4){const x=s.x+dx,y=s.y+dy; if(edge(s.x,s.y,x,y)==="closed") out.push(ekey(s.x,s.y,x,y));} return out; }
+function weapons(s){ const w=[]; if(s.integ) w.push({k:s.integ,slot:-1}); s.inv.forEach((k,i)=>{const it=ITEMS[k]; if(it.kind==="melee"||it.kind==="ranged"||it.kind==="bomb") w.push({k,slot:i});}); return w; }
+function targets(s,k){
+  const it=ITEMS[k], out=[];
+  if(it.kind==="melee"){ if(enAt(s.x,s.y).length) out.push([s.x,s.y]); return out; }
+  if(it.min===0&&enAt(s.x,s.y).length) out.push([s.x,s.y]);
+  for(const [dx,dy] of D4){
+    let px=s.x,py=s.y;
+    for(let d=1;d<=it.max;d++){ const x=px+dx,y=py+dy; if(!pass(px,py,x,y)) break; if(d>=it.min&&enAt(x,y).length) out.push([x,y]); px=x;py=y; }
+  }
+  return out;
+}
+const canSearch=s=>isRoom(s.x,s.y)&&!s.searched&&(s.act>=1||(s.id===1&&!s.freeSearch));
+const objHere=s=>G.objs.find(o=>!o.taken&&o.x===s.x&&o.y===s.y);
+const giveTargets=s=>alive().filter(o=>o!==s&&o.x===s.x&&o.y===s.y&&o.inv.length<MAX_INV);
+const healTargets=s=>alive().filter(o=>o.x===s.x&&o.y===s.y&&o.wounds>0);
+
+function spend(s,n){ s.act-=n; }
+function afterAction(){ checkWin(); render(); }
+
+function actMove(x,y){
+  const s=sel(); if(G.phase!=="players"||!canMoveTo(s,x,y)) return false;
+  const c=moveCost(s); if(s.id===2&&!s.freeMove) s.freeMove=true;
+  spend(s,c); s.x=x; s.y=y; G.mode=null; afterAction(); return true;
+}
+function actOpen(k){
+  const s=sel(); if(G.phase!=="players"||!adjDoors(s).includes(k)||s.act<doorCost(s)) return false;
+  spend(s,doorCost(s)); G.doors[k]=true;
+  const [a,b]=k.split("|").map(p=>p.split(",").map(Number));
+  const room=[a,b].map(([x,y])=>cellAt(x,y)).find(c=>c!==".");
+  if(room&&!G.opened[room]){ G.opened[room]=true;
+    const cells=ROOMCELLS[room], [rx,ry]=cells[rnd(cells.length)];
+    const sp=[spawnAt(rx,ry)];
+    toast("Porta aberta! Na sala: "+spawnSummary(sp));
+  } else toast("Porta aberta.");
+  G.mode=null; afterAction(); return true;
+}
+function actSearch(){
+  const s=sel(); if(G.phase!=="players"||!canSearch(s)) return false;
+  if(s.id===1&&!s.freeSearch) s.freeSearch=true; else spend(s,1);
+  s.searched=true; const k=drawItem();
+  if(k==="nada"){ toast(`${s.n} procurou e não achou nada útil.`); afterAction(); return true; }
+  s.inv.push(k);
+  if(s.inv.length>MAX_INV) pickDiscard(s,k); else toast(`${s.n} achou: <b>${ITEMS[k].n}</b>`);
+  afterAction(); return true;
+}
+function actTake(){
+  const s=sel(), o=objHere(s); if(G.phase!=="players"||!o||s.act<1) return false;
+  spend(s,1); o.taken=true; s.xp+=3;
+  const left=G.objs.filter(o=>!o.taken).length;
+  toast(left?`Núcleo de dados recuperado! Faltam ${left}.`:"Todos os núcleos recuperados! Agora todos para a SAÍDA.");
+  afterAction(); return true;
+}
+function actHeal(slot){
+  const s=sel(); const tg=healTargets(s).sort((a,b)=>b.wounds-a.wounds)[0];
+  if(G.phase!=="players"||s.act<1||!tg) return false;
+  spend(s,1); tg.wounds--; s.inv.splice(slot,1);
+  toast(`${tg.n} foi tratado (−1 ferimento).`); afterAction(); return true;
+}
+function actGive(slot,toId){
+  const s=sel(), to=G.surv[toId]; if(G.phase!=="players"||s.act<1||!giveTargets(s).includes(to)) return false;
+  spend(s,1); to.inv.push(s.inv.splice(slot,1)[0]); G.mode=null;
+  toast(`${s.n} entregou um item para ${to.n}.`); afterAction(); return true;
+}
+function rollD6(n){ return Array.from({length:n},()=>1+rnd(6)); }
+function actAttack(k,slot,x,y){
+  const s=sel(); if(G.phase!=="players"||s.act<1) return null;
+  if(!targets(s,k).some(([a,b])=>a===x&&b===y)) return null;
+  const it=ITEMS[k]; spend(s,1); G.mode=null;
+  const here=enAt(x,y); let killed=[], rolls=[], hits=0;
+  if(it.kind==="bomb"){
+    killed=here.slice(); s.inv.splice(slot,1);
+  }else{
+    rolls=rollD6(it.dice+(s.xp>=19?1:0)); hits=rolls.filter(r=>r>=it.acc).length;
+    killed=here.filter(e=>EN[e.t].tough<=it.dmg).sort((a,b)=>PRIO[a.t]-PRIO[b.t]).slice(0,hits);
+  }
+  const ids=new Set(killed.map(e=>e.id)); G.en=G.en.filter(e=>!ids.has(e.id));
+  for(const e of killed) s.xp+=EN[e.t].xp;
+  const res={k,rolls,acc:it.acc,hits,killed:killed.map(e=>e.t),tough:here.some(e=>EN[e.t].tough>it.dmg&&!ids.has(e.id))};
+  afterAction(); return res;
+}
+
+/* ================= FASE DAS AMEAÇAS ================= */
+function distMap(){
+  const d={}, q=[];
+  for(const s of alive()){const k=s.x+","+s.y; if(d[k]===undefined){d[k]=0;q.push([s.x,s.y]);}}
+  while(q.length){const [x,y]=q.shift(); for(const [dx,dy] of D4){const nx=x+dx,ny=y+dy,k=nx+","+ny; if(d[k]===undefined&&pass(x,y,nx,ny)){d[k]=d[x+","+y]+1;q.push([nx,ny]);}}}
+  return d;
+}
+function woundOne(x,y,msgs){
+  const tg=svAt(x,y).sort((a,b)=>(b.maxW-b.wounds)-(a.maxW-a.wounds))[0]; if(!tg) return;
+  if(tg.inv.includes("colete")&&1+rnd(6)>=5){ msgs.push(`o colete de ${tg.n} bloqueou um golpe`); return; }
+  tg.wounds++; if(tg.wounds>=tg.maxW){ tg.dead=true; msgs.push(`<b>${tg.n} caiu!</b>`); }
+}
+async function enemyPhase(){
+  if(G.phase!=="players") return;
+  G.phase="enemies"; G.mode=null; render();
+  const g=G;
+  for(let a=0;a<2;a++){
+    const acting=G.en.filter(e=>a===0||EN[e.t].acts>1);
+    if(!acting.length) continue;
+    const msgs=[], moved=[];
+    for(const e of acting){ if(svAt(e.x,e.y).length) woundOne(e.x,e.y,msgs); else moved.push(e); }
+    const d=distMap();
+    for(const e of moved){
+      const cur=d[e.x+","+e.y]; if(cur===undefined) continue;
+      const opts=D4.map(([dx,dy])=>[e.x+dx,e.y+dy]).filter(([x,y])=>pass(e.x,e.y,x,y)&&d[x+","+y]!==undefined&&d[x+","+y]<cur);
+      if(opts.length){const [x,y]=opts[rnd(opts.length)]; e.x=x; e.y=y;}
+    }
+    render();
+    const atk=acting.length-moved.length;
+    toast((a===0?"Ameaças agem: ":"Saltadores agem de novo: ")+(atk?`${atk} ataque${atk>1?"s":""}`:"nenhum ataque")+(msgs.length?" — "+msgs.join("; "):""),1800);
+    await sleep(1100); if(G!==g) return;
+    if(G.surv.some(s=>s.dead)){ endGame(false); return; }
+  }
+  // equipes de 2 enfrentam só 2 dos 3 pontos de surgimento (sorteados)
+  const pts=G.surv.length<=2?shuffle(SPAWNS.slice()).slice(0,2):SPAWNS;
+  const sp=pts.map(([x,y])=>spawnAt(x,y));
+  render(); toast("Surgimento: "+spawnSummary(sp),1800);
+  await sleep(1000); if(G!==g) return;
+  startRound();
+}
+function checkWin(){
+  if(G.over) return;
+  if(G.objs.every(o=>o.taken) && alive().every(s=>s.x===EXIT[0]&&s.y===EXIT[1]) && !enAt(EXIT[0],EXIT[1]).length) endGame(true);
+}
+function endGame(win){
+  G.over=true; G.phase="over"; render();
+  const xp=G.surv.reduce((t,s)=>t+s.xp,0);
+  $("endCard").innerHTML = win
+    ? `<h1 style="color:var(--ok)">Evacuação concluída!</h1><p>A nave decolou com os 3 núcleos de dados e toda a equipe a bordo.</p><p class="sub">${G.round} rodadas · ${xp} XP da equipe · perigo ${LEVELS[danger()].n}</p>`
+    : `<h1 style="color:var(--bad)">Missão fracassada</h1><p>${G.surv.filter(s=>s.dead).map(s=>s.n).join(" e ")} não resistiu. A estação está perdida.</p><p class="sub">Rodada ${G.round} · núcleos recuperados: ${G.objs.filter(o=>o.taken).length}/3</p>`;
+  $("endCard").innerHTML+=`<div class="row"><button class="big pri" id="bAgain">Jogar de novo</button><button class="big" id="bSee">Ver o mapa</button></div>`;
+  $("ovEnd").classList.remove("hide");
+  $("bAgain").onclick=()=>{$("ovEnd").classList.add("hide");showSetup();};
+  $("bSee").onclick=()=>$("ovEnd").classList.add("hide");
+}
+
+/* ================= DESENHO ================= */
+function enemyIcon(t,x,y,r){
+  const c=EN[t].col; const s=r/10;
+  const g={
+    r:`<ellipse cx="0" cy="1" rx="7" ry="5.5" fill="${c}"/><g stroke="${c}" stroke-width="1.6" stroke-linecap="round"><path d="M-6 -2l-4-3M-7 2l-4 0M-6 5l-3 3M6 -2l4-3M7 2l4 0M6 5l3 3"/></g><circle cx="-2.5" cy="-1" r="1.2" fill="#10140c"/><circle cx="2.5" cy="-1" r="1.2" fill="#10140c"/>`,
+    s:`<path d="M0-8L7 5L0 2L-7 5Z" fill="${c}"/><g stroke="${c}" stroke-width="1.8" stroke-linecap="round"><path d="M-5 4l-4 5M5 4l4 5"/></g><circle cx="0" cy="-1.5" r="1.4" fill="#1b0d05"/>`,
+    b:`<rect x="-8" y="-7" width="16" height="13" rx="3" fill="${c}"/><rect x="-5" y="-4" width="10" height="4" rx="1.5" fill="#20283a"/><circle cx="0" cy="-2" r="1.6" fill="#ff3b3b"/><path d="M-9 0h-2M9 0h2" stroke="${c}" stroke-width="2"/><rect x="-6" y="6" width="4" height="3" fill="${c}"/><rect x="2" y="6" width="4" height="3" fill="${c}"/>`,
+    c:`<path d="M0-10L9-5V5L0 10L-9 5V-5Z" fill="${c}"/><circle cx="-3.5" cy="-1" r="2" fill="#ffe14d"/><circle cx="3.5" cy="-1" r="2" fill="#ffe14d"/><path d="M-4 5h8" stroke="#2a1840" stroke-width="2"/>`,
+  }[t];
+  return `<g transform="translate(${x} ${y}) scale(${s})"><circle r="11" fill="rgba(10,14,24,.7)"/>${g}</g>`;
+}
+function coreIcon(x,y,r){ return `<g transform="translate(${x} ${y}) scale(${r/10})"><path d="M0-9L8 0L0 9L-8 0Z" fill="#ffcc4d" stroke="#5a4300" stroke-width="1.2"/><path d="M0-4L4 0L0 4L-4 0Z" fill="#fff6c9"/></g>`; }
+function svgInline(inner,sz=22,vb="-12 -12 24 24"){return `<svg width="${sz}" height="${sz}" viewBox="${vb}" style="vertical-align:middle">${inner}</svg>`}
+function renderBoard(){
+  const s=sel(), active=G.phase==="players"&&!s.dead;
+  let o="";
+  // pisos
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const ch=MAP[y][x], room=ch!==".", hidden=room&&!G.opened[ch];
+    o+=`<rect x="${x*C}" y="${y*C}" width="${C}" height="${C}" fill="${room?(hidden?"#151b2b":"#33415f"):"#212a3d"}"/>`;
+    if(room&&!hidden) o+=`<path d="M${x*C+6} ${y*C+C/2}h${C-12}M${x*C+C/2} ${y*C+6}v${C-12}" stroke="rgba(255,255,255,.04)" stroke-width="1"/>`;
+    if(!room) o+=`<rect x="${x*C+0.5}" y="${y*C+0.5}" width="${C-1}" height="${C-1}" fill="none" stroke="rgba(255,255,255,.05)"/>`;
+  }
+  for(const ch in ROOMCELLS) if(!G.opened[ch]){ const cs=ROOMCELLS[ch]; const cx=cs.reduce((t,c)=>t+c[0],0)/cs.length, cy=cs.reduce((t,c)=>t+c[1],0)/cs.length;
+    o+=`<text x="${(cx+.5)*C}" y="${(cy+.5)*C+5}" text-anchor="middle" font-size="9.5" font-weight="800" letter-spacing=".5" fill="#4a5674">FECHADA</text>`; }
+  // saída e surgimento
+  o+=`<rect x="${EXIT[0]*C+3}" y="${EXIT[1]*C+3}" width="${C-6}" height="${C-6}" rx="8" fill="rgba(94,230,168,.18)" stroke="#5ee6a8" stroke-width="2"/><text x="${EXIT[0]*C+C/2}" y="${EXIT[1]*C+C-7}" text-anchor="middle" font-size="10" font-weight="800" fill="#5ee6a8">SAÍDA</text>`;
+  for(const [x,y] of SPAWNS) o+=`<path d="M${x*C} ${y*C}h18L${x*C} ${y*C+18}Z" fill="#ff4d5e"/><text x="${x*C+4}" y="${y*C+11}" font-size="10" font-weight="900" fill="#fff">!</text>`;
+  // paredes e portas
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++) for(const [dx,dy] of [[1,0],[0,1]]){
+    const e=edge(x,y,x+dx,y+dy); if(!e||(e==="open"&&!DOORKEYS.has(ekey(x,y,x+dx,y+dy)))) continue;
+    const vert=dx===1, X=(x+dx)*C, Y=(y+dy)*C;
+    const seg=(a,b)=>vert?`M${X} ${y*C+a*C}V${y*C+b*C}`:`M${x*C+a*C} ${Y}H${x*C+b*C}`;
+    if(e==="wall"){ o+=`<path d="${seg(0,1)}" stroke="#0a0d15" stroke-width="5" stroke-linecap="square"/><path d="${seg(0,1)}" stroke="#5a6888" stroke-width="1.5"/>`; continue; }
+    o+=`<path d="${seg(0,.25)} ${seg(.75,1)}" stroke="#0a0d15" stroke-width="5"/><path d="${seg(0,.25)} ${seg(.75,1)}" stroke="#5a6888" stroke-width="1.5"/>`;
+    const k=ekey(x,y,x+dx,y+dy);
+    if(e==="closed"){
+      const rx=vert?X-4:x*C+.25*C, ry=vert?y*C+.25*C:Y-4, rw=vert?8:C/2, rh=vert?C/2:8;
+      o+=`<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="2" fill="#ff9f43" stroke="#4a2a00" stroke-width="1.2"/>`;
+      if(active&&adjDoors(s).includes(k)&&s.act>=doorCost(s)&&!G.mode){
+        const hx=vert?X-13:x*C+.2*C, hy=vert?y*C+.2*C:Y-13, hw=vert?26:C*.6, hh=vert?C*.6:26;
+        o+=`<rect class="drh" data-door="${k}" x="${hx}" y="${hy}" width="${hw}" height="${hh}" rx="6" style="cursor:pointer"/>`;
+      }
+    } else o+=`<path d="${seg(.25,.75)}" stroke="rgba(94,230,168,.35)" stroke-width="2" stroke-dasharray="3 3"/>`;
+  }
+  o+=`<rect x="1" y="1" width="${W*C-2}" height="${H*C-2}" fill="none" stroke="#5a6888" stroke-width="2"/>`;
+  // núcleos
+  for(const ob of G.objs) if(!ob.taken) o+=coreIcon(ob.x*C+C-12,ob.y*C+12,8);
+  // inimigos (agrupados por tipo)
+  const byCell={}; for(const e of G.en){const k=e.x+","+e.y;(byCell[k]=byCell[k]||{})[e.t]=((byCell[k]||{})[e.t]||0)+1;}
+  for(const k in byCell){ const [x,y]=k.split(",").map(Number); const ts=Object.keys(byCell[k]).sort((a,b)=>PRIO[a]-PRIO[b]);
+    ts.forEach((t,i)=>{ const n=byCell[k][t]; const ex=x*C+C*(ts.length===1?.5:(.28+i*(.44/(ts.length-1)))), ey=y*C+C*.68;
+      o+=enemyIcon(t,ex,ey,9.5);
+      if(n>1) o+=`<circle cx="${ex+8}" cy="${ey-8}" r="6.5" fill="#ff4d5e" stroke="#0f1420" stroke-width="1.5"/><text x="${ex+8}" y="${ey-5}" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">${n}</text>`; }); }
+  // sobreviventes
+  const bySv={}; for(const sv of alive()) (bySv[sv.x+","+sv.y]=bySv[sv.x+","+sv.y]||[]).push(sv);
+  for(const k in bySv){ const [x,y]=k.split(",").map(Number); const l=bySv[k];
+    l.forEach((sv,i)=>{ const sx=x*C+C*(l.length===1?.5:(.2+i*(.6/(l.length-1)))), sy=y*C+C*.27; const me=sv.id===G.sel;
+      o+=`<g data-sv="${sv.id}" style="cursor:pointer"><circle cx="${sx}" cy="${sy}" r="${me?9.5:8}" fill="${sv.col}" stroke="${me?"#fff":"#0f1420"}" stroke-width="${me?2.5:1.5}"/><text x="${sx}" y="${sy+3.5}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0f1420">${sv.n[0]}</text></g>`; }); }
+  // destaques
+  if(active){
+    if(G.mode&&G.mode.type==="attack"){
+      for(const [x,y] of targets(s,G.mode.k)) o+=`<rect class="atk" data-cell="${x},${y}" x="${x*C+3}" y="${y*C+3}" width="${C-6}" height="${C-6}" rx="8"/>`;
+    }else if(!G.mode&&(s.act>0||(s.id===2&&!s.freeMove))){
+      o+=`<rect x="${s.x*C+2}" y="${s.y*C+2}" width="${C-4}" height="${C-4}" rx="8" fill="none" stroke="#ffcc4d" stroke-width="2"/>`;
+      for(const [dx,dy] of D4){ const x=s.x+dx,y=s.y+dy; if(!canMoveTo(s,x,y)) continue; const c=moveCost(s);
+        o+=`<rect class="mv" data-cell="${x},${y}" x="${x*C+4}" y="${y*C+4}" width="${C-8}" height="${C-8}" rx="8"/>`;
+        o+=`<text x="${x*C+C-11}" y="${y*C+C-9}" text-anchor="middle" font-size="11" font-weight="900" fill="${c>1?"#ff8f8f":"#5ee6a8"}" pointer-events="none">${c===0?"grátis":c}</text>`; }
+    }
+  }
+  const svg=$("board"); svg.setAttribute("viewBox",`-4 -4 ${W*C+8} ${H*C+8}`); svg.innerHTML=o;
+}
+function itemLine(k){
+  const it=ITEMS[k];
+  if(it.kind==="melee") return `Corpo a corpo · ${it.dice} dado${it.dice>1?"s":""} ${it.acc}+ · dano ${it.dmg}`;
+  if(it.kind==="ranged") return `Distância ${it.min}–${it.max} · ${it.dice} dado${it.dice>1?"s":""} ${it.acc}+ · dano ${it.dmg}`;
+  if(it.kind==="bomb") return `Distância 0–1 · elimina todos na área · uso único`;
+  if(it.kind==="heal") return `Cura 1 ferimento de alguém na área · uso único`;
+  if(it.kind==="armor") return `Bloqueia ferimentos com 5+ no dado`;
+  return "";
+}
+function render(){
+  if(!G) return;
+  const s=sel(), lv=danger();
+  $("hRound").textContent=`Rodada ${G.round}`;
+  const hd=$("hDanger"); hd.textContent=`Perigo ${LEVELS[lv].n}`; hd.style.background=LEVELS[lv].col;
+  $("hObj").innerHTML=`${svgInline(coreIcon(0,0,9),18)} ${G.objs.filter(o=>o.taken).length}/3`;
+  // abas
+  $("tabs").style.gridTemplateColumns=`repeat(${G.surv.length},1fr)`;
+  $("tabs").innerHTML=G.surv.map(sv=>{
+    const max=actionsFor(sv); const pips=Array.from({length:max},(_,i)=>`<i class="${i<sv.act?"":"off"}"></i>`).join("");
+    return `<button class="tab ${sv.id===G.sel?"sel":""} ${sv.dead?"dead":""}" data-tab="${sv.id}"><div class="nm"><span class="dot" style="background:${sv.col}"></span>${sv.n}</div>
+      <div><span class="hp">${"♥".repeat(Math.max(0,sv.maxW-sv.wounds))}</span><span style="color:#4a5674">${"♥".repeat(Math.min(sv.maxW,sv.wounds))}</span> <span style="color:${LEVELS[lvlOf(sv.xp)].col};font-weight:800">${sv.xp}xp</span></div>
+      <div class="pips">${G.phase==="players"&&!sv.dead?pips:""}</div></button>`;}).join("");
+  // mensagem
+  let m="";
+  if(G.over) m="Partida encerrada.";
+  else if(G.phase==="enemies") m="⚠ Vez das ameaças…";
+  else if(s.dead) m="Este sobrevivente caiu.";
+  else if(G.mode&&G.mode.type==="attack") m=`Toque numa área <b style="color:var(--bad)">vermelha</b> para atacar com <b>${ITEMS[G.mode.k].n}</b>. Toque na arma de novo para cancelar.`;
+  else if(G.mode&&G.mode.type==="give") m=`Toque no item que <b>${s.n}</b> vai entregar.`;
+  else if(s.act<=0&&!(s.id===2&&!s.freeMove)) m=`${s.n} não tem mais ações. Escolha outro sobrevivente acima ou toque em <b>Fim da rodada</b>.`;
+  else m=`<b>${s.n}</b>: toque numa área <b style="color:var(--ok)">verde</b> para mover, numa <b style="color:var(--acc)">porta</b> para abrir, ou numa arma para atacar.`;
+  $("msg").innerHTML=m;
+  // inventário
+  const inv=[]; if(s.integ) inv.push({k:s.integ,slot:-1,fixed:true}); s.inv.forEach((k,i)=>inv.push({k,slot:i}));
+  $("inv").innerHTML=inv.map(({k,slot,fixed})=>{const it=ITEMS[k]; const w=["melee","ranged","bomb"].includes(it.kind);
+    const on=G.mode&&((G.mode.type==="attack"&&G.mode.slot===slot)||(G.mode.type==="give"));
+    return `<button class="it ${w?"weap":""} ${on?"on":""}" data-slot="${slot}" data-k="${k}"><b>${it.n}${fixed?" (embutido)":""}</b>${itemLine(k)}</button>`;}).join("")
+    || `<span class="sub" style="margin:0">Sem itens. Procure em salas abertas.</span>`;
+  // ações
+  const B=[]; const pl=G.phase==="players"&&!s.dead&&!G.over;
+  B.push({l:"Procurar"+(s.id===1&&!s.freeSearch?" (grátis)":""),f:actSearch,d:!pl||!canSearch(s)});
+  if(objHere(s)) B.push({l:"Pegar núcleo",f:actTake,d:!pl||s.act<1,pri:true});
+  B.push({l:G.mode&&G.mode.type==="give"?"Cancelar":"Dar item",f:()=>{G.mode=G.mode&&G.mode.type==="give"?null:{type:"give"};render();},d:!pl||s.act<1||!s.inv.length||!giveTargets(s).length});
+  B.push({l:"Fim da rodada",f:enemyPhase,d:G.phase!=="players"||G.over,pri:alive().every(v=>v.act<=0)});
+  $("acts").innerHTML=""; B.forEach(b=>{const e=document.createElement("button");e.className="ab"+(b.pri?" pri":"");e.textContent=b.l;e.disabled=b.d;e.onclick=b.f;$("acts").appendChild(e);});
+  renderBoard();
+}
+
+/* ================= INTERAÇÃO ================= */
+function onItem(slot,k){
+  const s=sel(); if(G.phase!=="players"||s.dead) return;
+  const it=ITEMS[k];
+  if(G.mode&&G.mode.type==="give"){ if(slot<0){toast("Arma embutida não pode ser entregue.");return;}
+    const tg=giveTargets(s); if(tg.length===1) actGive(slot,tg[0].id); else chooseRecipient(slot,tg); return; }
+  if(it.kind==="heal"){ if(s.act<1){toast("Sem ações.");return;} if(!healTargets(s).length){toast("Ninguém ferido nesta área.");return;} actHeal(slot); return; }
+  if(it.kind==="armor"){ toast("O colete funciona sozinho: bloqueia ferimentos com 5 ou 6 no dado."); return; }
+  if(G.mode&&G.mode.type==="attack"&&G.mode.slot===slot){ G.mode=null; render(); return; }
+  if(s.act<1){ toast(`${s.n} não tem ações.`); return; }
+  if(!targets(s,k).length){ toast(it.kind==="melee"?"Corpo a corpo: precisa de inimigos na mesma área.":"Nenhum inimigo ao alcance e à vista."); return; }
+  G.mode={type:"attack",k,slot}; render();
+}
+function chooseRecipient(slot,tg){
+  $("pickCard").innerHTML=`<h2>Entregar para quem?</h2><div class="row">${tg.map(t=>`<button class="big" data-to="${t.id}" style="color:${t.col}">${t.n}</button>`).join("")}</div><div class="row"><button class="big" id="pkC">Cancelar</button></div>`;
+  $("ovPick").classList.remove("hide");
+  $("pickCard").querySelectorAll("[data-to]").forEach(b=>b.onclick=()=>{$("ovPick").classList.add("hide");actGive(slot,+b.dataset.to);});
+  $("pkC").onclick=()=>$("ovPick").classList.add("hide");
+}
+function pickDiscard(s,newK){
+  $("pickCard").innerHTML=`<h2>Mochila cheia</h2><p>${s.n} achou <b>${ITEMS[newK].n}</b>, mas só pode carregar ${MAX_INV} itens. Qual descartar?</p>`+
+    s.inv.map((k,i)=>`<button class="it weap" style="width:100%;margin:4px 0" data-dc="${i}"><b>${ITEMS[k].n}${i===s.inv.length-1?" (novo)":""}</b>${itemLine(k)}</button>`).join("");
+  $("ovPick").classList.remove("hide");
+  $("pickCard").querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>{s.inv.splice(+b.dataset.dc,1);$("ovPick").classList.add("hide");render();});
+}
+function dieSVG(v,hit){
+  const P={1:[[0,0]],2:[[-5,-5],[5,5]],3:[[-5,-5],[0,0],[5,5]],4:[[-5,-5],[5,-5],[-5,5],[5,5]],5:[[-5,-5],[5,-5],[0,0],[-5,5],[5,5]],6:[[-5,-6],[5,-6],[-5,0],[5,0],[-5,6],[5,6]]}[v];
+  return svgInline(`<rect x="-11" y="-11" width="22" height="22" rx="4" fill="${hit?"#5ee6a8":"#3a4560"}"/>`+P.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="${hit?"#0f2a1d":"#cdd4e4"}"/>`).join(""),46);
+}
+function showAttack(res){
+  if(!res) return;
+  const it=ITEMS[res.k]; const tot={}; res.killed.forEach(t=>tot[t]=(tot[t]||0)+1);
+  const kills=Object.keys(tot).map(t=>`${tot[t]} ${tot[t]>1?EN[t].pl:EN[t].n}`).join(", ");
+  let h=`<h2>${it.n}</h2>`;
+  if(it.kind==="bomb") h+=`<p style="font-size:40px;margin:6px 0">💥</p>`;
+  else h+=`<p class="sub" style="margin:0">acerta com ${res.acc} ou mais</p><div id="dice">${res.rolls.map(v=>dieSVG(v,v>=res.acc)).join("")}</div><p><b>${res.hits}</b> acerto${res.hits===1?"":"s"}</p>`;
+  h+=`<p style="font-size:16px;font-weight:800;color:${kills?"var(--ok)":"var(--bad)"}">${kills?"Eliminado: "+kills:"Nenhuma ameaça eliminada"}</p>`;
+  if(res.tough) h+=`<p class="sub">Algumas ameaças ali são resistentes demais para o dano ${it.dmg} desta arma.</p>`;
+  h+=`<div class="row"><button class="big pri" id="dOk">OK</button></div>`;
+  $("diceCard").innerHTML=h; $("ovDice").classList.remove("hide");
+  $("dOk").onclick=()=>$("ovDice").classList.add("hide");
+}
+$("board").addEventListener("click",e=>{
+  if(!G||G.over||G.phase!=="players") return;
+  const d=e.target.closest("[data-door]"); if(d){ actOpen(d.dataset.door); return; }
+  const c=e.target.closest("[data-cell]");
+  if(c){ const [x,y]=c.dataset.cell.split(",").map(Number);
+    if(G.mode&&G.mode.type==="attack") showAttack(actAttack(G.mode.k,G.mode.slot,x,y)); else actMove(x,y); return; }
+  const v=e.target.closest("[data-sv]"); if(v){ G.sel=+v.dataset.sv; G.mode=null; render(); }
+});
+$("tabs").addEventListener("click",e=>{ const t=e.target.closest("[data-tab]"); if(!t||!G) return; const sv=G.surv[+t.dataset.tab]; if(sv.dead) return; G.sel=sv.id; G.mode=null; render(); });
+$("inv").addEventListener("click",e=>{ const b=e.target.closest("[data-slot]"); if(!b) return; onItem(+b.dataset.slot,b.dataset.k); });
+
+/* ================= TELAS ================= */
+function showSetup(){ $("bResume").style.display=G&&!G.over?"":"none"; $("ovSetup").classList.remove("hide"); }
+$("setupBtns").innerHTML=[2,3,4].map(n=>`<button class="big ${n===4?"pri":""}" data-n="${n}">${n} sobreviventes</button>`).join("");
+$("setupBtns").querySelectorAll("button").forEach(b=>b.onclick=()=>newGame(+b.dataset.n));
+$("bResume").onclick=()=>$("ovSetup").classList.add("hide");
+$("bRestart").onclick=showSetup;
+function showRules(){
+  $("rulesCard").innerHTML=`<h2>Como jogar</h2>
+  <p><b>Objetivo:</b> pegar os 3 núcleos de dados ${svgInline(coreIcon(0,0,9),18)} e levar <b>todos</b> os sobreviventes até a <b style="color:var(--ok)">SAÍDA</b>, sem ameaças nela. Se alguém cair, a missão falha.</p>
+  <h3>Vez dos sobreviventes</h3>
+  <p>Cada sobrevivente tem 3 ações (os quadradinhos amarelos). Alterne entre eles tocando nos cartões ou nos pinos do mapa.</p>
+  <ul>
+   <li><b>Mover</b> (1 ação): toque numa área verde. Sair de uma área com inimigos custa +1 ação por inimigo.</li>
+   <li><b>Abrir porta</b> (1 ação): toque numa porta laranja ao lado. Ao abrir uma sala pela primeira vez, ameaças surgem lá dentro.</li>
+   <li><b>Procurar</b> (1 ação): só dentro de salas, 1 vez por rodada. Você tira um item. Cada um carrega até ${MAX_INV} itens.</li>
+   <li><b>Atacar</b> (1 ação): toque numa arma e depois na área vermelha. Cada dado com o valor indicado ou mais é um acerto. Cada acerto elimina 1 ameaça cuja resistência seja até o dano da arma.</li>
+   <li><b>Pegar núcleo</b> (1 ação, +3 XP) e <b>Dar item</b> (1 ação, para alguém na mesma área). Kit médico: toque nele para curar.</li>
+  </ul>
+  <h3>Vez das ameaças</h3>
+  <p>Toque em <b>Fim da rodada</b>. Cada ameaça na área de um sobrevivente ataca (1 ferimento). As outras andam 1 passo em direção ao sobrevivente mais próximo. Depois, novas ameaças surgem nos pontos vermelhos <b style="color:#ff4d5e">!</b> (com 2 sobreviventes, só em 2 deles, sorteados).</p>
+  ${Object.keys(EN).map(t=>`<div class="legend">${svgInline(enemyIcon(t,0,0,10),30)}<div><b>${EN[t].n}</b>: resistência ${EN[t].tough}${EN[t].acts>1?", age 2 vezes":""}${t==="c"?", só 1 em jogo":""} · ${EN[t].xp} XP</div></div>`).join("")}
+  <h3>Experiência e perigo</h3>
+  <p>Eliminar ameaças e pegar núcleos dá XP. <b style="color:#ffcc4d">Amarelo</b> (7 XP): +1 ação. <b style="color:#ff9f43">Laranja</b> (19): +1 dado nos ataques. <b style="color:#ff5d5d">Vermelho</b> (43): +1 ação. O <b>perigo</b> segue o sobrevivente mais experiente: quanto mais alto, mais ameaças surgem.</p>
+  <h3>Equipe</h3>
+  ${SURV.map(d=>`<div class="legend"><span style="width:14px;height:14px;border-radius:50%;background:${d.col};flex:none"></span><div><b>${d.full}</b><br>${d.skill}</div></div>`).join("")}
+  <div class="row"><button class="big pri" id="rOk">Entendi</button></div>`;
+  $("ovRules").classList.remove("hide"); $("rOk").onclick=()=>$("ovRules").classList.add("hide");
+}
+$("bRules").onclick=showRules; $("bRules2").onclick=showRules;
+</script>
+</body>
+</html>
