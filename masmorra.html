@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#120d1c">
+<title>Masmorra Ao Vivo</title>
+<style>
+:root{--bg:#120d1c;--panel:#1d1630;--panel2:#2a2142;--line:#3b2f5c;--txt:#f1ecfa;--mut:#a497c2;--acc:#ffcc4d;--ok:#5ee6a8;--bad:#ff5d73;--atk:#e2475d;--skl:#3f8ee8;--pow:#a35ee8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:640px;margin:0 auto}
+header{display:flex;align-items:center;gap:6px;padding:7px 9px;padding-top:max(7px,env(safe-area-inset-top));background:var(--panel);border-bottom:1px solid var(--line);font-size:13px;flex-wrap:wrap}
+.hs{display:flex;align-items:center;gap:3px;font-weight:800;white-space:nowrap}
+.sp{flex:1}
+.ib{background:var(--panel2);border-radius:9px;padding:6px 9px;font-size:12.5px;font-weight:800;white-space:nowrap}
+.pot{width:26px;height:26px;border-radius:8px;background:#0f0b18;border:1px dashed var(--line);display:inline-flex;align-items:center;justify-content:center;padding:0}
+.pot.full{border:1px solid var(--acc);background:#2a2142}
+#relics{display:flex;gap:3px;flex-wrap:wrap}
+.rel{width:24px;height:24px;border-radius:7px;background:#0f0b18;border:1px solid #6b5a99;display:inline-flex;align-items:center;justify-content:center;padding:0}
+#screen{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.scroll{overflow:auto;flex:1;padding:12px}
+h1,h2,h3{margin:0}
+.big{background:var(--panel2);border-radius:14px;padding:14px 12px;font-weight:800;font-size:16px}
+.big.pri{background:var(--acc);color:#1b1b1b}
+.big:disabled{opacity:.35}
+.sub{color:var(--mut);font-size:13px;line-height:1.4}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+/* combate */
+#enemies{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:6px;padding:8px 6px 4px;background:radial-gradient(ellipse at 50% 85%,#2c1f45 0%,#120d1c 70%)}
+.en{flex:1 1 0;max-width:150px;min-width:0;display:flex;flex-direction:column;align-items:center;position:relative;border-radius:14px;padding:4px 2px;border:2px solid transparent;transition:transform .15s}
+.en.tg{border-color:var(--bad);background:rgba(255,93,115,.08);animation:pulse .8s infinite alternate;cursor:pointer}
+@keyframes pulse{to{background:rgba(255,93,115,.2)}}
+.en.hit{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.en svg.fig{width:100%;max-width:96px;height:auto;aspect-ratio:1}
+.en.dead{opacity:0;transform:scale(.6);transition:all .4s}
+.intent{display:flex;align-items:center;gap:3px;background:#0f0b18;border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-weight:900;font-size:13px;white-space:nowrap;margin-bottom:2px}
+.enm{font-size:11px;font-weight:800;text-align:center;line-height:1.15;margin-top:1px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{position:relative;width:92%;height:13px;border-radius:7px;background:#0f0b18;overflow:hidden;margin-top:3px;border:1px solid #000}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ff6b7f,#c22b45)}
+.bar span{position:absolute;inset:0;font-size:10px;font-weight:900;text-align:center;line-height:12px;text-shadow:0 1px 1px #000}
+.bar.blk{outline:2px solid #5aa8ff}
+.sts{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;margin-top:3px;min-height:16px}
+.st{font-size:10.5px;font-weight:900;border-radius:6px;padding:1px 5px;background:#0f0b18;border:1px solid var(--line);white-space:nowrap}
+.fl{position:absolute;top:30%;left:50%;transform:translateX(-50%);font-weight:900;font-size:22px;color:#fff;text-shadow:0 2px 4px #000;pointer-events:none;animation:float 0.9s forwards}
+@keyframes float{to{transform:translate(-50%,-40px);opacity:0}}
+#pbar{display:flex;align-items:center;gap:8px;padding:6px 9px;background:var(--panel);border-top:1px solid var(--line)}
+.orb{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a0,#ffb52e 60%,#b36b00);color:#2a1700;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 0 12px rgba(255,181,46,.5)}
+.pinfo{flex:1;min-width:0}
+.pinfo .bar{width:100%}
+.aud{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:10.5px;font-weight:900;color:#ff8de1}
+.aud .ticks{display:flex;gap:2px;flex:1}
+.aud .ticks i{flex:1;height:8px;border-radius:2px;background:#3a2a55}
+.aud .ticks i.on{background:linear-gradient(#ff9de6,#d43fae)}
+#prev{min-height:62px;padding:5px 9px;background:#150f22;font-size:13px;line-height:1.3;display:flex;align-items:center;gap:8px}
+#prev .t{flex:1}
+#hand{display:flex;gap:4px;padding:6px 6px 4px;justify-content:center;background:#150f22;min-height:132px;align-items:flex-end}
+.cardv{flex:1 1 0;max-width:92px;min-width:0;height:124px;border-radius:10px;background:#f3ecdc;color:#1d1630;position:relative;padding:4px 4px 3px;display:flex;flex-direction:column;border:3px solid var(--atk);box-shadow:0 3px 8px rgba(0,0,0,.5);transition:transform .12s}
+.cardv.skl{border-color:var(--skl)} .cardv.pow{border-color:var(--pow)}
+.cardv.sel{transform:translateY(-14px);box-shadow:0 0 0 3px var(--acc),0 8px 14px rgba(0,0,0,.6)}
+.cardv.na{filter:grayscale(.7) brightness(.7)}
+.cardv .cost{position:absolute;top:-8px;left:-8px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a0,#ffb52e);color:#2a1700;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #2a1700}
+.cardv .cn{font-weight:900;font-size:10.5px;line-height:1.1;text-align:center;margin:2px 0 1px;min-height:23px;display:flex;align-items:center;justify-content:center}
+.cardv .art{height:34px;display:flex;align-items:center;justify-content:center}
+.cardv .ct{font-size:9.3px;line-height:1.15;text-align:center;flex:1;overflow:hidden}
+.cardv .ty{font-size:8px;text-transform:uppercase;font-weight:900;text-align:center;opacity:.6}
+.cardv.up .cn{color:#1f7a45}
+.cardv.big2{flex:none;width:132px;max-width:none;height:178px}
+.cardv.big2 .cn{font-size:13px}.cardv.big2 .ct{font-size:12px}.cardv.big2 .art{height:50px}
+#cbar{display:flex;align-items:center;gap:6px;padding:6px 9px;padding-bottom:max(6px,env(safe-area-inset-bottom));background:var(--panel)}
+.pile{font-size:12px;font-weight:800;color:var(--mut);background:#0f0b18;border-radius:8px;padding:6px 8px}
+.ab{background:var(--panel2);border-radius:10px;padding:10px 13px;font-weight:800;font-size:14px}
+.ab.pri{background:var(--acc);color:#1b1b1b}
+.ab:disabled{opacity:.35}
+/* mapa e salas */
+.doors{display:flex;gap:10px;margin-top:14px}
+.door{flex:1;background:linear-gradient(#2e2450,#1d1630);border:2px solid var(--line);border-radius:16px 16px 8px 8px;padding:16px 10px;text-align:center;min-height:200px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.door:active{transform:scale(.97)}
+.door h3{font-size:17px}
+.steps{display:flex;gap:5px;justify-content:center;margin-top:10px}
+.steps i{width:22px;height:8px;border-radius:4px;background:#3a2a55}
+.steps i.done{background:var(--ok)} .steps i.now{background:var(--acc)} .steps i.boss{background:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px 8px;justify-items:center;margin-top:12px}
+.shopit{display:flex;flex-direction:column;align-items:center;gap:4px}
+.price{font-weight:900;color:var(--acc);font-size:13px}
+.price.no{color:var(--bad)}
+.ov{position:fixed;inset:0;background:rgba(10,6,16,.88);display:flex;align-items:center;justify-content:center;z-index:20;padding:14px}
+.ov.hide{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+.card p,.card li{font-size:14px;line-height:1.45;color:#ddd5ee}
+.card h3{margin:12px 0 4px;color:var(--acc);font-size:15px}
+.legend{display:flex;align-items:center;gap:9px;margin:6px 0;font-size:13.5px;line-height:1.35}
+.legend svg{flex:none}
+#sys{position:fixed;left:50%;top:10px;transform:translateX(-50%);width:min(94%,560px);background:#0a0712;border:2px solid #ff8de1;border-radius:12px;padding:10px 12px;z-index:40;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.4;color:#ffd6f4;box-shadow:0 0 22px rgba(255,141,225,.35);display:none}
+#sys b{color:#ff8de1}
+#toast{position:fixed;left:50%;bottom:180px;transform:translateX(-50%);background:#2a2142;color:#fff;padding:9px 14px;border-radius:12px;font-size:14px;font-weight:700;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92%;text-align:center}
+#toast.show{opacity:1}
+.cls{flex:1;min-width:150px;background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:14px;text-align:left}
+.cls h3{font-size:18px;margin:6px 0}
+@media (max-height:700px){#hand{min-height:118px}.cardv{height:112px}.cardv .art{height:26px}#prev{min-height:52px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hdr"></header>
+  <div id="screen"></div>
+</div>
+<div class="ov hide" id="ov"><div class="card" id="ovc"></div></div>
+<div id="sys"></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ============ UTIL ============ */
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function pickW(w){let t=0;for(const k in w)t+=w[k];let r=Math.random()*t;for(const k in w){r-=w[k];if(r<0)return k}return Object.keys(w)[0]}
+let SPEED=1; const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
+let toastT=null; function toast(m){const t=$("toast");t.innerHTML=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2000)}
+const sysQ=[]; let sysOn=false;
+function sys(m){ sysQ.push(m); if(!sysOn) nextSys(); }
+function nextSys(){ const el=$("sys"); if(!sysQ.length){el.style.display="none";sysOn=false;return;} sysOn=true; el.innerHTML="<b>SISTEMA:</b> "+sysQ.shift(); el.style.display="block"; clearTimeout(nextSys.t); nextSys.t=setTimeout(nextSys,3600*Math.max(SPEED,0.01)); }
+$("sys").onclick=()=>{clearTimeout(nextSys.t);nextSys();};
+
+/* ============ ÍCONES ============ */
+const IC={
+ sword:c=>`<path d="M-7 7L5-5M5-5l3-4-4 3M-9 5l4 4M-8 8l-2 2" stroke="${c}" stroke-width="2.4" stroke-linecap="round" fill="none"/>`,
+ shield:c=>`<path d="M0-9L8-6V1Q8 6 0 10Q-8 6-8 1V-6Z" fill="${c}"/>`,
+ up:c=>`<path d="M0-9L8 0H3V9H-3V0H-8Z" fill="${c}"/>`,
+ skull:c=>`<circle cy="-2" r="7" fill="${c}"/><rect x="-4" y="3" width="8" height="5" rx="1" fill="${c}"/><circle cx="-2.8" cy="-2" r="1.8" fill="#120d1c"/><circle cx="2.8" cy="-2" r="1.8" fill="#120d1c"/>`,
+ flame:c=>`<path d="M0-10Q7-3 5 3Q4 9 0 9Q-5 9-5 3Q-5-2 0-4Q-1-7 0-10Z" fill="${c}"/><path d="M0 0Q3 3 2 6Q0 8-2 6Q-3 3 0 0Z" fill="#ffe37a"/>`,
+ star:c=>`<path d="M0-10L3-3L10-3L4 2L6 9L0 5L-6 9L-4 2L-10-3L-3-3Z" fill="${c}"/>`,
+ heart:c=>`<path d="M0 9L-8 1Q-11-3-8-7Q-4-10 0-5Q4-10 8-7Q11-3 8 1Z" fill="${c}"/>`,
+ coin:c=>`<circle r="8" fill="${c}"/><circle r="5" fill="none" stroke="#8a5a00" stroke-width="1.5"/>`,
+ bolt:c=>`<path d="M2-10L-6 2H0L-2 10L6-2H0Z" fill="${c}"/>`,
+ cards:c=>`<rect x="-8" y="-7" width="10" height="14" rx="2" fill="${c}" transform="rotate(-12)"/><rect x="-2" y="-7" width="10" height="14" rx="2" fill="${c}" stroke="#120d1c" transform="rotate(10)"/>`,
+ eye:c=>`<path d="M-10 0Q0-9 10 0Q0 9-10 0Z" fill="${c}"/><circle r="3.5" fill="#120d1c"/>`,
+ potion:c=>`<path d="M-3-9H3V-4Q8-1 8 4Q8 9 0 9Q-8 9-8 4Q-8-1-3-4Z" fill="${c}"/><rect x="-4" y="-10" width="8" height="2" fill="#ddd"/>`,
+ box:c=>`<rect x="-9" y="-4" width="18" height="13" rx="2" fill="${c}"/><rect x="-10" y="-8" width="20" height="5" rx="1.5" fill="${c}" stroke="#120d1c" stroke-width="1"/><rect x="-1.5" y="-8" width="3" height="17" fill="#fff6"/>`,
+ door:c=>`<path d="M-7 10V-4Q-7-10 0-10Q7-10 7-4V10Z" fill="${c}"/><circle cx="3" cy="2" r="1.3" fill="#120d1c"/>`,
+ fire:c=>`<path d="M-8 9H8M0-10Q7-2 4 4Q2 8 0 8Q-3 8-4 4Q-6-1 0-10Z" stroke="${c}" stroke-width="2" fill="${c}"/>`,
+ crown:c=>`<path d="M-9 6L-9-5L-4 0L0-7L4 0L9-5L9 6Z" fill="${c}"/>`,
+ mic:c=>`<rect x="-4" y="-10" width="8" height="12" rx="4" fill="${c}"/><path d="M-6 0Q-6 6 0 6Q6 6 6 0M0 6V10" stroke="${c}" stroke-width="2" fill="none"/>`,
+};
+const ico=(k,c="#fff",sz=16)=>`<svg width="${sz}" height="${sz}" viewBox="-11 -11 22 22" style="vertical-align:middle;flex:none">${IC[k](c)}</svg>`;
+
+/* ============ CARTAS ============ */
+// u = melhorada (true/false). B = combate atual.
+const CARDS={
+ golpe:{n:"Golpe",cls:"N",type:"atk",rar:"s",cost:1,tgt:"one",art:"sword",txt:u=>`Cause <b>${u?9:6}</b> de dano.`,play:(u,t)=>hit(t,u?9:6)},
+ defender:{n:"Defender",cls:"N",type:"skl",rar:"s",cost:1,art:"shield",txt:u=>`Ganhe <b>${u?8:5}</b> de escudo.`,play:u=>gainBlock(u?8:5)},
+ esquiva:{n:"Esquiva Dramática",cls:"N",type:"skl",rar:"c",cost:1,art:"shield",txt:u=>`Ganhe <b>${u?11:8}</b> de escudo. +1 Audiência.`,play:u=>{gainBlock(u?11:8);aud(1)}},
+ rapida:{n:"Pancada Rápida",cls:"N",type:"atk",rar:"c",cost:0,tgt:"one",art:"sword",txt:u=>`Cause <b>${u?5:3}</b> de dano. Compre 1 carta.`,play:(u,t)=>{hit(t,u?5:3);drawN(1)}},
+ lanche:{n:"Lanche Suspeito",cls:"N",type:"skl",rar:"u",cost:1,art:"heart",ex:()=>true,txt:u=>`Cure <b>${u?9:6}</b> de vida. Exaure.`,play:u=>heal(u?9:6)},
+ pose:{n:"Pose para a Câmera",cls:"N",type:"skl",rar:"c",cost:0,art:"star",txt:u=>`+<b>${u?3:2}</b> Audiência.`,play:u=>aud(u?3:2)},
+ // Brigão
+ cabecada:{n:"Cabeçada",cls:"L",type:"atk",rar:"s",cost:2,tgt:"one",art:"skull",txt:u=>`Cause <b>${u?12:9}</b> de dano. Aplique <b>2</b> Vulnerável.`,play:(u,t)=>{hit(t,u?12:9);applyEn(t,"vuln",2)}},
+ duplo:{n:"Soco Duplo",cls:"L",type:"atk",rar:"c",cost:1,tgt:"one",art:"sword",txt:u=>`Cause <b>${u?7:5}</b> de dano 2 vezes.`,play:(u,t)=>{hit(t,u?7:5);hit(t,u?7:5)}},
+ cadeira:{n:"Cadeirada",cls:"L",type:"atk",rar:"c",cost:2,tgt:"one",art:"sword",txt:u=>`Cause <b>${u?18:14}</b> de dano. +1 Audiência.`,play:(u,t)=>{hit(t,u?18:14);aud(1)}},
+ inflar:{n:"Flexionar",cls:"L",type:"skl",rar:"u",cost:1,art:"up",txt:u=>`Ganhe <b>${u?3:2}</b> de Força.`,play:u=>gainStr(u?3:2)},
+ muralha:{n:"Muralha de Músculos",cls:"L",type:"skl",rar:"c",cost:2,art:"shield",txt:u=>`Ganhe <b>${u?16:12}</b> de escudo.`,play:u=>gainBlock(u?16:12)},
+ encarada:{n:"Encarada",cls:"L",type:"skl",rar:"c",cost:0,tgt:"one",art:"eye",txt:u=>`Aplique <b>${u?3:2}</b> Fraco. +1 Audiência.`,play:(u,t)=>{applyEn(t,"weak",u?3:2);aud(1)}},
+ academia:{n:"Treino de Academia",cls:"L",type:"pow",rar:"r",cost:u=>u?1:2,art:"up",txt:u=>`Poder: no início de cada turno, ganhe <b>1</b> de Força.`,play:u=>{B.pw.academia++}},
+ arremesso:{n:"Arremesso de Corpo",cls:"L",type:"atk",rar:"u",cost:u=>u?0:1,tgt:"one",art:"shield",txt:u=>`Cause dano igual ao seu <b>escudo</b> atual.`,play:(u,t)=>hit(t,B.block)},
+ giro:{n:"Golpe Giratório",cls:"L",type:"atk",rar:"c",cost:1,tgt:"all",art:"sword",txt:u=>`Cause <b>${u?11:8}</b> de dano a <b>todos</b>.`,play:u=>hitAll(u?11:8)},
+ final:{n:"Finalizador Televisionado",cls:"L",type:"atk",rar:"r",cost:3,tgt:"one",art:"star",txt:u=>`Cause <b>${u?40:30}</b> de dano. Se matar: +4 Audiência.`,play:(u,t)=>{hit(t,u?40:30);if(t.hp<=0)aud(4)}},
+ folego:{n:"Segundo Fôlego",cls:"L",type:"skl",rar:"u",cost:1,art:"shield",txt:u=>`Ganhe <b>${u?9:6}</b> de escudo. Compre 2 cartas.`,play:u=>{gainBlock(u?9:6);drawN(2)}},
+ grito:{n:"Grito de Guerra",cls:"L",type:"skl",rar:"u",cost:0,art:"cards",ex:()=>true,txt:u=>`Compre <b>${u?3:2}</b> cartas. Exaure.`,play:u=>drawN(u?3:2)},
+ // Pirotécnico
+ coquetel:{n:"Coquetel Incendiário",cls:"P",type:"atk",rar:"s",cost:1,tgt:"one",art:"flame",txt:u=>`Cause <b>${u?7:5}</b> de dano. Aplique <b>${u?7:5}</b> Queimadura.`,play:(u,t)=>{hit(t,u?7:5);burn(t,u?7:5)}},
+ foguete:{n:"Foguete de Garrafa",cls:"P",type:"atk",rar:"c",cost:1,tgt:"one",art:"flame",txt:u=>`Cause <b>${u?8:6}</b> de dano. Aplique <b>${u?3:2}</b> Queimadura.`,play:(u,t)=>{hit(t,u?8:6);burn(t,u?3:2)}},
+ fumaca:{n:"Bomba de Fumaça",cls:"P",type:"skl",rar:"c",cost:1,art:"shield",txt:u=>`Ganhe <b>${u?10:7}</b> de escudo. Aplique 1 Fraco a todos.`,play:u=>{gainBlock(u?10:7);foes().forEach(e=>applyEn(e,"weak",1))}},
+ molotov:{n:"Molotov Gourmet",cls:"P",type:"skl",rar:"u",cost:2,art:"fire",txt:u=>`Aplique <b>${u?9:6}</b> Queimadura a <b>todos</b>.`,play:u=>foes().forEach(e=>burn(e,u?9:6))},
+ fogos:{n:"Fogos de Artifício",cls:"P",type:"atk",rar:"c",cost:1,art:"star",txt:u=>`Cause 3 de dano a inimigos aleatórios <b>${u?4:3}</b> vezes. +2 Audiência.`,play:u=>{for(let i=0;i<(u?4:3);i++){const f=foes();if(f.length)hit(pick(f),3)}aud(2)}},
+ pavio:{n:"Pavio Curto",cls:"P",type:"skl",rar:"u",cost:0,tgt:"one",art:"fire",ex:u=>!u,txt:u=>`<b>Dobre</b> a Queimadura do alvo.${u?"":" Exaure."}`,play:(u,t)=>{t.st.burn*=2}},
+ barril:{n:"Barril Explosivo",cls:"P",type:"atk",rar:"u",cost:2,tgt:"all",art:"fire",txt:u=>`Cause <b>${u?16:12}</b> de dano a <b>todos</b>. Você perde 3 de vida.`,play:u=>{hitAll(u?16:12);loseHp(3)}},
+ sucata:{n:"Escudo de Sucata",cls:"P",type:"skl",rar:"c",cost:1,art:"shield",txt:u=>`Ganhe <b>${u?12:9}</b> de escudo.`,play:u=>gainBlock(u?12:9)},
+ chamas:{n:"Lança-chamas Caseiro",cls:"P",type:"atk",rar:"c",cost:2,tgt:"one",art:"fire",txt:u=>`Cause <b>${u?5:4}</b> de dano 3 vezes. Cada acerto aplica 1 Queimadura.`,play:(u,t)=>{for(let i=0;i<3;i++){if(t.hp<=0)break;hit(t,u?5:4);if(t.hp>0)burn(t,1)}}},
+ show:{n:"Show Pirotécnico",cls:"P",type:"pow",rar:"r",cost:u=>u?1:2,art:"star",txt:u=>`Poder: sempre que jogar um ataque, aplique <b>1</b> Queimadura a todos.`,play:u=>{B.pw.show++}},
+ detona:{n:"Detonação",cls:"P",type:"atk",rar:"r",cost:1,tgt:"one",art:"fire",txt:u=>`Cause dano igual ao <b>dobro</b> da Queimadura do alvo.${u?"":" Remove a Queimadura."}`,play:(u,t)=>{const b=t.st.burn;hit(t,2*b);if(!u)t.st.burn=0}},
+ confete:{n:"Granada de Confete",cls:"P",type:"skl",rar:"c",cost:0,art:"star",txt:u=>`+<b>${u?4:3}</b> Audiência. Compre 1 carta.`,play:u=>{aud(u?4:3);drawN(1)}},
+ recarga:{n:"Recarga",cls:"P",type:"skl",rar:"u",cost:u=>u?0:1,art:"cards",txt:u=>`Compre <b>3</b> cartas.`,play:u=>drawN(3)},
+};
+const costOf=c=>{const d=CARDS[c.id].cost;return typeof d==="function"?d(c.up):d};
+const TYPE_N={atk:"Ataque",skl:"Habilidade",pow:"Poder"};
+const ARTC={sword:"#c22b45",shield:"#2f6fbf",up:"#7a3fc2",skull:"#5a4a6a",flame:"#e0601a",star:"#d4a000",heart:"#d43f6a",cards:"#3a6a8a",eye:"#6a3a8a",fire:"#d9480f"};
+function cardHTML(c,cls=""){
+  const d=CARDS[c.id];
+  return `<div class="cardv ${d.type} ${c.up?"up":""} ${cls}" data-uid="${c.uid??""}"><div class="cost">${costOf(c)}</div><div class="cn">${d.n}${c.up?"+":""}</div><div class="art">${ico(d.art,ARTC[d.art],cls.includes("big2")?44:30)}</div><div class="ct">${d.txt(c.up)}</div><div class="ty">${TYPE_N[d.type]}</div></div>`;
+}
+
+/* ============ EQUIPAMENTOS E POÇÕES ============ */
+const RELICS={
+ oculos:{n:"Óculos Escuros de Grife",ic:"eye",col:"#ff8de1",d:"Começa cada combate com 3 de Audiência."},
+ botas:{n:"Botas com Biqueira",ic:"shield",col:"#5aa8ff",d:"Começa cada combate com 6 de escudo."},
+ lancheira:{n:"Lancheira Térmica",ic:"heart",col:"#ff6b7f",d:"Cura 5 de vida depois de cada combate."},
+ mochila:{n:"Mochila Furada",ic:"cards",col:"#8ab4d6",d:"Compra 2 cartas a mais no primeiro turno."},
+ anel:{n:"Anel do Patrocinador",ic:"coin",col:"#ffcc4d",d:"Patrocinadores aparecem com 8 de Audiência, não 10."},
+ socoingles:{n:"Soco-inglês Dourado",ic:"sword",col:"#ffcc4d",d:"O primeiro ataque de cada combate causa +8 de dano."},
+ tenis:{n:"Tênis Turbo",ic:"bolt",col:"#ffb52e",d:"+1 de energia no primeiro turno de cada combate."},
+ isqueiro:{n:"Isqueiro Antigo",ic:"flame",col:"#ff8a3d",d:"Toda Queimadura que você aplica é 1 maior."},
+ halter:{n:"Halter de Bolso",ic:"up",col:"#b48cff",d:"Começa cada combate com 1 de Força."},
+ contrato:{n:"Contrato Leonino",ic:"cards",col:"#ff5d73",d:"+1 de energia todo turno, mas começa cada combate com 2 de Fraco."},
+ amuleto:{n:"Pé de Coelho Mutante",ic:"star",col:"#5ee6a8",d:"Ao chegar a 0 de vida, volta com 20 (uma vez)."},
+};
+const POTIONS={
+ cura:{n:"Poção de Cura",col:"#ff6b7f",d:"Cura 15 de vida.",use:()=>heal(15),out:true},
+ furia:{n:"Frasco de Fúria",col:"#b48cff",d:"Ganhe 3 de Força neste combate.",use:()=>gainStr(3)},
+ granada:{n:"Granada de Mão",col:"#ff8a3d",d:"Causa 12 de dano a todos os inimigos.",use:()=>foes().forEach(e=>damageEnemy(e,12,false))},
+ energetico:{n:"Energético",col:"#ffcc4d",d:"Ganhe 2 de energia.",use:()=>{B.energy+=2}},
+ escudo:{n:"Elixir de Escudo",col:"#5aa8ff",d:"Ganhe 12 de escudo.",use:()=>gainBlock(12)},
+};
+
+/* ============ INIMIGOS ============ */
+const ENEMIES={
+ rato:{n:"Ratazana Radioativa",hp:[12,16],look:"rat",col:"#8fd14f",moves:[{v:6},{v:3,x:2}]},
+ goblin:{n:"Goblin Influencer",hp:[17,20],look:"goblin",col:"#5fbf6a",moves:[{str:2,nm:"Selfie"},{v:7},{v:7}]},
+ gosma:{n:"Gosma da Praça de Alimentação",hp:[22,26],look:"blob",col:"#e0b84a",moves:[{v:5,weak:1},{b:6},{v:9}]},
+ esqueleto:{n:"Esqueleto Estagiário",hp:[19,23],look:"skel",col:"#e8e2d0",moves:[{b:8},{v:11}]},
+ aranha:{n:"Aranha-Câmera",hp:[14,17],look:"spider",col:"#7a6ae0",moves:[{vuln:2,nm:"Zoom"},{v:5,x:2}]},
+ mimico:{n:"Mímico de Frigobar",hp:[28,32],look:"box",col:"#cfd8e3",moves:[{b:10},{v:13},{str:2}]},
+ ogro:{n:"Ogro Segurança de Boate",elite:1,hp:[58,62],look:"ogre",col:"#7a9a5a",moves:[{v:15},{b:12,str:2},{v:6,x:2}]},
+ cult:{n:"Cultista do Like",elite:1,hp:[17,19],look:"cult",col:"#c04a8a",opener:{str:3,nm:"Ritual"},moves:[{v:6}]},
+ golem:{n:"Golem de Máquina de Venda",elite:1,hp:[72,76],look:"vend",col:"#d9534f",moves:[{b:15},{v:22},{weak:2,vuln:2,nm:"Troco errado"}]},
+ gerente:{n:"Gerente de Andar",boss:1,hp:[95,95],look:"boss1",col:"#4a6fa5",moves:[{v:8,x:2},{str:2,b:10,nm:"Reunião"},{v:18},{weak:2,vuln:2,nm:"Avaliação"}]},
+ rainha:{n:"Rainha das Baratas",boss:1,hp:[120,120],look:"roach",col:"#9b6a3b",moves:[{v:5,x:3},{b:12,str:2},{v:20},{vuln:2,weak:1}]},
+ apresentador:{n:"O Apresentador",boss:1,hp:[200,200],look:"host",col:"#f2c14e",moves:[{str:2,b:14,nm:"Intervalo comercial"},{v:9,x:3},{v:28,nm:"Final dramático"},{weak:2,vuln:2,nm:"Roteiro maldito"}]},
+};
+const ENC={
+ n:[ [["rato","rato"],["goblin"],["gosma"],["esqueleto"],["aranha","rato"]],
+     [["goblin","goblin"],["mimico"],["esqueleto","aranha"],["gosma","rato","rato"],["mimico","rato"]],
+     [["mimico","esqueleto"],["goblin","gosma","aranha"],["esqueleto","esqueleto","rato"],["mimico","goblin"]] ],
+ e:[["ogro"],["cult","cult","cult"],["golem"]],
+ b:[["gerente"],["rainha"],["apresentador"]],
+};
+const HPM=[1,1.35,1.75], DMGM=[1,1.15,1.35];
+function enemySVG(look,c){
+  const eyes=(y,dx=8,r=3.5,col="#ff3b3b")=>`<circle cx="${50-dx}" cy="${y}" r="${r}" fill="${col}"/><circle cx="${50+dx}" cy="${y}" r="${r}" fill="${col}"/>`;
+  const F={
+   rat:`<path d="M18 78Q8 70 14 60" stroke="${c}" stroke-width="4" fill="none"/><ellipse cx="50" cy="66" rx="30" ry="20" fill="${c}"/><circle cx="70" cy="50" r="14" fill="${c}"/><circle cx="64" cy="36" r="7" fill="${c}"/><circle cx="78" cy="38" r="7" fill="${c}"/><circle cx="74" cy="49" r="3" fill="#ff3b3b"/><circle cx="84" cy="55" r="3" fill="#2a1a10"/><path d="M40 84v8M60 84v8" stroke="${c}" stroke-width="5"/>`,
+   goblin:`<path d="M26 40L6 30L28 52ZM74 40L94 30L72 52Z" fill="${c}"/><circle cx="50" cy="46" r="24" fill="${c}"/>${eyes(42,9,4,"#ffef5a")}<path d="M40 56Q50 64 60 56" stroke="#1d3a1d" stroke-width="3" fill="none"/><rect x="34" y="70" width="32" height="24" rx="6" fill="${c}"/><rect x="68" y="58" width="12" height="20" rx="3" fill="#222" stroke="#8ad" stroke-width="2"/>`,
+   blob:`<path d="M14 90Q10 50 30 34Q50 18 70 34Q92 50 86 90Z" fill="${c}"/>${eyes(52,10,5,"#3a2a10")}<path d="M38 70Q50 78 62 70" stroke="#3a2a10" stroke-width="3" fill="none"/><circle cx="30" cy="80" r="4" fill="#fff6"/><circle cx="66" cy="44" r="3" fill="#fff6"/>`,
+   skel:`<circle cx="50" cy="30" r="17" fill="${c}"/><circle cx="43" cy="29" r="4.5" fill="#120d1c"/><circle cx="57" cy="29" r="4.5" fill="#120d1c"/><rect x="42" y="42" width="16" height="7" fill="${c}"/><path d="M50 50V88M36 58H64M38 66H62M40 74H60" stroke="${c}" stroke-width="4"/><rect x="58" y="60" width="16" height="12" fill="#5b8fd6"/><path d="M40 88l-6 8M60 88l6 8" stroke="${c}" stroke-width="4"/>`,
+   spider:`<g stroke="${c}" stroke-width="4" fill="none"><path d="M40 60L16 44L8 62M40 66L12 66L6 84M60 60L84 44L92 62M60 66L88 66L94 84M42 72L24 86M58 72L76 86"/></g><circle cx="50" cy="62" r="20" fill="${c}"/><circle cx="50" cy="58" r="10" fill="#111"/><circle cx="50" cy="58" r="6" fill="#4ad" /><circle cx="47" cy="55" r="2" fill="#fff"/><circle cx="50" cy="36" r="4" fill="#ff3b3b"/>`,
+   box:`<rect x="22" y="18" width="56" height="74" rx="6" fill="${c}"/><rect x="22" y="44" width="56" height="4" fill="#8a96a8"/><rect x="66" y="24" width="5" height="14" rx="2" fill="#8a96a8"/><path d="M24 50L30 60L36 50L42 60L48 50L54 60L60 50L66 60L72 50L76 58" fill="#fff" stroke="#c22b45" stroke-width="2"/>${eyes(32,10,4)}`,
+   ogre:`<rect x="20" y="36" width="60" height="56" rx="18" fill="${c}"/><circle cx="50" cy="28" r="16" fill="${c}"/><rect x="36" y="22" width="28" height="8" rx="3" fill="#111"/><path d="M42 38Q50 42 58 38" stroke="#2a3a1a" stroke-width="3" fill="none"/><rect x="30" y="50" width="40" height="10" fill="#111"/><text x="50" y="58" text-anchor="middle" font-size="8" font-weight="900" fill="#ffcc4d">SEGURANÇA</text>`,
+   cult:`<path d="M50 14L78 92H22Z" fill="${c}"/><circle cx="50" cy="42" r="12" fill="#1a0f22"/>${eyes(42,5,2.5,"#ff8de1")}<rect x="42" y="60" width="16" height="22" rx="3" fill="#222" stroke="#ff8de1" stroke-width="2"/><path d="M47 70l3 4 5-7" stroke="#ff8de1" stroke-width="2" fill="none"/>`,
+   vend:`<rect x="20" y="10" width="60" height="84" rx="5" fill="${c}"/><rect x="26" y="16" width="34" height="50" fill="#1a1020"/><g fill="#ffcc4d"><rect x="29" y="20" width="8" height="10"/><rect x="40" y="20" width="8" height="10"/><rect x="29" y="34" width="8" height="10"/><rect x="40" y="34" width="8" height="10"/></g><rect x="64" y="20" width="10" height="20" fill="#333"/>${eyes(78,12,4,"#fff")}<rect x="30" y="80" width="40" height="8" fill="#1a1020"/>`,
+   boss1:`<rect x="28" y="44" width="44" height="50" rx="8" fill="${c}"/><circle cx="50" cy="30" r="16" fill="#e8c9a0"/><rect x="38" y="24" width="24" height="6" rx="2" fill="#222"/><path d="M50 46L46 60L50 76L54 60Z" fill="#c22b45"/><rect x="66" y="56" width="18" height="24" rx="2" fill="#f3ecdc" stroke="#555"/><path d="M70 62h10M70 67h10M70 72h7" stroke="#555"/><path d="M42 38h16" stroke="#7a2a2a" stroke-width="2"/>`,
+   roach:`<ellipse cx="50" cy="62" rx="26" ry="30" fill="${c}"/><path d="M50 34V92" stroke="#5a3a1a" stroke-width="2"/><circle cx="50" cy="30" r="12" fill="${c}"/><path d="M44 22Q30 4 20 8M56 22Q70 4 80 8" stroke="${c}" stroke-width="3" fill="none"/><g stroke="${c}" stroke-width="4"><path d="M26 54L10 46M26 66L8 70M28 78L14 90M74 54L90 46M74 66L92 70M72 78L86 90"/></g><path d="M40 20L40 10L45 15L50 8L55 15L60 10L60 20Z" fill="#ffcc4d"/>${eyes(30,5,2.5,"#ffcc4d")}`,
+   host:`<rect x="28" y="46" width="44" height="48" rx="8" fill="#2a2142"/><path d="M50 48L42 56L50 60L58 56Z" fill="#c22b45"/><circle cx="50" cy="30" r="17" fill="#f2d2a8"/><path d="M33 26Q36 8 50 10Q66 8 67 26Q60 16 50 18Q40 16 33 26Z" fill="${c}"/><path d="M40 36Q50 46 60 36Z" fill="#fff" stroke="#7a2a2a" stroke-width="1.5"/>${eyes(28,7,2.5,"#1a1020")}<rect x="72" y="50" width="7" height="14" rx="3.5" fill="#888"/><path d="M75 64V80" stroke="#888" stroke-width="3"/><path d="M28 60L14 70M72 60L76 64" stroke="#2a2142" stroke-width="6"/>`,
+  };
+  return `<svg class="fig" viewBox="0 0 100 100">${F[look]}</svg>`;
+}
+
+/* ============ CORRIDA ============ */
+let R=null, B=null, uid=0;
+const CLASSES={
+ L:{n:"Brigão",hp:80,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","cabecada"],d:"Força bruta, escudo grosso e pancadas que a plateia adora. Cartas de Força crescem a cada turno.",col:"#e2475d"},
+ P:{n:"Pirotécnico",hp:72,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","coquetel"],d:"Queimaduras que se acumulam e explodem, e muito espetáculo para os espectadores. Menos vida, mais fogo.",col:"#ff8a3d"},
+};
+const ACH={
+ sangue:{n:"Primeiro Sangue",tier:"bronze",m:"Você matou algo. A plateia boceja em quarenta idiomas."},
+ exagero:{n:"Exagero",tier:"prata",m:"25 de dano num golpe só. Alguém aí está compensando alguma coisa."},
+ intocavel:{n:"Intocável",tier:"bronze",m:"Uma luta inteira sem um arranhão. Os patrocinadores pedem mais sangue da próxima vez."},
+ combo:{n:"Combo Mortal",tier:"prata",m:"6 cartas num turno só. Seus dedos estão bem?"},
+ churrasco:{n:"Churrasco",tier:"bronze",m:"Um inimigo morreu queimado. O cheiro chegou até a cabine de transmissão."},
+ idolo:{n:"Ídolo das Massas",tier:"prata",m:"Três patrocinadores já. Não deixe subir à cabeça. Tarde demais."},
+ quase:{n:"Por um Fio",tier:"prata",m:"Venceu com 5 de vida ou menos. Nossa equipe médica não existe, então que bom."},
+ faxina:{n:"Faxina",tier:"ouro",m:"Três abates num turno só. O zelador da masmorra manda lembranças."},
+ promovido:{n:"Promovido",tier:"ouro",m:"Chefe de andar derrotado. Seu prêmio é descer mais fundo. Parabéns?"},
+};
+const TIER_N={bronze:"Caixa de Bronze",prata:"Caixa de Prata",ouro:"Caixa de Ouro"};
+const ROOM={
+ combat:{n:"Combate",ic:"sword",col:"#ff6b7f",d:"Monstros comuns. Ouro e uma carta nova."},
+ elite:{n:"Elite",ic:"skull",col:"#ff5d73",d:"Bem mais perigoso. Ouro, carta e um equipamento."},
+ shop:{n:"Loja do Patrocinador",ic:"coin",col:"#ffcc4d",d:"Compre cartas, poções e equipamentos. Remova cartas fracas."},
+ chest:{n:"Caixa de Tesouro",ic:"box",col:"#5ee6a8",d:"Uma caixa de prêmio, sem luta."},
+ rest:{n:"Zona Segura",ic:"fire",col:"#ff8a3d",d:"Descanse (+30% de vida) ou treine (melhore uma carta)."},
+ boss:{n:"Chefe do Andar",ic:"crown",col:"#ff5d73",d:"Derrote-o para descer ao próximo andar."},
+};
+
+function newRun(cls){
+  const C=CLASSES[cls];
+  R={cls,hp:C.hp,maxHp:C.hp,gold:60,deck:C.deck.map(id=>({id,up:false,uid:++uid})),relics:[],potions:["cura",null,null],floor:0,step:0,choices:null,ach:[],sponsorsTotal:0,stats:{kills:0,aud:0,rooms:0},removeCost:60};
+  R.choices=genChoices(); save(); renderMap();
+  sys(`Bem-vindo, participante! Você foi selecionado aleatoriamente para o maior programa da galáxia. Sobreviva a 3 andares. Ou não. A audiência gosta dos dois.`);
+}
+function genChoices(){
+  if(R.step===5) return [{t:"boss"}];
+  const out=R.step===4?[{t:"rest"}]:[]; // sempre há uma Zona Segura antes do chefe
+  while(out.length<2){
+    const w=R.step===0?{combat:3,chest:1,shop:1}:{combat:45,elite:13,shop:12,chest:12,rest:18};
+    const t=pickW(w);
+    if(out.some(o=>o.t===t)&&(t!=="combat"||R.step===4)) continue;
+    out.push({t});
+  }
+  return out;
+}
+function save(){ try{ localStorage.setItem("masmorra_run",JSON.stringify(R)); }catch(e){} }
+function clearSave(){ try{ localStorage.removeItem("masmorra_run"); }catch(e){} }
+function loadSave(){ try{ const s=localStorage.getItem("masmorra_run"); return s?JSON.parse(s):null; }catch(e){ return null; } }
+const has=k=>R&&R.relics.includes(k);
+
+/* ============ CABEÇALHO ============ */
+function renderHeader(){
+  const h=$("hdr");
+  if(!R){ h.innerHTML=`<span class="hs" style="font-size:15px">${ico("mic","#ff8de1",18)} Masmorra Ao Vivo</span><span class="sp"></span><button class="ib" data-a="rules">?</button>`; bindHdr(); return; }
+  h.innerHTML=`<span class="hs" style="color:#ff8da0">${ico("heart","#ff6b7f",15)}${R.hp}/${R.maxHp}</span>
+   <span class="hs" style="color:var(--acc)">${ico("coin","#ffcc4d",15)}${R.gold}</span>
+   <span class="hs" style="color:var(--mut)">Andar ${R.floor+1}</span>
+   <span class="sp"></span>
+   ${R.potions.map((p,i)=>`<button class="pot ${p?"full":""}" data-pot="${i}">${p?ico("potion",POTIONS[p].col,18):""}</button>`).join("")}
+   <button class="ib" data-a="deck">Baralho ${R.deck.length}</button>
+   <button class="ib" data-a="rules">?</button><button class="ib" data-a="menu">☰</button>
+   ${R.relics.length?`<div id="relics" style="width:100%">${R.relics.map(k=>`<button class="rel" data-rel="${k}">${ico(RELICS[k].ic,RELICS[k].col,16)}</button>`).join("")}</div>`:""}`;
+  bindHdr();
+}
+function bindHdr(){
+  $("hdr").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>({rules:showRules,deck:showDeck,menu:showMenu})[b.dataset.a]());
+  $("hdr").querySelectorAll("[data-pot]").forEach(b=>b.onclick=()=>potionMenu(+b.dataset.pot));
+  $("hdr").querySelectorAll("[data-rel]").forEach(b=>b.onclick=()=>{const r=RELICS[b.dataset.rel];toast(`<b>${r.n}</b><br>${r.d}`)});
+}
+function openOv(html){ $("ovc").innerHTML=html; $("ov").classList.remove("hide"); }
+function closeOv(){ $("ov").classList.add("hide"); }
+function potionMenu(i){
+  const k=R.potions[i]; if(!k) { toast("Espaço vazio para poção."); return; }
+  const P=POTIONS[k], inCombat=!!B&&!B.over;
+  const can=inCombat||P.out;
+  openOv(`<h2>${ico("potion",P.col,26)} ${P.n}</h2><p>${P.d}</p><div class="row"><button class="big pri" id="pUse" ${can?"":"disabled"}>${can?"Usar":"Só em combate"}</button><button class="big" id="pDrop">Jogar fora</button><button class="big" id="pX">Fechar</button></div>`);
+  $("pUse").onclick=()=>{ if(!can)return; R.potions[i]=null; P.use(); closeOv(); if(inCombat){ afterAction(); } else { renderHeader(); save(); } };
+  $("pDrop").onclick=()=>{ R.potions[i]=null; closeOv(); renderHeader(); if(B&&!B.over) renderCombat(); };
+  $("pX").onclick=closeOv;
+}
+function addPotion(k){ const i=R.potions.indexOf(null); if(i<0) return false; R.potions[i]=k; return true; }
+function showDeck(){
+  const sorted=R.deck.slice().sort((a,b)=>CARDS[a.id].type.localeCompare(CARDS[b.id].type)||a.id.localeCompare(b.id));
+  openOv(`<h2>Seu baralho (${R.deck.length})</h2><div class="grid">${sorted.map(c=>cardHTML(c)).join("")}</div><div class="row" style="margin-top:14px"><button class="big pri" id="dX" style="flex:1">Fechar</button></div>`);
+  $("dX").onclick=closeOv;
+}
+function showMenu(){
+  openOv(`<h2>Menu</h2><p class="sub">A corrida fica salva neste aparelho sempre que você volta às portas.</p><div class="row"><button class="big" id="mNew" style="flex:1">Abandonar e começar outra</button></div><div class="row" style="margin-top:8px"><button class="big pri" id="mX" style="flex:1">Voltar</button></div>`);
+  $("mNew").onclick=()=>{ clearSave(); R=null; B=null; closeOv(); renderStart(); };
+  $("mX").onclick=closeOv;
+}
+
+/* ============ TELAS: INÍCIO E MAPA ============ */
+function renderStart(){
+  R=null; B=null; renderHeader();
+  const sv=loadSave();
+  $("screen").innerHTML=`<div class="scroll">
+   <h1 style="font-size:28px;margin-top:6px">${ico("mic","#ff8de1",28)} Masmorra Ao Vivo</h1>
+   <p class="sub">Você acordou dentro do maior reality show da galáxia. A masmorra tem 3 andares, cada um com um chefe. Construa seu baralho, agrade a audiência e saia vivo. Ou não: os dois dão ibope.</p>
+   ${sv?`<button class="big pri" id="bCont" style="width:100%;margin:10px 0">Continuar corrida (${CLASSES[sv.cls].n}, andar ${sv.floor+1})</button>`:""}
+   <h3 style="margin:14px 0 8px">Escolha sua classe</h3>
+   <div class="row">${Object.keys(CLASSES).map(k=>{const C=CLASSES[k];const sig=C.deck[C.deck.length-1];return `<button class="cls" data-cls="${k}" style="border-color:${C.col}">
+     <div class="row" style="align-items:center;gap:6px">${ico(k==="L"?"sword":"flame",C.col,26)}<h3 style="color:${C.col}">${C.n}</h3></div>
+     <p class="sub" style="margin:4px 0 8px">${C.d}</p><p class="sub" style="margin:0">Vida ${C.hp} · carta inicial especial:</p>
+     <div style="display:flex;justify-content:center;margin-top:8px">${cardHTML({id:sig,up:false},"big2")}</div></button>`}).join("")}</div>
+   <div class="row" style="margin-top:12px"><button class="big" id="bR" style="flex:1">Como jogar</button></div></div>`;
+  $("screen").querySelectorAll("[data-cls]").forEach(b=>b.onclick=()=>{ newRun(b.dataset.cls); });
+  if(sv) $("bCont").onclick=()=>{ R=sv; uid=Math.max(0,...R.deck.map(c=>c.uid||0)); renderMap(); };
+  $("bR").onclick=showRules;
+}
+function renderMap(){
+  B=null; renderHeader(); save();
+  const steps=Array.from({length:6},(_,i)=>`<i class="${i<R.step?"done":i===R.step?"now":i===5?"boss":""}"></i>`).join("");
+  $("screen").innerHTML=`<div class="scroll">
+   <h2>Andar ${R.floor+1} — Sala ${R.step+1} de 6</h2>
+   <div class="steps">${steps}</div>
+   <p class="sub" style="text-align:center;margin-top:10px">${R.step===5?"Só uma porta. Dá para ouvir a plateia gritando lá dentro.":"Escolha uma porta."}</p>
+   <div class="doors">${R.choices.map((c,i)=>{const r=ROOM[c.t];return `<button class="door" data-door="${i}" style="border-color:${r.col}">${ico("door","#4a3a72",54)}${ico(r.ic,r.col,30)}<h3 style="color:${r.col}">${r.n}</h3><span class="sub">${r.d}</span></button>`}).join("")}</div></div>`;
+  $("screen").querySelectorAll("[data-door]").forEach(b=>b.onclick=()=>enterRoom(R.choices[+b.dataset.door].t));
+}
+function enterRoom(t){
+  R.stats.rooms++;
+  if(t==="combat") startCombat("n"); else if(t==="elite") startCombat("e"); else if(t==="boss") startCombat("b");
+  else if(t==="shop") renderShop(); else if(t==="chest") renderChest(); else if(t==="rest") renderRest();
+}
+function nextRoom(){
+  if(R.step===5){ // chefe derrotado
+    if(R.floor===2){ endRun(true); return; }
+    R.floor++; R.step=0; const heal=Math.ceil((R.maxHp-R.hp)*0.75); R.hp+=heal;
+    sys(`Andar ${R.floor+1}! A equipe de produção remenda boa parte dos seus ferimentos (+${heal}). Não por bondade: audiência.`);
+  } else R.step++;
+  R.choices=genChoices(); renderMap();
+}
+
+/* ============ COMBATE ============ */
+function mkEnemy(id){
+  const d=ENEMIES[id], f=R.floor, sc=d.boss?1:HPM[f];
+  const hp=Math.round((d.hp[0]+rnd(d.hp[1]-d.hp[0]+1))*sc);
+  const e={id,d,hp,max:hp,block:0,st:{str:0,weak:0,vuln:0,burn:0},mi:d.boss?0:rnd(d.moves.length),uid:++uid,intent:null};
+  e.intent=d.opener?d.opener:d.moves[e.mi];
+  return e;
+}
+const dmgScale=e=>e.d.boss?1:DMGM[R.floor];
+const foes=()=>B.enemies.filter(e=>e.hp>0);
+function startCombat(kind){
+  const enc=kind==="n"?pick(ENC.n[R.floor]):ENC[kind][kind==="b"?R.floor:rnd(3)];
+  B={kind,enemies:enc.map(mkEnemy),draw:shuffle(R.deck.map(c=>({...c}))),hand:[],discard:[],exhaust:[],energy:0,block:0,
+     st:{str:0,weak:0,vuln:0},pw:{academia:0,show:0},aud:0,turn:0,hpStart:R.hp,sel:null,firstAtk:has("socoingles"),
+     cardsTurn:0,killsTurn:0,sponsorQ:0,over:false,busy:false};
+  if(has("botas")) B.block=6;
+  if(has("halter")) B.st.str=1;
+  if(has("contrato")) B.st.weak=2;
+  if(has("oculos")) aud(3,true);
+  renderHeader();
+  if(kind==="b") sys(`E agora, o momento que vocês esperavam: <b>${B.enemies[0].d.n}</b>! Façam suas apostas.`);
+  startTurn(true);
+}
+function startTurn(first){
+  B.turn++; B.block=first?B.block:0; B.cardsTurn=0; B.killsTurn=0;
+  B.energy=3+(has("contrato")?1:0)+(first&&has("tenis")?1:0);
+  if(B.pw.academia) B.st.str+=B.pw.academia;
+  drawN(5+(first&&has("mochila")?2:0));
+  B.busy=false; renderCombat(); flushSponsor();
+}
+function drawN(n){
+  for(let i=0;i<n;i++){
+    if(!B.draw.length){ if(!B.discard.length) break; B.draw=shuffle(B.discard); B.discard=[]; }
+    if(B.hand.length>=10) break;
+    B.hand.push(B.draw.pop());
+  }
+}
+function gainBlock(n){ B.block+=n; }
+function gainStr(n){ B.st.str+=n; }
+function heal(n){ R.hp=Math.min(R.maxHp,R.hp+n); }
+function loseHp(n){ R.hp-=n; checkDeath(); }
+function applyEn(e,k,n){ if(e.hp>0) e.st[k]+=n; }
+function burn(e,n){ if(e.hp>0) e.st.burn+=n+(has("isqueiro")?1:0); }
+function aud(n,silent){
+  B.aud+=n; R.stats.aud+=n;
+  const th=has("anel")?8:10;
+  while(B.aud>=th){ B.aud-=th; B.sponsorQ++; }
+}
+function floatNum(e,txt,col="#fff"){
+  const el=document.querySelector(`.en[data-e="${e.uid}"]`); if(!el) return;
+  const f=document.createElement("div"); f.className="fl"; f.style.color=col; f.textContent=txt; el.appendChild(f);
+  el.classList.remove("hit"); void el.offsetWidth; el.classList.add("hit");
+  setTimeout(()=>f.remove(),900);
+}
+// dano de ataque (com Força, Fraco, Vulnerável)
+function hit(e,base){
+  if(!e||e.hp<=0) return;
+  let n=base+B.st.str;
+  if(B.firstAtk){ n+=8; B.firstAtk=false; }
+  if(B.st.weak>0) n=Math.floor(n*0.75);
+  damageEnemy(e,Math.max(0,n),true);
+}
+function hitAll(base){ foes().forEach(e=>hit(e,base)); }
+function damageEnemy(e,n,isAtk){
+  if(e.hp<=0) return;
+  if(e.st.vuln>0) n=Math.floor(n*1.5);
+  const ab=Math.min(e.block,n); e.block-=ab; const rest=n-ab;
+  e.hp-=rest; floatNum(e,rest?`-${rest}`:"bloqueou",rest?"#fff":"#9cc8ff");
+  if(isAtk&&rest>=25) ach("exagero");
+  if(isAtk&&n>=15) aud(1);
+  if(e.hp<=0) kill(e,"atk");
+}
+function kill(e,how){
+  e.hp=0; R.stats.kills++; B.killsTurn++;
+  ach("sangue"); if(how==="burn") ach("churrasco"); if(B.killsTurn>=3) ach("faxina");
+  aud(1);
+}
+function needsTarget(c){ return CARDS[c.id].tgt==="one"; }
+function canPlay(c){ return !B.busy&&!B.over&&costOf(c)<=B.energy; }
+function playCard(uidc,target){
+  const i=B.hand.findIndex(c=>c.uid===uidc); if(i<0) return false;
+  const c=B.hand[i], d=CARDS[c.id];
+  if(!canPlay(c)) return false;
+  if(needsTarget(c)){ if(!target){ const f=foes(); if(f.length===1) target=f[0]; else return false; } if(target.hp<=0) return false; }
+  B.energy-=costOf(c); B.hand.splice(i,1); B.sel=null;
+  d.play(c.up,target);
+  if(d.type==="atk"&&B.pw.show) foes().forEach(e=>burn(e,B.pw.show));
+  if(d.type==="pow") {} else if(d.ex&&d.ex(c.up)) B.exhaust.push(c); else B.discard.push(c);
+  B.cardsTurn++; if(B.cardsTurn>=6) ach("combo");
+  afterAction(); return true;
+}
+function afterAction(){
+  renderHeader();
+  if(R.hp<=0){ checkDeath(); return; }
+  if(!foes().length){ winCombat(); return; }
+  renderCombat(); flushSponsor();
+}
+function checkDeath(){
+  if(R.dead) return true;
+  if(R.hp>0) return false;
+  if(has("amuleto")){ R.relics.splice(R.relics.indexOf("amuleto"),1); R.hp=20; sys("Seu Pé de Coelho Mutante se desfez em pó e você levantou com 20 de vida. A audiência AMOU."); renderHeader(); return false; }
+  B&&(B.over=true); endRun(false); return true;
+}
+function flushSponsor(){
+  if(!B||B.over||!B.sponsorQ||!$("ov").classList.contains("hide")) return;
+  B.sponsorQ--; R.sponsorsTotal++; if(R.sponsorsTotal>=3) ach("idolo");
+  const gifts=shuffle([
+   {n:"Kit de Primeiros Socorros",d:"Cure 10 de vida.",ic:"heart",col:"#ff6b7f",f:()=>heal(10)},
+   {n:"Bebida Energética",d:"+2 de energia neste turno.",ic:"bolt",col:"#ffcc4d",f:()=>{B.energy+=2}},
+   {n:"Cartas Patrocinadas",d:"Compre 3 cartas.",ic:"cards",col:"#8ab4d6",f:()=>drawN(3)},
+   {n:"Escudo Publicitário",d:"Ganhe 10 de escudo.",ic:"shield",col:"#5aa8ff",f:()=>gainBlock(10)},
+   {n:"Suplemento Duvidoso",d:"+2 de Força neste combate.",ic:"up",col:"#b48cff",f:()=>gainStr(2)},
+  ]).slice(0,3);
+  openOv(`<h2>${ico("mic","#ff8de1",24)} Um patrocinador gostou de você!</h2><p class="sub">A audiência chegou ao máximo. Escolha um presente:</p>
+    ${gifts.map((g,i)=>`<button class="big" data-g="${i}" style="width:100%;margin:5px 0;text-align:left;display:flex;gap:10px;align-items:center">${ico(g.ic,g.col,26)}<span>${g.n}<br><span class="sub">${g.d}</span></span></button>`).join("")}`);
+  $("ovc").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ gifts[+b.dataset.g].f(); closeOv(); renderHeader(); renderCombat(); flushSponsor(); });
+}
+async function endTurn(){
+  if(!B||B.busy||B.over) return;
+  B.busy=true; B.sel=null;
+  B.discard.push(...B.hand); B.hand=[];
+  renderCombat();
+  const b0=B;
+  // queimaduras
+  for(const e of foes()) if(e.st.burn>0){ const n=e.st.burn; e.hp-=n; e.st.burn--; floatNum(e,`-${n}`,"#ff9a3d"); if(e.hp<=0) kill(e,"burn"); }
+  renderCombat(); await sleep(350); if(B!==b0) return;
+  if(!foes().length){ winCombat(); return; }
+  for(const e of foes()){
+    e.block=0;
+    const m=e.intent, sc=dmgScale(e);
+    if(m.b) e.block+=Math.round(m.b*sc);
+    if(m.str) e.st.str+=m.str;
+    if(m.v){ for(let k=0;k<(m.x||1);k++){ let n=Math.round(m.v*sc)+e.st.str; if(e.st.weak>0) n=Math.floor(n*0.75); if(B.st.vuln>0) n=Math.floor(n*1.5);
+        const ab=Math.min(B.block,n); B.block-=ab; R.hp-=n-ab; flashPlayer(n-ab); } }
+    if(m.weak) B.st.weak+=m.weak; if(m.vuln) B.st.vuln+=m.vuln;
+    renderHeader(); renderCombat(); await sleep(450); if(B!==b0) return;
+    if(R.hp<=0&&checkDeath()) return;
+  }
+  for(const e of foes()){ if(e.st.weak>0)e.st.weak--; if(e.st.vuln>0)e.st.vuln--; e.mi=(e.mi+(e.d.opener&&e.intent===e.d.opener?0:1))%e.d.moves.length; e.intent=e.d.moves[e.mi]; }
+  if(B.st.weak>0)B.st.weak--; if(B.st.vuln>0)B.st.vuln--;
+  startTurn(false);
+}
+function flashPlayer(n){ const p=$("pbar"); if(!p) return; p.style.background=n>0?"#4a1626":"#163a4a"; setTimeout(()=>{p.style.background=""},250); if(n>0) toast(`−${n} de vida`); }
+function intentHTML(e){
+  const m=e.intent, sc=dmgScale(e); const parts=[];
+  if(m.v){ let n=Math.round(m.v*sc)+e.st.str; if(e.st.weak>0)n=Math.floor(n*0.75); if(B.st.vuln>0)n=Math.floor(n*1.5); parts.push(`${ico("sword","#ff6b7f",15)}${n}${m.x?"×"+m.x:""}`); }
+  if(m.b) parts.push(`${ico("shield","#5aa8ff",15)}${Math.round(m.b*sc)}`);
+  if(m.str) parts.push(`${ico("up","#b48cff",15)}`);
+  if(m.weak||m.vuln) parts.push(`${ico("skull","#c9a0ff",15)}`);
+  return `<div class="intent" title="${m.nm||""}">${parts.join(" ")}</div>`;
+}
+function stsHTML(st,blk){
+  const L=[];
+  if(blk) L.push(`<span class="st" style="color:#9cc8ff">${ico("shield","#5aa8ff",11)}${blk}</span>`);
+  if(st.str) L.push(`<span class="st" style="color:#d4b4ff">Força ${st.str}</span>`);
+  if(st.weak) L.push(`<span class="st" style="color:#ffd27a">Fraco ${st.weak}</span>`);
+  if(st.vuln) L.push(`<span class="st" style="color:#ff9aa8">Vulnerável ${st.vuln}</span>`);
+  if(st.burn) L.push(`<span class="st" style="color:#ffae6b">${ico("flame","#ff8a3d",11)}${st.burn}</span>`);
+  return L.join("");
+}
+function renderCombat(){
+  if(!B) return;
+  const sc=$("screen");
+  if(!$("enemies")){
+    sc.innerHTML=`<div id="enemies"></div><div id="pbar"></div><div id="prev"></div><div id="hand"></div>
+      <div id="cbar"><span class="pile" id="pDraw"></span><span class="pile" id="pDisc"></span><span class="sp"></span><button class="ab pri" id="bEnd">Encerrar turno</button></div>`;
+    $("bEnd").onclick=endTurn;
+    $("enemies").onclick=ev=>{ const el=ev.target.closest(".en"); if(!el||!B.sel) return; const e=B.enemies.find(x=>x.uid===+el.dataset.e); playCard(B.sel,e); };
+    $("hand").onclick=ev=>{ const el=ev.target.closest(".cardv"); if(!el||B.busy) return; const u=+el.dataset.uid;
+      if(B.sel===u){ const c=B.hand.find(x=>x.uid===u); if(!needsTarget(c)||foes().length===1) playCard(u); return; }
+      B.sel=u; renderCombat(); };
+  }
+  const selC=B.sel?B.hand.find(c=>c.uid===B.sel):null;
+  const targeting=selC&&needsTarget(selC)&&canPlay(selC)&&foes().length>1;
+  $("enemies").innerHTML=B.enemies.map(e=>`<div class="en ${e.hp<=0?"dead":""} ${targeting&&e.hp>0?"tg":""}" data-e="${e.uid}">
+     ${e.hp>0?intentHTML(e):`<div class="intent" style="visibility:hidden">-</div>`}${enemySVG(e.d.look,e.d.col)}
+     <div class="enm">${e.d.n}</div>
+     <div class="bar ${e.block?"blk":""}"><i style="width:${Math.max(0,e.hp)/e.max*100}%"></i><span>${Math.max(0,e.hp)}/${e.max}</span></div>
+     <div class="sts">${stsHTML(e.st,e.block)}</div></div>`).join("");
+  const th=has("anel")?8:10;
+  $("pbar").innerHTML=`<div class="orb">${B.energy}/3</div><div class="pinfo">
+     <div class="bar ${B.block?"blk":""}"><i style="width:${R.hp/R.maxHp*100}%;background:linear-gradient(#5ee6a8,#1f9a63)"></i><span>${R.hp}/${R.maxHp}${B.block?` · escudo ${B.block}`:""}</span></div>
+     <div class="sts" style="justify-content:flex-start">${stsHTML(B.st,0)}${B.pw.academia?`<span class="st">Academia</span>`:""}${B.pw.show?`<span class="st">Show</span>`:""}</div>
+     <div class="aud">${ico("mic","#ff8de1",13)}AUDIÊNCIA<div class="ticks">${Array.from({length:th},(_,i)=>`<i class="${i<B.aud?"on":""}"></i>`).join("")}</div>${B.aud}/${th}</div></div>`;
+  let pv="";
+  if(B.busy) pv=`<span class="t" style="color:var(--bad);font-weight:800">Vez dos inimigos…</span>`;
+  else if(selC){ const d=CARDS[selC.id]; const ok=canPlay(selC);
+    pv=`<span class="t"><b>${d.n}${selC.up?"+":""}</b> (${costOf(selC)} ${ico("bolt","#ffcc4d",12)}) — ${d.txt(selC.up)}<br><span class="sub">${!ok?"Energia insuficiente.":targeting?"Toque num inimigo para usar.":"Toque na carta de novo ou em Jogar."}</span></span>${ok&&!targeting?`<button class="ab pri" id="bPlay">Jogar</button>`:""}`; }
+  else pv=`<span class="t sub">Toque numa carta para ver e jogar. Os ícones sobre os inimigos mostram o que eles farão no próximo turno.</span>`;
+  $("prev").innerHTML=pv; if($("bPlay")) $("bPlay").onclick=()=>playCard(selC.uid);
+  $("hand").innerHTML=B.hand.map(c=>cardHTML(c,(c.uid===B.sel?"sel ":"")+(canPlay(c)?"":"na"))).join("");
+  $("pDraw").textContent=`Compra ${B.draw.length}`; $("pDisc").textContent=`Descarte ${B.discard.length}`;
+  $("bEnd").disabled=B.busy;
+}
+function winCombat(){
+  B.over=true; B.busy=true;
+  if(R.hp>=B.hpStart) ach("intocavel");
+  if(R.hp<=5) ach("quase");
+  if(has("lancheira")) heal(5);
+  const g=(B.kind==="n"?12+rnd(9):B.kind==="e"?28+rnd(10):70+rnd(15))+Math.floor(B.aud);
+  R.gold+=g;
+  const loot={gold:g,relic:null};
+  if(B.kind!=="n"){ const r=randomRelic(); if(r){ R.relics.push(r); loot.relic=r; } }
+  if(B.kind==="b") ach("promovido");
+  renderHeader();
+  setTimeout(()=>renderReward(loot),500*SPEED);
+}
+function randomRelic(){ const pool=Object.keys(RELICS).filter(k=>!R.relics.includes(k)); return pool.length?pick(pool):null; }
+function cardPool(rar){ return Object.keys(CARDS).filter(k=>{const d=CARDS[k];return (d.cls==="N"||d.cls===R.cls)&&d.rar===rar;}); }
+function rewardCards(n=3,rareBoost=0){
+  const out=[];
+  let guard=0;
+  while(out.length<n&&guard++<100){ const rar=pickW({c:60-rareBoost,u:30,r:10+rareBoost}); const k=pick(cardPool(rar)); if(k&&!out.includes(k)) out.push(k); }
+  return out.map(id=>({id,up:false}));
+}
+function renderReward(loot){
+  B=null;
+  const opts=rewardCards(3,R.step===5?20:0);
+  $("screen").innerHTML=`<div class="scroll"><h2 style="color:var(--ok)">Vitória!</h2>
+   <p>${ico("coin","#ffcc4d",16)} +${loot.gold} de ouro${loot.relic?` · ${ico(RELICS[loot.relic].ic,RELICS[loot.relic].col,16)} <b>${RELICS[loot.relic].n}</b>: ${RELICS[loot.relic].d}`:""}</p>
+   <h3 style="margin-top:12px">Escolha uma carta para o baralho</h3>
+   <div class="row" style="justify-content:center;margin-top:10px">${opts.map((c,i)=>`<button data-pick="${i}" style="background:none;padding:0">${cardHTML(c,"big2")}</button>`).join("")}</div>
+   <div class="row" style="margin-top:16px"><button class="big" id="bSkip" style="flex:1">Pular</button></div></div>`;
+  $("screen").querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{ const c=opts[+b.dataset.pick]; R.deck.push({id:c.id,up:false,uid:++uid}); toast(`${CARDS[c.id].n} entrou no baralho.`); nextRoom(); });
+  $("bSkip").onclick=nextRoom;
+}
+
+/* ============ CONQUISTAS E CAIXAS ============ */
+function ach(k){
+  if(!R||R.ach.includes(k)) return;
+  R.ach.push(k); const A=ACH[k];
+  const prize=openBox(A.tier);
+  sys(`Conquista desbloqueada — <b>${A.n}</b>! ${A.m} Recompensa: ${TIER_N[A.tier]} → ${prize}.`);
+}
+function openBox(tier){
+  if(tier==="ouro"){ const r=randomRelic(); if(r){ R.relics.push(r); return `${RELICS[r].n}`; } R.gold+=100; return "100 de ouro"; }
+  if(tier==="prata"){ const p=pick(Object.keys(POTIONS)); const ok=addPotion(p); R.gold+=30; return (ok?POTIONS[p].n+" e ":"")+"30 de ouro"; }
+  if(Math.random()<0.5){ const p=pick(Object.keys(POTIONS)); if(addPotion(p)) return POTIONS[p].n; }
+  R.gold+=25; return "25 de ouro";
+}
+
+/* ============ LOJA, DESCANSO, TESOURO ============ */
+function renderShop(){
+  renderHeader();
+  if(!R.shop){
+    const cards=[...rewardCards(3),...rewardCards(2,15)].map(c=>({...c,price:{c:50,u:75,r:110}[CARDS[c.id].rar]+rnd(15)}));
+    const pots=shuffle(Object.keys(POTIONS)).slice(0,2).map(k=>({k,price:35+rnd(10)}));
+    const rel=randomRelic();
+    R.shop={cards,pots,rel:rel?{k:rel,price:140+rnd(30)}:null,removed:false};
+  }
+  const S=R.shop;
+  const pr=(p)=>`<span class="price ${R.gold<p?"no":""}">${ico("coin","#ffcc4d",13)}${p}</span>`;
+  $("screen").innerHTML=`<div class="scroll"><h2>${ico("coin","#ffcc4d",22)} Loja do Patrocinador</h2>
+   <p class="sub">"Tudo com 0% de garantia e 100% de transmissão ao vivo."</p>
+   <div class="grid">${S.cards.map((c,i)=>c.sold?"":`<button class="shopit" data-c="${i}" style="background:none">${cardHTML(c)}${pr(c.price)}</button>`).join("")}</div>
+   <h3 style="margin-top:14px">Poções e equipamento</h3>
+   <div class="row" style="margin-top:8px">
+    ${S.pots.map((p,i)=>p.sold?"":`<button class="big" data-p="${i}" style="flex:1;font-size:13px">${ico("potion",POTIONS[p.k].col,20)} ${POTIONS[p.k].n}<br>${pr(p.price)}</button>`).join("")}
+    ${S.rel&&!S.rel.sold?`<button class="big" id="sRel" style="flex:1 1 100%;font-size:13px;text-align:left">${ico(RELICS[S.rel.k].ic,RELICS[S.rel.k].col,20)} <b>${RELICS[S.rel.k].n}</b> — ${RELICS[S.rel.k].d}<br>${pr(S.rel.price)}</button>`:""}
+    <button class="big" id="sRem" style="flex:1 1 100%;font-size:13px" ${S.removed?"disabled":""}>${S.removed?"Remoção já usada nesta loja":`Remover uma carta do baralho ${pr(R.removeCost)}`}</button>
+   </div>
+   <div class="row" style="margin-top:14px"><button class="big pri" id="sOut" style="flex:1">Sair da loja</button></div></div>`;
+  const buy=p=>{ if(R.gold<p){ toast("Ouro insuficiente."); return false; } R.gold-=p; return true; };
+  $("screen").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ const c=S.cards[+b.dataset.c]; if(!buy(c.price))return; c.sold=true; R.deck.push({id:c.id,up:false,uid:++uid}); toast(`${CARDS[c.id].n} comprada.`); renderShop(); });
+  $("screen").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ const p=S.pots[+b.dataset.p]; if(!R.potions.includes(null)){ toast("Sem espaço para poções."); return; } if(!buy(p.price))return; p.sold=true; addPotion(p.k); renderShop(); });
+  if($("sRel")) $("sRel").onclick=()=>{ if(!buy(S.rel.price))return; S.rel.sold=true; R.relics.push(S.rel.k); toast(`${RELICS[S.rel.k].n} equipado.`); renderShop(); };
+  $("sRem").onclick=()=>{ if(S.removed||R.gold<R.removeCost){ if(!S.removed) toast("Ouro insuficiente."); return; }
+    chooseCard("Remover qual carta?",R.deck,c=>{ R.gold-=R.removeCost; R.removeCost+=25; S.removed=true; R.deck=R.deck.filter(x=>x!==c); toast(`${CARDS[c.id].n} removida.`); renderShop(); }); };
+  $("sOut").onclick=()=>{ R.shop=null; nextRoom(); };
+}
+function chooseCard(title,list,cb){
+  openOv(`<h2>${title}</h2><div class="grid">${list.map((c,i)=>`<button data-k="${i}" style="background:none;padding:0">${cardHTML(c)}</button>`).join("")}</div><div class="row" style="margin-top:12px"><button class="big" id="ccX" style="flex:1">Cancelar</button></div>`);
+  $("ovc").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ closeOv(); cb(list[+b.dataset.k]); });
+  $("ccX").onclick=closeOv;
+}
+function renderRest(){
+  renderHeader();
+  const amt=Math.ceil(R.maxHp*0.3);
+  const upg=R.deck.filter(c=>!c.up);
+  $("screen").innerHTML=`<div class="scroll"><h2>${ico("fire","#ff8a3d",22)} Zona Segura</h2>
+   <p class="sub">Um canto sem câmeras (dizem). Escolha uma coisa:</p>
+   <div class="row" style="margin-top:12px;flex-direction:column">
+    <button class="big pri" id="rRest">${ico("heart","#c22b45",20)} Descansar: +${amt} de vida</button>
+    <button class="big" id="rUp" ${upg.length?"":"disabled"}>${ico("up","#b48cff",20)} Treinar: melhorar uma carta</button></div></div>`;
+  $("rRest").onclick=()=>{ heal(amt); toast(`+${amt} de vida`); nextRoom(); };
+  $("rUp").onclick=()=>chooseCard("Melhorar qual carta?",upg,c=>{ c.up=true; toast(`${CARDS[c.id].n}+ melhorada!`); nextRoom(); });
+}
+function renderChest(){
+  renderHeader();
+  const tier=pickW({bronze:2,prata:3,ouro:2});
+  $("screen").innerHTML=`<div class="scroll" style="text-align:center"><h2>Caixa de Tesouro</h2>
+   <div style="margin:24px 0">${ico("box",tier==="ouro"?"#ffcc4d":tier==="prata"?"#cfd8e3":"#c98a4a",110)}</div>
+   <p class="sub">${TIER_N[tier]}. Brilha de um jeito suspeito.</p>
+   <button class="big pri" id="cOpen" style="width:100%;margin-top:12px">Abrir</button></div>`;
+  $("cOpen").onclick=()=>{ const prize=openBox(tier); renderHeader();
+    $("screen").innerHTML=`<div class="scroll" style="text-align:center"><h2>${TIER_N[tier]}</h2><p style="font-size:18px;margin:30px 0"><b>${prize}</b></p><button class="big pri" id="cGo" style="width:100%">Continuar</button></div>`;
+    $("cGo").onclick=nextRoom; };
+}
+
+/* ============ FIM ============ */
+function endRun(win){
+  clearSave(); if(B) B.over=true; R.dead=!win; R.won=win;
+  const S=R.stats;
+  openOv(`<div style="text-align:center"><h1 style="color:${win?"var(--ok)":"var(--bad)"};font-size:26px">${win?"Campeão da temporada!":"Fim da transmissão"}</h1>
+   <p>${win?"O Apresentador caiu. A plateia da galáxia inteira está de pé. Infelizmente a próxima temporada já foi anunciada.":`Você caiu no andar ${R.floor+1}, sala ${R.step+1}. A audiência ficou dividida entre tristeza e pipoca.`}</p>
+   <p class="sub">${CLASSES[R.cls].n} · ${S.kills} abates · ${S.aud} de audiência · ${R.ach.length} conquistas · baralho com ${R.deck.length} cartas</p>
+   <div class="row" style="margin-top:12px"><button class="big pri" id="eNew" style="flex:1">Nova corrida</button></div></div>`);
+  $("eNew").onclick=()=>{ closeOv(); renderStart(); };
+}
+
+/* ============ REGRAS ============ */
+function showRules(){
+  openOv(`<h2>Como jogar</h2>
+  <p>Desça <b>3 andares</b>. Cada andar tem 6 salas: você escolhe uma de duas portas por vez, e a última é o <b>chefe</b>. Vença o chefe do 3º andar para ganhar. Se sua vida zerar, a corrida acaba.</p>
+  <h3>Combate</h3>
+  <ul><li>Todo turno: <b>3 de energia</b> ${ico("bolt","#ffcc4d",14)} e <b>5 cartas</b>. Toque numa carta para ver; toque de novo (ou em Jogar) para usar. Ataques num só inimigo pedem que você toque no alvo.</li>
+  <li>O número na bolinha amarela da carta é o custo em energia.</li>
+  <li>Os ícones sobre os inimigos mostram o que farão: ${ico("sword","#ff6b7f",14)} atacar, ${ico("shield","#5aa8ff",14)} se proteger, ${ico("up","#b48cff",14)} ficar mais forte, ${ico("skull","#c9a0ff",14)} te enfraquecer.</li>
+  <li><b>Escudo</b> absorve dano e some no começo do seu turno. Toque em <b>Encerrar turno</b> para os inimigos agirem.</li></ul>
+  <h3>Efeitos</h3>
+  <ul><li><b>Força</b>: +1 de dano por ataque para cada ponto.</li><li><b>Fraco</b>: causa 25% menos dano.</li><li><b>Vulnerável</b>: recebe 50% mais dano.</li><li><b>Queimadura</b> ${ico("flame","#ff8a3d",13)}: no começo do turno inimigo, causa dano igual ao valor e diminui 1.</li><li><b>Exaure</b>: a carta sai do combate depois de usada.</li></ul>
+  <h3>${ico("mic","#ff8de1",15)} Audiência e patrocinadores</h3>
+  <p>Golpes de 15+, abates e cartas de espetáculo enchem a barra de <b>Audiência</b>. Ao chegar a 10, um patrocinador manda um presente: cura, energia, cartas, escudo ou Força.</p>
+  <h3>Conquistas</h3>
+  <p>Façam coisas notáveis (primeiro abate, 25 de dano num golpe, 6 cartas num turno, vencer sem tomar dano…) e o SISTEMA te dá uma <b>caixa de prêmio</b>: poções, ouro ou equipamento.</p>
+  <h3>Entre as lutas</h3>
+  <p>Depois de cada vitória, escolha 1 de 3 cartas novas (ou pule: baralho enxuto também é estratégia). <b>Loja</b>: compre cartas, poções e equipamento, ou remova uma carta. <b>Zona Segura</b>: cure ou melhore uma carta. <b>Elites</b> e <b>chefes</b> dão equipamento. Toque nos ícones de poção e de equipamento no topo para ver o que fazem.</p>
+  <div class="row" style="margin-top:12px"><button class="big pri" id="rX" style="flex:1">Entendi</button></div>`);
+  $("rX").onclick=closeOv;
+}
+
+renderStart();
+</script>
+</body>
+</html>
