@@ -282,15 +282,15 @@ const ENEMIES={
  ogro:{n:"Ogro Segurança de Boate",elite:1,hp:[58,62],look:"ogre",col:"#7a9a5a",moves:[{v:15},{b:12,str:2},{v:6,x:2}]},
  cult:{n:"Cultista do Like",elite:1,hp:[17,19],look:"cult",col:"#c04a8a",opener:{str:3,nm:"Ritual"},moves:[{v:6}]},
  golem:{n:"Golem de Máquina de Venda",elite:1,hp:[72,76],look:"vend",col:"#d9534f",moves:[{b:15},{v:22},{weak:2,vuln:2,nm:"Troco errado"}]},
- gerente:{n:"Gerente de Andar",boss:1,hp:[82,82],look:"boss1",col:"#4a6fa5",moves:[{v:8,x:2},{str:2,b:10,nm:"Reunião"},{v:18},{weak:2,vuln:2,nm:"Avaliação"}],
+ gerente:{n:"Gerente de Andar",boss:1,hp:[88,88],look:"boss1",col:"#4a6fa5",moves:[{v:8,x:2},{str:2,b:10,nm:"Reunião"},{v:18},{weak:2,vuln:2,nm:"Avaliação"}],
    hint:"Alterna socos duplos, reuniões que o deixam mais forte e um golpe pesado. Com metade da vida entra em <b>Hora Extra</b> e chama ratazanas para ajudar.",
    phase2:{nm:"Hora Extra",str:0,msg:"O Gerente de Andar afrouxa a gravata. <b>HORA EXTRA!</b> Ele chama reforços do esgoto.",opener:{summon:"rato",b:10,nm:"Chamar reforço"},moves:[{v:7,x:2},{v:15}]}},
- rainha:{n:"Rainha das Baratas",boss:1,hp:[120,120],look:"roach",col:"#9b6a3b",moves:[{v:5,x:3},{b:12,str:2},{v:20},{vuln:2,weak:1}],
+ rainha:{n:"Rainha das Baratas",boss:1,hp:[126,126],look:"roach",col:"#9b6a3b",moves:[{v:5,x:3},{b:12,str:2},{v:20},{vuln:2,weak:1}],
    hint:"Ataca 3 vezes seguidas, se protege ganhando Força e dá um golpe de 20. Com metade da vida solta o <b>Enxame</b>: invoca ratazanas.",
    phase2:{nm:"Enxame",str:1,msg:"A Rainha das Baratas solta um chiado. <b>O ENXAME CHEGOU.</b>",opener:{summon:"rato",b:8,nm:"Enxame"},moves:[{v:6,x:3},{summon:"rato"},{v:22}]}},
- apresentador:{n:"O Apresentador",boss:1,hp:[200,200],look:"host",col:"#f2c14e",moves:[{str:2,b:14,nm:"Intervalo comercial"},{v:9,x:3},{v:28,nm:"Final dramático"},{weak:2,vuln:2,nm:"Roteiro maldito"}],
+ apresentador:{n:"O Apresentador",boss:1,hp:[180,180],look:"host",col:"#f2c14e",moves:[{str:2,b:14,nm:"Intervalo comercial"},{v:9,x:3},{v:28,nm:"Final dramático"},{weak:2,vuln:2,nm:"Roteiro maldito"}],
    hint:"Fica mais forte a cada intervalo comercial e tem um Final Dramático de 28. Com metade da vida entra <b>Ao Vivo de Verdade</b>: rouba sua audiência e enche seu baralho de spam.",
-   phase2:{nm:"Ao Vivo de Verdade",str:1,msg:"O Apresentador arranca o microfone de lapela. <b>AGORA É AO VIVO DE VERDADE.</b>",moves:[{junk:2,v:10,nm:"Merchan forçado"},{steal:5,v:8,x:2,nm:"Corta pro comercial"},{v:26,nm:"Final dramático"}]}},
+   phase2:{nm:"Ao Vivo de Verdade",str:1,msg:"O Apresentador arranca o microfone de lapela. <b>AGORA É AO VIVO DE VERDADE.</b>",moves:[{junk:2,v:10,nm:"Merchan forçado"},{steal:5,v:8,x:2,nm:"Corta pro comercial"},{v:24,nm:"Final dramático"}]}},
 };
 const ENC={
  n:[ [["rato","rato"],["goblin"],["gosma"],["esqueleto"],["aranha","rato"]],
@@ -299,7 +299,7 @@ const ENC={
  e:[["ogro"],["cult","cult","cult"],["golem"],["produtor"]],
  b:[["gerente"],["rainha"],["apresentador"]],
 };
-const HPM=[1,1.35,1.75], DMGM=[1,1.15,1.35];
+const HPM=[1.05,1.4,1.75], DMGM=[1.1,1.2,1.35];
 function enemySVG(look,c){
   const eyes=(y,dx=8,r=3.5,col="#ff3b3b")=>`<circle cx="${50-dx}" cy="${y}" r="${r}" fill="${col}"/><circle cx="${50+dx}" cy="${y}" r="${r}" fill="${col}"/>`;
   const F={
@@ -326,24 +326,24 @@ function enemySVG(look,c){
 let R=null, B=null, uid=0;
 const CLASSES={
  L:{n:"Brigão",hp:80,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","cabecada"],d:"Força bruta, escudo grosso e pancadas que a plateia adora. Cartas de Força crescem a cada turno.",col:"#e2475d"},
- P:{n:"Pirotécnico",hp:72,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","coquetel"],d:"Queimaduras que se acumulam e explodem, e muito espetáculo para os espectadores. Menos vida, mais fogo.",col:"#ff8a3d"},
- D:{n:"Dublê",hp:85,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","queda"],d:"Se machuca de propósito para ganhar energia, escudo e Força. Quanto pior a situação, mais forte ele fica.",col:"#5ee6a8",lock:"dub"},
+ P:{n:"Pirotécnico",hp:75,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","coquetel"],d:"Queimaduras que se acumulam e explodem, e muito espetáculo para os espectadores. Menos vida, mais fogo.",col:"#ff8a3d"},
+ D:{n:"Dublê",hp:78,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","queda"],d:"Se machuca de propósito para ganhar energia, escudo e Força. Quanto pior a situação, mais forte ele fica.",col:"#5ee6a8",lock:"dub"},
 };
 const CLS_IC={L:"sword",P:"flame",D:"user"};
 const SPONSORS={
- zap:{n:"Zap! Energéticos",col:"#ffcc4d",ic:"bolt",bonus:"+1 de energia no primeiro turno de cada luta.",req:"Juntar 5 de Audiência na luta.",prog:()=>`${B.audGain}/5 de Audiência`,ok:()=>B.audGain>=5,pay:10},
- seguro:{n:"Seguradora Tranquilidade",col:"#5aa8ff",ic:"shield",bonus:"Começa cada luta com 5 de escudo.",req:"Terminar a luta com pelo menos metade da vida.",prog:()=>`vida ${R.hp}/${Math.ceil(R.maxHp/2)}+`,ok:()=>R.hp>=R.maxHp/2,pay:8},
+ zap:{n:"Zap! Energéticos",col:"#ffcc4d",ic:"bolt",bonus:"+1 de energia no primeiro turno de cada luta.",req:"Juntar 2 de Audiência na luta.",prog:()=>`${B.audGain}/2 de Audiência`,ok:()=>B.audGain>=2,pay:10},
+ seguro:{n:"Seguradora Tranquilidade",col:"#5aa8ff",ic:"shield",bonus:"Começa cada luta com 5 de escudo.",req:"Perder no máximo 18 de vida na luta.",prog:()=>`perdeu ${Math.max(0,B.hpStart-R.hp)}/18`,ok:()=>B.hpStart-R.hp<=18,pay:8},
  churras:{n:"Churrascaria Inferno",col:"#ff8a3d",ic:"flame",bonus:"Toda Queimadura que você aplica é 1 maior.",req:"Aplicar 6 de Queimadura na luta.",prog:()=>`${B.burnApplied}/6 de Queimadura`,ok:()=>B.burnApplied>=6,pay:10},
- brutal:{n:"Academia Brutal",col:"#b48cff",ic:"up",bonus:"Começa cada luta com 1 de Força.",req:"Acertar um golpe de 15 ou mais na luta.",prog:()=>`maior golpe ${B.maxHit}/15`,ok:()=>B.maxHit>=15,pay:8},
+ brutal:{n:"Academia Brutal",col:"#b48cff",ic:"up",bonus:"Começa cada luta com 1 de Força.",req:"Acertar um golpe de 12 ou mais na luta.",prog:()=>`maior golpe ${B.maxHit}/12`,ok:()=>B.maxHit>=12,pay:8},
  pipoca:{n:"Pipoca+ Streaming",col:"#ff8de1",ic:"mic",bonus:"Os presentes da plateia chegam com 8 de Audiência, não 10.",req:"Vencer a luta em até 5 turnos.",prog:()=>`turno ${B.turn}/5`,ok:()=>B.turn<=5,pay:10},
 };
 const SEASONS=["Estreia (normal)","Inimigos com +10% de vida","Elites e chefes causam +10% de dano","Você começa com 1 Spam de Anúncio no baralho","Cura entre andares cai para 50%","Chefes começam com 2 de Força"];
 const UNLOCKS={
- gold:{n:"Cachê Adiantado",cost:40,ic:"coin",col:"#ffcc4d",d:"Comece cada corrida com +50 de ouro."},
- pot:{n:"Bolsa de Poções",cost:60,ic:"potion",col:"#ff6b7f",d:"+1 espaço de poção (4 no total)."},
- rel:{n:"Kit de Estreia",cost:90,ic:"box",col:"#5ee6a8",d:"No início de cada corrida, escolha 1 de 3 equipamentos."},
- lend:{n:"Cartas Lendárias",cost:120,ic:"star",col:"#ffcc4d",d:"Cartas lendárias passam a aparecer nas recompensas e lojas."},
- dub:{n:"Classe: Dublê",cost:150,ic:"user",col:"#5ee6a8",d:"Libera a 3ª classe, que se machuca de propósito para ficar mais forte."},
+ gold:{n:"Cachê Adiantado",cost:60,ic:"coin",col:"#ffcc4d",d:"Comece cada corrida com +50 de ouro."},
+ pot:{n:"Bolsa de Poções",cost:90,ic:"potion",col:"#ff6b7f",d:"+1 espaço de poção (4 no total)."},
+ rel:{n:"Kit de Estreia",cost:140,ic:"box",col:"#5ee6a8",d:"No início de cada corrida, escolha 1 de 3 equipamentos."},
+ lend:{n:"Cartas Lendárias",cost:180,ic:"star",col:"#ffcc4d",d:"Cartas lendárias passam a aparecer nas recompensas e lojas."},
+ dub:{n:"Classe: Dublê",cost:220,ic:"user",col:"#5ee6a8",d:"Libera a 3ª classe, que se machuca de propósito para ficar mais forte."},
 };
 let META={fama:0,spent:0,unlocks:[],seasonMax:0,runs:0,wins:0,best:null,history:[]};
 function loadMeta(){ try{ const m=JSON.parse(localStorage.getItem("masmorra_meta")||"null"); if(m) META=Object.assign(META,m); }catch(e){} }
@@ -486,7 +486,7 @@ function renderStart(){
 function pickSponsor(cls){
   const opts=shuffle(Object.keys(SPONSORS)).slice(0,3);
   $("screen").innerHTML=`<div class="scroll"><h2>Assine com um patrocinador</h2>
-   <p class="sub">Ele te dá um bônus a corrida inteira e paga cachê a cada luta em que você cumprir a exigência. Duas lutas sem cumprir e ele rompe o contrato (você perde o bônus).</p>
+   <p class="sub">Ele te dá um bônus a corrida inteira e paga cachê a cada luta em que você cumprir a exigência. Duas lutas seguidas sem cumprir e ele rompe o contrato (você perde o bônus). Cumprir zera as falhas.</p>
    ${opts.map(k=>{const S=SPONSORS[k];return `<button class="spcard" data-sp="${k}" style="border-color:${S.col}"><div class="row" style="align-items:center;gap:8px">${ico(S.ic,S.col,26)}<b style="font-size:16px;color:${S.col}">${S.n}</b></div>
      <div style="margin-top:6px;font-size:13.5px"><b>Bônus:</b> ${S.bonus}<br><b>Exigência por luta:</b> ${S.req}<br><span class="sub">Cachê: +${S.pay} de ouro por luta cumprida</span></div></button>`}).join("")}
    <button class="big" id="noSp" style="width:100%;margin-top:6px">Seguir sem patrocinador</button></div>`;
@@ -522,7 +522,7 @@ function showSheet(){
   openOv(`<h2>${ico(CLS_IC[R.cls],C.col,22)} Ficha do participante</h2>
    <div class="kv" style="margin-top:8px"><span>Classe</span><b>${C.n}</b><span>Temporada</span><b>${R.season||"Estreia"}</b><span>Posição</span><b>Andar ${R.floor+1}, sala ${Math.min(R.step+1,6)}/6</b>
    <span>Vida</span><b>${R.hp}/${R.maxHp}</b><span>Ouro</span><b>${R.gold}</b><span>Baralho</span><b>${R.deck.length} cartas (${R.deck.filter(c=>c.up).length} melhoradas)</b></div>
-   <h3>Patrocinador</h3>${sp?`<p>${ico(sp.ic,sp.col,16)} <b>${sp.n}</b> — ${R.sponsor.active?`ativo · ${R.sponsor.done} exigências cumpridas · faltas ${R.sponsor.strikes}/2`:`<span style="color:var(--bad)">contrato rompido</span>`}<br><span class="sub">${sp.bonus} Exigência: ${sp.req}</span></p>`:`<p class="sub">Nenhum.</p>`}
+   <h3>Patrocinador</h3>${sp?`<p>${ico(sp.ic,sp.col,16)} <b>${sp.n}</b> — ${R.sponsor.active?`ativo · ${R.sponsor.done} exigências cumpridas · ${R.sponsor.strikes?"1 falha seguida":"sem falhas"}`:`<span style="color:var(--bad)">contrato rompido</span>`}<br><span class="sub">${sp.bonus} Exigência: ${sp.req}</span></p>`:`<p class="sub">Nenhum.</p>`}
    <h3>Estatísticas</h3><div class="kv"><span>Abates</span><b>${S.kills}</b><span>Maior golpe</span><b>${S.maxHit}</b><span>Audiência total</span><b>${S.aud}</b><span>Cartas jogadas</span><b>${S.cards}</b><span>Ouro ganho</span><b>${S.gold}</b><span>Salas visitadas</span><b>${S.rooms}</b></div>
    <h3>Equipamentos</h3>${R.relics.length?R.relics.map(k=>`<div class="legend">${ico(RELICS[k].ic,RELICS[k].col,20)}<div><b>${RELICS[k].n}</b><br><span class="sub">${RELICS[k].d}</span></div></div>`).join(""):`<p class="sub">Nenhum ainda. Elites, chefes, lojas e caixas de ouro dão equipamentos.</p>`}
    <h3>Conquistas (${R.ach.length}/${Object.keys(ACH).length})</h3><div class="achg">${Object.keys(ACH).map(k=>{const A=ACH[k],on=R.ach.includes(k);return `<div class="achi ${on?"on":""}"><b>${on?"✓ ":""}${A.n}</b><span class="sub" style="font-size:11.5px">${A.h}</span><br><span style="font-size:10.5px;color:${A.tier==="ouro"?"#ffcc4d":A.tier==="prata"?"#cfd8e3":"#c98a4a"}">${TIER_N[A.tier]}</span></div>`}).join("")}</div>
@@ -572,7 +572,7 @@ function renderMap(){
 }
 function sponsorLine(){
   const S=SPONSORS[R.sponsor.id];
-  return `<div class="spcard" style="margin-top:8px;padding:8px 10px;border-color:${R.sponsor.active?S.col:"#555"}">${ico(S.ic,S.col,16)} <b>${S.n}</b> ${R.sponsor.active?`<span class="sub">· faltas ${R.sponsor.strikes}/2</span>`:`<span style="color:var(--bad);font-weight:800">· contrato rompido</span>`}<div class="sub" style="font-size:12px">${S.bonus} Exigência por luta: ${S.req}</div></div>`;
+  return `<div class="spcard" style="margin-top:8px;padding:8px 10px;border-color:${R.sponsor.active?S.col:"#555"}">${ico(S.ic,S.col,16)} <b>${S.n}</b> ${R.sponsor.active?`<span class="sub">· ${R.sponsor.strikes?"1 falha (mais uma rompe)":"sem falhas"}</span>`:`<span style="color:var(--bad);font-weight:800">· contrato rompido</span>`}<div class="sub" style="font-size:12px">${S.bonus} Exigência por luta: ${S.req}</div></div>`;
 }
 function selectNode(l){
   mapSel=l; const t=R.step===5?"boss":R.map[R.step][l].t, rm=ROOM[t];
@@ -845,8 +845,8 @@ function winCombat(){
   if(has("lancheira")) heal(5);
   let g=(B.kind==="n"?12+rnd(9):B.kind==="e"?28+rnd(10):70+rnd(15))+Math.floor(B.aud);
   if(R.sponsor&&R.sponsor.active){ const S=SPONSORS[R.sponsor.id];
-    if(S.ok()){ g+=S.pay; R.sponsor.done++; R.stats.spDone++; if(R.stats.spDone>=5) ach("fiel"); toast(`${S.n}: exigência cumprida! +${S.pay} de cachê`); }
-    else { R.sponsor.strikes++; if(R.sponsor.strikes>=2){ R.sponsor.active=false; sys(`<b>${S.n}</b> rompeu o contrato com você. "Não é pessoal, são as métricas."`); } else toast(`${S.n}: exigência não cumprida (falta ${R.sponsor.strikes}/2)`); } }
+    if(S.ok()){ g+=S.pay; R.sponsor.done++; R.sponsor.strikes=0; R.stats.spDone++; if(R.stats.spDone>=5) ach("fiel"); toast(`${S.n}: exigência cumprida! +${S.pay} de cachê`); }
+    else { R.sponsor.strikes++; if(R.sponsor.strikes>=2){ R.sponsor.active=false; sys(`<b>${S.n}</b> rompeu o contrato com você. "Não é pessoal, são as métricas."`); } else toast(`${S.n}: exigência não cumprida! Mais uma falha seguida e ele rompe.`); } }
   R.gold+=g; R.stats.gold+=g;
   const loot={gold:g,relic:null};
   if(B.kind!=="n"){ const r=randomRelic(); if(r){ R.relics.push(r); loot.relic=r; } }
@@ -976,7 +976,7 @@ function endRun(win){
 function showRules(){
   openOv(`<h2>Como jogar</h2>
   <p>Desça <b>3 andares</b>. Cada andar é um <b>mapa</b> com 5 fileiras de salas e o <b>chefe</b> no topo. Você sobe uma fileira por vez, seguindo as trilhas: planeje o caminho para passar pelas salas que quer. A última fileira é sempre uma Zona Segura. Toque no quadro do chefe para ver os ataques dele. Vença o chefe do 3º andar para ganhar.</p>
-  <h3>Patrocinador da corrida</h3><p>No começo, assine com um patrocinador: ele dá um bônus permanente e paga cachê quando você cumpre a exigência dele numa luta. Duas falhas e ele rompe o contrato.</p>
+  <h3>Patrocinador da corrida</h3><p>No começo, assine com um patrocinador: ele dá um bônus permanente e paga cachê quando você cumpre a exigência dele numa luta. Duas falhas seguidas e ele rompe o contrato; cumprir zera as falhas.</p>
   <h3>Combate</h3>
   <ul><li>Todo turno: <b>3 de energia</b> ${ico("bolt","#ffcc4d",14)} e <b>5 cartas</b>. Toque numa carta para ver; toque de novo (ou em Jogar) para usar. Ataques num só inimigo pedem que você toque no alvo.</li>
   <li>O número na bolinha amarela da carta é o custo em energia.</li>
