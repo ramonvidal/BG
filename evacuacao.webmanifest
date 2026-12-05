@@ -1,0 +1,38 @@
+{
+ "id": "evacuacao",
+ "name": "Protocolo: Evacuação",
+ "short_name": "Evacuação",
+ "start_url": "./evacuacao.html",
+ "scope": "./evacuacao.html",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0f1420",
+ "theme_color": "#0f1420",
+ "lang": "pt-BR",
+ "icons": [
+  {
+   "src": "icons/evacuacao-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/evacuacao-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/evacuacao-192-maskable.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icons/evacuacao-512-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "id": "masmorra",
+ "name": "Masmorra Ao Vivo",
+ "short_name": "Masmorra",
+ "start_url": "./masmorra.html",
+ "scope": "./masmorra.html",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#120d1c",
+ "theme_color": "#120d1c",
+ "lang": "pt-BR",
+ "icons": [
+  {
+   "src": "icons/masmorra-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/masmorra-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/masmorra-192-maskable.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icons/masmorra-512-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+# Jogos de tabuleiro digitais
+
+Três protótipos para celular, cada um num único arquivo HTML, sem dependências:
+
+- `masmorra.html`: **Masmorra Ao Vivo**, roguelike de construção de baralho (solo)
+- `evacuacao.html`: **Protocolo: Evacuação**, cooperativo (1–4 pessoas)
+- `perimetro.html`: **Perímetro**, peças hexagonais (solo, 2–4 pessoas ou contra a IA)
+
+`index.html` é a página inicial com os três.
+
+## Publicar e instalar no Android
+
+1. No GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch**, escolha o branch com estes arquivos e a pasta `/ (root)`, e salve.
+2. Em alguns minutos o site fica em `https://<usuário>.github.io/BG/`.
+3. No Android, abra um jogo no Chrome, toque em **⋮ → Instalar app**. Cada jogo vira um app com ícone próprio, abre em tela cheia e funciona sem internet depois da primeira visita.
+
+Ao publicar uma versão nova dos jogos, aumente `VERSION` em `sw.js` para os aparelhos baixarem a atualização.

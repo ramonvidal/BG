@@ -1,0 +1,38 @@
+{
+ "id": "perimetro",
+ "name": "Perímetro: Contrato de Pesquisa",
+ "short_name": "Perímetro",
+ "start_url": "./perimetro.html",
+ "scope": "./perimetro.html",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0f1420",
+ "theme_color": "#0f1420",
+ "lang": "pt-BR",
+ "icons": [
+  {
+   "src": "icons/perimetro-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/perimetro-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/perimetro-192-maskable.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icons/perimetro-512-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

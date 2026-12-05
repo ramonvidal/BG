@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#120d1c">
+<link rel="manifest" href="masmorra.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/masmorra-192.png">
+<link rel="apple-touch-icon" href="icons/masmorra-192.png">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Masmorra Ao Vivo</title>
 <style>
 :root{--bg:#120d1c;--panel:#1d1630;--panel2:#2a2142;--line:#3b2f5c;--txt:#f1ecfa;--mut:#a497c2;--acc:#ffcc4d;--ok:#5ee6a8;--bad:#ff5d73;--atk:#e2475d;--skl:#3f8ee8;--pow:#a35ee8}
@@ -994,6 +998,10 @@ function showRules(){
 
 loadMeta();
 renderStart();
+</script>
+<script>
+// Modo offline / app instalável (só funciona quando hospedado num site, ex.: GitHub Pages)
+try{ if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) navigator.serviceWorker.register("sw.js").catch(()=>{}); }catch(e){}
 </script>
 </body>
 </html>

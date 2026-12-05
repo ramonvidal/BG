@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0f1420">
+<link rel="manifest" href="evacuacao.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/evacuacao-192.png">
+<link rel="apple-touch-icon" href="icons/evacuacao-192.png">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Protocolo: Evacuação</title>
 <style>
 :root{--bg:#0f1420;--panel:#182033;--panel2:#222c46;--line:#2f3a58;--txt:#e8ecf5;--mut:#8f9bb5;--acc:#ffcc4d;--ok:#5ee6a8;--bad:#ff6b6b}
@@ -557,6 +561,10 @@ function showRules(){
   $("ovRules").classList.remove("hide"); $("rOk").onclick=()=>$("ovRules").classList.add("hide");
 }
 $("bRules").onclick=showRules; $("bRules2").onclick=showRules;
+</script>
+<script>
+// Modo offline / app instalável (só funciona quando hospedado num site, ex.: GitHub Pages)
+try{ if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) navigator.serviceWorker.register("sw.js").catch(()=>{}); }catch(e){}
 </script>
 </body>
 </html>

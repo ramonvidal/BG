@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0f1420">
+<link rel="manifest" href="perimetro.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/perimetro-192.png">
+<link rel="apple-touch-icon" href="icons/perimetro-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Perímetro: Contrato de Pesquisa</title>
+<style>
+:root{--bg:#0f1420;--panel:#182033;--panel2:#222c46;--line:#2f3a58;--txt:#e8ecf5;--mut:#8f9bb5;--acc:#ffcc4d;--ok:#5ee6a8;--bad:#ff6b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:900px;margin:0 auto}
+header{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:var(--panel);border-bottom:1px solid var(--line)}
+#who{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px;min-width:0}
+#who .dot{width:12px;height:12px;border-radius:50%;flex:none}
+#who .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat{font-size:13px;color:var(--mut);white-space:nowrap;display:flex;align-items:center;gap:3px}
+.stat b{color:var(--txt)}
+.sp{flex:1}
+.ib{background:var(--panel2);border-radius:10px;padding:7px 10px;font-size:13px;font-weight:600;white-space:nowrap;flex:none}
+.ib:active{transform:scale(.96)}
+#boardWrap{flex:1;min-height:0;position:relative;background:radial-gradient(ellipse at center,#1a2338 0%,#0f1420 75%)}
+#board{width:100%;height:100%;display:block;touch-action:manipulation}
+#bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;background:var(--panel);border-top:1px solid var(--line);min-height:56px}
+#msg{flex:1 1 170px;font-size:14px;line-height:1.3;min-width:0}
+#msg .chip{margin-right:4px}
+#btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.ab{background:var(--panel2);border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.ab.pri{background:var(--acc);color:#1b1b1b}
+.ab.warn{background:#3a2430;color:#ffb3c0}
+.ab.on{background:var(--ok);color:#10261c}
+.ab:disabled{opacity:.35;cursor:default}
+.ab:not(:disabled):active{transform:scale(.96)}
+#market{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 8px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:#121a2b}
+.slot{background:var(--panel);border:2px solid transparent;border-radius:14px;display:flex;flex-direction:column;align-items:center;padding:4px 2px 6px;gap:2px;position:relative;transition:border-color .15s,opacity .15s}
+.slot svg{display:block}
+.slot .mt{width:100%;max-width:84px;height:64px;border-radius:10px;border:2px solid transparent}
+.slot .mk{width:34px;height:34px;border-radius:50%;border:2px solid transparent}
+.slot.sel{border-color:var(--acc)}
+.slot .mt.sel,.slot .mk.sel{border-color:var(--acc);background:rgba(255,204,77,.12)}
+.slot.used{opacity:.35}
+.slot .mk.wipe{border-color:var(--bad);opacity:.45;background:rgba(255,107,107,.25)}
+.override .slot{border-style:dashed;border-color:var(--line)}
+.lbl{font-size:10px;color:var(--mut);text-align:center;line-height:1.1;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.spot{fill:rgba(255,204,77,.10);stroke:var(--acc);stroke-width:1.6;stroke-dasharray:4 3;cursor:pointer;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{fill:rgba(255,204,77,.25)}}
+.hl{fill:rgba(94,230,168,.18);stroke:var(--ok);stroke-width:2.4;pointer-events:none;animation:pulse2 1.2s ease-in-out infinite}
+@keyframes pulse2{50%{fill:rgba(94,230,168,.38)}}
+.pend{fill:none;stroke:var(--acc);stroke-width:3;pointer-events:none}
+.ov{position:fixed;inset:0;background:rgba(8,11,18,.86);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.ov.hide{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;max-width:520px;width:100%;max-height:88vh;overflow:auto;-webkit-user-select:text;user-select:text}
+.card h1{margin:0 0 4px;font-size:24px}
+.card h2{margin:0 0 10px;font-size:20px}
+.card h3{margin:14px 0 6px;font-size:15px;color:var(--acc)}
+.card p,.card li{font-size:14px;line-height:1.45;color:#cdd4e4}
+.card ul{padding-left:18px;margin:6px 0}
+.sub{color:var(--mut);font-size:13px;margin:0 0 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.big{flex:1;min-width:110px;background:var(--panel2);border-radius:12px;padding:14px 10px;font-weight:800;font-size:16px}
+.big.hide{display:none}
+.gx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.gx.one{grid-template-columns:1fr}
+.ex{background:#141b2c;border-radius:12px;padding:6px 6px 8px;text-align:center;border:2px solid var(--line)}
+.ex.ok{border-color:var(--ok)} .ex.bad{border-color:var(--bad)}
+.ex svg{width:100%;height:118px;display:block}
+.ex .cap{font-size:12.5px;color:#cdd4e4;line-height:1.25;margin-top:2px}
+.ex .pts{font-weight:800;font-size:16px;margin-top:2px}
+.ex.ok .pts{color:var(--ok)} .ex.bad .pts{color:var(--bad)}
+.gtxt{background:#ff3b6b;color:#fff;border-radius:14px;padding:11px 13px;font-weight:600;line-height:1.45;font-size:14.5px}
+.gtxt b{font-weight:800}
+.gtab{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.gtab span{background:rgba(255,255,255,.2);border-radius:8px;padding:3px 7px;font-weight:800;font-size:13px}
+.ghead{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.ghead h2{margin:0}
+.gnav{display:flex;align-items:center;gap:8px;margin-top:12px}
+.gnav .big{padding:12px 8px}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:10px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--acc)}
+.clk td:first-child{cursor:pointer;text-decoration:underline dotted var(--mut)}
+#coach{position:fixed;inset:0;z-index:15;pointer-events:none}
+#coach.block{pointer-events:auto;background:rgba(8,11,18,.5)}
+.c-ring{position:fixed;border:3px solid #ff3b6b;border-radius:14px;box-shadow:0 0 0 3px rgba(255,255,255,.6);pointer-events:none;animation:cring 1.2s ease-in-out infinite}
+@keyframes cring{50%{box-shadow:0 0 0 8px rgba(255,59,107,.35)}}
+.c-bal{position:fixed;left:10px;right:10px;max-width:500px;margin:0 auto;background:#ff3b6b;color:#fff;font-weight:700;font-size:15px;line-height:1.4;padding:11px 13px;border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.5);pointer-events:none}
+.c-bal .c-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.c-bal button{pointer-events:auto;background:#fff;color:#c01843;border-radius:9px;padding:8px 14px;font-weight:800}
+.c-bal button.skip{background:transparent;color:#ffe3ea;text-decoration:underline;font-weight:600;padding:8px 2px}
+.c-bal small{font-weight:600;opacity:.9}
+.seg{display:flex;background:var(--panel2);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;padding:10px;border-radius:9px;background:transparent;font-weight:700;color:var(--mut)}
+.seg button.on{background:var(--ok);color:#10261c}
+.think{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:6px;animation:blink 0.8s infinite alternate}
+@keyframes blink{to{opacity:.2}}
+.big.pri{background:var(--acc);color:#1b1b1b}
+.legend{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13.5px;line-height:1.35;color:#cdd4e4}
+.legend svg{flex:none}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
+td:first-child,th:first-child{text-align:left}
+tr.tot td{font-weight:800;font-size:15px;color:var(--acc);border-bottom:0}
+#toast{position:fixed;left:50%;bottom:calc(210px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2a3555;color:#fff;padding:9px 14px;border-radius:12px;font-size:14px;font-weight:600;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.4);max-width:90%;text-align:center}
+#toast.show{opacity:1}
+.chip{display:inline-block;vertical-align:middle}
+@media (max-height:640px){.slot .mt{height:52px}.slot .mk{width:28px;height:28px}#bar{min-height:50px;padding:6px 8px}.ab{padding:8px 10px;font-size:13px}}
+@media (max-width:360px){.stat.hide-s{display:none}.ab{padding:8px 9px;font-size:13px}}
+</style>
+</head>
+<body>
+<!-- definições compartilhadas: padrões dos habitats -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="ph0" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#4f86d4"/><rect x="2" y="2" width="8" height="8" rx="1.6" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1"/></pattern>
+    <pattern id="ph1" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#9468d4"/><path d="M1 11V5h4v6M7 11V2h4" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="1.2"/></pattern>
+    <pattern id="ph2" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#86c540"/><circle cx="3" cy="3" r="1.7" fill="rgba(0,0,0,.16)"/><circle cx="9" cy="8.5" r="1.1" fill="rgba(0,0,0,.16)"/></pattern>
+    <pattern id="ph3" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#2bb8a8"/><path d="M6 1.5L8.6 6L6 10.5L3.4 6Z" fill="rgba(255,255,255,.22)"/></pattern>
+    <pattern id="ph4" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#e2873c"/><path d="M0 6Q3 2.5 6 6T12 6" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="1.2"/></pattern>
+    <pattern id="ph5" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#3b4660"/><circle cx="6" cy="6" r="0.9" fill="rgba(255,255,255,.12)"/></pattern>
+  </defs>
+</svg>
+
+<div id="app">
+  <header>
+    <div id="who"><span class="dot"></span><span class="nm"></span></div>
+    <span class="stat" id="stTurn"></span>
+    <span class="stat" id="stCodes"></span>
+    <span class="sp"></span>
+    <button class="ib" id="bScore">Pontos <b id="stPts"></b></button>
+    <button class="ib" id="bRules" aria-label="Regras">?</button>
+    <button class="ib" id="bRestart" aria-label="Reiniciar">↺</button>
+  </header>
+  <div id="boardWrap"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div id="bar"><div id="msg"></div><div id="btns"></div></div>
+  <div id="market"></div>
+</div>
+
+<div class="ov" id="ovSetup">
+  <div class="card">
+    <h1>Perímetro</h1>
+    <p class="sub">Contrato de Pesquisa — mapeie o planeta, posicione a equipe e mantenha todos vivos. A unidade de segurança preferia estar assistindo séries.</p>
+    <div class="row" style="margin-top:4px"><button class="big pri" id="bTut">Tutorial — aprenda jogando</button></div>
+    <h3>Regras de pontuação</h3>
+    <div class="seg" id="smode"><button data-m="A" class="on">Iniciante (A)</button><button data-m="R">Sorteadas (A/B/C)</button></div>
+    <p class="sub" id="smodeTxt" style="margin:6px 0 0">Todas as criaturas usam a regra A. Bom para a primeira partida.</p>
+    <h3>Contra a IA</h3>
+    <div class="seg" id="lvl"><button data-l="easy" class="on">Fácil</button><button data-l="hard">Difícil</button></div>
+    <div class="row" id="aiBtns"></div>
+    <h3>Mesmo aparelho, passando a vez</h3>
+    <div class="row" id="setupBtns"></div>
+    <div class="row"><button class="big" id="bRules2">Ler as regras</button><button class="big" id="bGuide2">Como pontuar</button><button class="big hide" id="bResume">Voltar à partida</button></div>
+  </div>
+</div>
+
+<div class="ov hide" id="ovRules"><div class="card" id="rulesCard"></div></div>
+<div class="ov hide" id="ovGuide" style="z-index:22"><div class="card" id="guideCard"></div></div>
+<div class="ov hide" id="ovScore"><div class="card" id="scoreCard"></div></div>
+<div class="ov hide" id="ovPass"><div class="card" style="text-align:center" id="passCard"></div></div>
+<div id="coach"></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ================= DADOS ================= */
+const TURNS = 20;
+const NEU = 5; // terreno neutro (cinza), só para os desenhos de exemplo
+const HAB = [
+  {name:"Domo da Base",     color:"#4f86d4"},
+  {name:"Ruínas Alienígenas",color:"#9468d4"},
+  {name:"Pântano Ácido",    color:"#86c540"},
+  {name:"Floresta de Cristal",color:"#2bb8a8"},
+  {name:"Dunas de Ferrugem",color:"#e2873c"},
+];
+const CR = [
+  {name:"Sentinela",       color:"#d7263d", rule:"2 pts por Pesquisador adjacente (máx. 6 por Sentinela)."},
+  {name:"Drone",           color:"#1b84d6", rule:"Conta os Drones sem outro Drone vizinho: 1→2, 2→5, 3→8, 4→12, 5→16, 6→20, 7+→24."},
+  {name:"Pesquisador",     color:"#e89a00", rule:"Cada grupo conectado: 1→2, 2→5, 3→8, 4→12, 5+→15."},
+  {name:"Fera-escavadora", color:"#7b4a2b", rule:"Cada linha reta de Feras pontua: 2→3, 3→6, 4→10, 5→15 (+5 por Fera extra). Cada Fera conta em uma só linha (o jogo escolhe a melhor divisão); Fera fora de linha vale 0."},
+  {name:"Bot de carga",    color:"#4a5d70", rule:"Cada Bot: tipos diferentes de outras criaturas vizinhas: 1→1, 2→3, 3→5, 4→8."},
+];
+const PCOL = ["#ffcc4d","#5ee6a8","#ff7ab6","#7ab8ff"];
+const S = 30;                     // raio do hexágono (unidades SVG)
+const SQ3 = Math.sqrt(3);
+// direções axiais (hex "pointy-top"): índice = lado
+const DIRS = [[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+
+/* ================= ÍCONES ================= */
+const ICON = [
+  c => `<path d="M0-8L7-5.5L6.2 2.5Q4.5 6.8 0 9Q-4.5 6.8-6.2 2.5L-7-5.5Z" fill="#fff"/><rect x="-4.6" y="-3.2" width="9.2" height="2.8" rx="1.2" fill="${c}"/>`,
+  c => `<g stroke="#fff" stroke-width="1.7" fill="none"><path d="M-5-5L5 5M5-5L-5 5"/><circle cx="-5.6" cy="-5.6" r="2.8"/><circle cx="5.6" cy="-5.6" r="2.8"/><circle cx="-5.6" cy="5.6" r="2.8"/><circle cx="5.6" cy="5.6" r="2.8"/></g><circle r="3" fill="#fff"/>`,
+  c => `<circle cy="-4.6" r="3.4" fill="#fff"/><path d="M-6.6 8.6Q-6.6 0.4 0 0.4Q6.6 0.4 6.6 8.6Z" fill="#fff"/>`,
+  c => `<g stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M-6.5-7Q-2.5-1-5.5 7.5"/><path d="M-0.5-8.5Q3.5-1 0.5 8.5"/><path d="M5.5-7Q9.5-1 6.5 7.5"/></g>`,
+  c => `<rect x="-7.2" y="-7.5" width="14.4" height="10.5" rx="2.6" fill="#fff"/><rect x="-4.3" y="-4.8" width="8.6" height="3.2" rx="1.4" fill="${c}"/><circle cx="-4.2" cy="6" r="2.7" fill="#fff"/><circle cx="4.2" cy="6" r="2.7" fill="#fff"/>`,
+];
+function tokenSVG(c,x,y,r){
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="${CR[c].color}" stroke="#fff" stroke-width="${(r*0.13).toFixed(2)}"/>`+
+         `<g transform="translate(${x} ${y}) scale(${(r/12.5).toFixed(3)})">${ICON[c](CR[c].color)}</g>`;
+}
+function chipSVG(x,y,s){ // ícone do "código de override"
+  return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-5" y="-5" width="10" height="10" rx="2" fill="#ffcc4d" stroke="#3b2f00" stroke-width="1"/><path d="M-2.5-1.5h5M-2.5 1.5h3" stroke="#3b2f00" stroke-width="1.2"/><path d="M-5-2h-2M-5 2h-2M5-2h2M5 2h2M-2-5v-2M2-5v-2M-2 5v2M2 5v2" stroke="#ffcc4d" stroke-width="1"/></g>`;
+}
+function chipInline(sz=16){return `<svg class="chip" width="${sz}" height="${sz}" viewBox="-8 -8 16 16">${chipSVG(0,0,1)}</svg>`}
+function tokInline(c,sz=22){return `<svg class="chip" width="${sz}" height="${sz}" viewBox="-13 -13 26 26">${tokenSVG(c,0,0,11.5)}</svg>`}
+function habInline(h,sz=20){return `<svg class="chip" width="${sz}" height="${sz}" viewBox="-11 -11 22 22"><polygon points="${polyStr(hexPts(0,0,10))}" fill="url(#ph${h})" stroke="rgba(0,0,0,.35)"/></svg>`}
+
+/* ================= GEOMETRIA ================= */
+const key=(q,r)=>q+","+r;
+const pix=(q,r)=>[S*SQ3*(q+r/2), S*1.5*r];
+function ptAt(cx,cy,s,deg){const a=deg*Math.PI/180;return [cx+s*Math.cos(a),cy+s*Math.sin(a)]}
+function hexPts(cx,cy,s){const p=[];for(let i=0;i<6;i++)p.push(ptAt(cx,cy,s,60*i-30));return p}
+function polyStr(a){return a.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}
+// habitat em um lado (0..5) considerando a rotação
+function sideHalf(t,s){ if(t.habs.length===1) return 0; return (((s-t.rot)%6)+6)%6 < 3 ? 0 : 1; }
+function sideHab(t,s){ return t.habs[sideHalf(t,s)]; }
+
+function tileSVG(t,cx,cy,s){
+  let g="";
+  if(t.habs.length===1){
+    g+=`<polygon points="${polyStr(hexPts(cx,cy,s))}" fill="url(#ph${t.habs[0]})"/>`;
+  }else{
+    const b=-60*t.rot;
+    const A=[30,-30,-90,-150].map(d=>ptAt(cx,cy,s,b+d));
+    const B=[-150,-210,-270,-330].map(d=>ptAt(cx,cy,s,b+d));
+    g+=`<polygon points="${polyStr(A)}" fill="url(#ph${t.habs[0]})"/><polygon points="${polyStr(B)}" fill="url(#ph${t.habs[1]})"/>`;
+    const L=[ptAt(cx,cy,s,b+30),ptAt(cx,cy,s,b-150)];
+    g+=`<line x1="${L[0][0].toFixed(1)}" y1="${L[0][1].toFixed(1)}" x2="${L[1][0].toFixed(1)}" y2="${L[1][1].toFixed(1)}" stroke="rgba(0,0,0,.25)" stroke-width="1"/>`;
+  }
+  g+=`<polygon points="${polyStr(hexPts(cx,cy,s*0.985))}" fill="none" stroke="rgba(10,14,24,.55)" stroke-width="${(s*0.06).toFixed(1)}"/>`;
+  if(t.token!==null){
+    g+=tokenSVG(t.token,cx,cy,s*0.5);
+  }else if(t.allow.length){
+    const n=t.allow.length;
+    const pos = n===1?[[0,0]] : n===2?[[-0.3,0],[0.3,0]] : [[0,-0.27],[-0.3,0.24],[0.3,0.24]];
+    const rr = n===1? s*0.3 : s*0.215;
+    g+=`<circle cx="${cx}" cy="${cy}" r="${(s*0.58).toFixed(1)}" fill="rgba(10,14,24,.28)"/>`;
+    t.allow.forEach((c,i)=>{ g+=tokenSVG(c,+(cx+pos[i][0]*s).toFixed(1),+(cy+pos[i][1]*s).toFixed(1),+rr.toFixed(1)); });
+    if(n===1) g+=chipSVG(cx,cy+s*0.6,s*0.034);
+  }
+  return g;
+}
+
+/* ================= UTIL ================= */
+const rnd=n=>Math.floor(Math.random()*n);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const $=id=>document.getElementById(id);
+let toastT=null;
+function toast(m){const t=$("toast");t.innerHTML=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2200)}
+
+/* ================= ESTADO ================= */
+let G=null;
+function makeTile(single){
+  const a=rnd(5); const habs=[a];
+  if(!single){let b;do{b=rnd(5)}while(b===a);habs.push(b)}
+  const n=single?1:(Math.random()<0.4?3:2);
+  const allow=shuffle([0,1,2,3,4]).slice(0,n).sort((x,y)=>x-y);
+  return {habs,rot:rnd(6),allow,token:null,q:0,r:0};
+}
+function drawToken(){ if(!G.bag.length){for(let c=0;c<5;c++)G.bag.push(c);} return G.bag.splice(rnd(G.bag.length),1)[0]; }
+function drawTile(){ return G.deck.pop() || makeTile(Math.random()<0.27); }
+const curP=()=>G.players[G.cur];
+
+// spec: lista de jogadores [{name, ai: null | "easy" | "hard"}]
+function newGame(spec,opts={}){
+  const n=spec.length;
+  G={n,players:[],deck:[],bag:[],market:[],cur:0,phase:"tile",sel:{tile:null,token:null},pending:null,override:false,tokenType:null,placedKey:null,over:false,view:null,wipe:null,freeUsed:false,
+     rules: opts.rules==="R" ? [0,1,2,3,4].map(()=>rnd(3)) : [0,0,0,0,0]};
+  for(let i=0;i<130;i++)G.deck.push(makeTile(Math.random()<0.27));
+  for(let c=0;c<5;c++)for(let i=0;i<20;i++)G.bag.push(c);
+  spec.forEach((sp,i)=>{
+    const tiles={};
+    const start=[[0,0,true],[1,0,false],[0,1,false]];
+    start.forEach(([q,r,single])=>{const t=makeTile(single);t.q=q;t.r=r;tiles[key(q,r)]=t;});
+    G.players.push({name:sp.name,ai:sp.ai||null,color:PCOL[i],tiles,codes:0,turns:0});
+  });
+  for(let i=0;i<4;i++)G.market.push({tile:drawTile(),token:drawToken()});
+  checkOverpop(true);
+  $("ovSetup").classList.add("hide");
+  render();
+  if(opts.rules==="R" && !opts.silent) showGameRules(true); else startTurn();
+}
+const humanCount=()=>G.players.filter(p=>!p.ai).length;
+function startTurn(){
+  G.view=null;
+  const p=curP();
+  if(p.ai) aiTurn();
+  else if(humanCount()>1) showPass();
+}
+
+function checkOverpop(silent){
+  let guard=0;
+  while(G.market.every(s=>s.token===G.market[0].token) && guard<40){
+    G.market.forEach(s=>G.bag.push(s.token));
+    G.market.forEach(s=>s.token=drawToken());
+    guard++;
+  }
+  if(guard&&!silent) toast("4 fichas iguais — fichas do mercado renovadas!");
+}
+
+function validSpots(p){
+  const out=new Map();
+  for(const k in p.tiles){const t=p.tiles[k];
+    for(const d of DIRS){const q=t.q+d[0],r=t.r+d[1],kk=key(q,r); if(!p.tiles[kk]) out.set(kk,[q,r]);}
+  }
+  return [...out.values()];
+}
+function candidates(p,c){ return Object.keys(p.tiles).filter(k=>{const t=p.tiles[k];return t.token===null&&t.allow.includes(c)}); }
+
+/* ================= AÇÕES ================= */
+function onMarket(i,part){
+  if(!G||G.over||G.busy||G.phase!=="tile"||curP().ai||G.view!==null)return;
+  if(G.wipe){ G.wipe.has(i)?G.wipe.delete(i):G.wipe.add(i); render(); return; }
+  if(G.override){
+    if(part==="tile"){ if(G.sel.tile!==i&&G.pending) G.pending.rot=G.market[i].tile.rot; G.sel.tile=i; }
+    else G.sel.token=i;
+  }else{
+    if(G.sel.tile!==i&&G.pending) G.pending.rot=G.market[i].tile.rot;
+    G.sel.tile=i; G.sel.token=i;
+  }
+  render();
+}
+function onSpot(q,r){
+  if(G.sel.tile===null){toast("Primeiro escolha um par no mercado.");return}
+  if(G.pending&&G.pending.q===q&&G.pending.r===r){ rotate(); return; }
+  G.pending={q,r,rot:G.pending?G.pending.rot:G.market[G.sel.tile].tile.rot};
+  render();
+}
+function rotate(){ if(!G.pending)return; G.pending.rot=(G.pending.rot+1)%6; render(); }
+function toggleOverride(){
+  const p=curP();
+  if(!G.override && p.codes<1) return;
+  G.override=!G.override;
+  if(!G.override && G.sel.tile!==G.sel.token){ G.sel.token=G.sel.tile; }
+  render();
+}
+// Renovar fichas: escolher quais criaturas trocar (custa 1 código)
+function refreshTokens(){
+  const p=curP(); if(G.phase!=="tile"||p.codes<1)return;
+  G.wipe=new Set(); G.override=false; G.sel={tile:null,token:null}; G.pending=null;
+  render();
+}
+function swapTokens(idxs){
+  idxs.forEach(i=>G.bag.push(G.market[i].token));
+  idxs.forEach(i=>G.market[i].token=drawToken());
+}
+function confirmWipe(){
+  const p=curP(); if(!G.wipe||!G.wipe.size||p.codes<1)return;
+  p.codes--; swapTokens([...G.wipe]); G.wipe=null;
+  checkOverpop(); toast("Criaturas trocadas (−1 código)"); render();
+}
+function cancelWipe(){ G.wipe=null; render(); }
+// 3 criaturas iguais: troca grátis, uma vez por vez
+function threeSame(){
+  const cnt={}; G.market.forEach((s,i)=>(cnt[s.token]=cnt[s.token]||[]).push(i));
+  return Object.values(cnt).find(a=>a.length===3)||null;
+}
+function freeSwap3(){
+  const idx=threeSame(); if(!idx||G.freeUsed||G.phase!=="tile")return;
+  G.freeUsed=true; G.sel={tile:null,token:null}; G.pending=null; G.override=false;
+  swapTokens(idx); checkOverpop(); toast("3 criaturas iguais trocadas de graça"); render();
+}
+function confirmTile(){
+  const p=curP();
+  if(!G.pending||G.sel.tile===null||G.sel.token===null)return;
+  if(G.sel.tile!==G.sel.token){ if(p.codes<1)return; p.codes--; }
+  const t=G.market[G.sel.tile].tile;
+  t.rot=G.pending.rot; t.q=G.pending.q; t.r=G.pending.r;
+  const k=key(t.q,t.r); p.tiles[k]=t; G.placedKey=k;
+  G.tokenType=G.market[G.sel.token].token;
+  G.phase="token"; G.pending=null; G.override=false;
+  render();
+}
+function placeToken(k){
+  const p=curP(),t=p.tiles[k];
+  if(!t||t.token!==null||!t.allow.includes(G.tokenType))return;
+  t.token=G.tokenType;
+  if(t.habs.length===1){p.codes++;toast(`+1 código de override ${chipInline()}`);}
+  finishTurn(false);
+}
+function finishTurn(discard){
+  const p=curP(),m=G.market;
+  m[G.sel.tile].tile=drawTile();
+  if(discard){G.bag.push(G.tokenType);toast("Ficha descartada.");}
+  m[G.sel.token].token=drawToken();
+  p.turns++;
+  G.sel={tile:null,token:null}; G.phase="tile"; G.tokenType=null; G.placedKey=null; G.override=false; G.wipe=null; G.freeUsed=false;
+  checkOverpop();
+  if(G.players.every(pl=>pl.turns>=TURNS)){ G.over=true; render(); setTimeout(()=>showScores(true),500); return; }
+  render();
+  if(G.n>1){
+    const g=G; G.busy=true; renderBar();
+    setTimeout(()=>{ if(G!==g)return; G.busy=false; G.cur=(G.cur+1)%G.n; G.view=null; render(); startTurn(); }, p.ai?900*AI_SPEED:450);
+  } else startTurn();
+}
+
+/* ================= IA ================= */
+let AI_SPEED=1; // multiplicador das pausas de animação (0 = instantâneo, usado em testes)
+const sleep=ms=>new Promise(res=>setTimeout(res,ms*AI_SPEED));
+async function aiTurn(){
+  const g=G, p=curP();
+  render();
+  await sleep(450); if(G!==g)return;
+  const mv=aiChoose(p,p.ai);
+  G.override=mv.ov; G.sel={tile:mv.ti,token:mv.ki}; render();
+  if(mv.ov) toast(`${p.name} usou override ${chipInline()}`);
+  await sleep(600); if(G!==g)return;
+  G.pending={q:mv.q,r:mv.r,rot:mv.rot}; render();
+  await sleep(700); if(G!==g)return;
+  confirmTile();
+  await sleep(650); if(G!==g)return;
+  if(mv.tk) placeToken(mv.tk); else finishTurn(true);
+}
+// pontuação própria (sem o bônus de maioria entre jogadores)
+function rawVal(p){const s=scoreBase(p);let v=s.codes;for(const x of s.cr)v+=x;for(const x of s.hab)v+=x;return v;}
+/* Fácil: só pares normais, avalia o ganho imediato com bastante "ruído" (erra de propósito).
+   Difícil: também considera override, valoriza códigos, e desempata as melhores jogadas
+   pelo potencial futuro das peças vazias (quanto elas ainda podem render). */
+function aiChoose(p,level){
+  const hard=level==="hard", M=G.market, T=p.tiles;
+  const left=TURNS-p.turns-1;
+  const CODE= hard&&left>2 ? 1.25 : 1;
+  const base=rawVal(p);
+  const empties=Object.keys(T).filter(k=>T[k].token===null);
+  // melhor lugar para cada criatura em peças que já estão no mapa
+  const exist=[];
+  for(let c=0;c<5;c++){
+    let best={v:0,k:null};
+    for(const k of empties){ const t=T[k]; if(!t.allow.includes(c))continue;
+      t.token=c; const v=rawVal(p)-base+(t.habs.length===1?CODE:0); t.token=null;
+      if(v>best.v) best={v,k}; }
+    exist.push(best);
+  }
+  // cada peça do mercado em cada espaço livre, com a melhor rotação
+  const spots=validSpots(p), tileEval=[];
+  for(let ti=0;ti<4;ti++){
+    const src=M[ti].tile, single=src.habs.length===1, arr=[];
+    for(const [q,r] of spots){
+      const k=key(q,r), tc=Object.assign({},src,{q,r,token:null});
+      T[k]=tc; let bh=-1e9, br=0;
+      for(let rot=0;rot<(single?1:6);rot++){
+        tc.rot=rot; const v=rawVal(p)-base;
+        if(v>bh+1e-9||(Math.abs(v-bh)<1e-9&&Math.random()<0.3)){bh=v;br=rot;}
+      }
+      tc.rot=br; const onNew={};
+      for(const c of src.allow){ tc.token=c; onNew[c]=rawVal(p)-base-bh+(single?CODE:0); tc.token=null; }
+      delete T[k];
+      arr.push({q,r,k,hab:bh,rot:br,onNew});
+    }
+    tileEval.push(arr);
+  }
+  const moves=[];
+  for(let ti=0;ti<4;ti++) for(let ki=0;ki<4;ki++){
+    const ov=ti!==ki; if(ov&&(!hard||p.codes<1))continue;
+    const c=M[ki].token;
+    for(const s of tileEval[ti]){
+      let tv=0,tk=null;
+      if(exist[c].k&&exist[c].v>tv){tv=exist[c].v;tk=exist[c].k}
+      if(s.onNew[c]!==undefined&&s.onNew[c]>tv){tv=s.onNew[c];tk=s.k}
+      moves.push({ti,ki,ov,q:s.q,r:s.r,rot:s.rot,k:s.k,tk,c,v:s.hab+tv-(ov?CODE:0)});
+    }
+  }
+  if(!hard){ // iniciante: quase ignora as regiões de habitat e escolhe com bastante ruído
+    for(const m of moves) m.v=(m.v-tileEval[m.ti].find(s=>s.k===m.k).hab*0.75)+Math.random()*8;
+    return moves.reduce((a,b)=>b.v>a.v?b:a);
+  }
+  // Difícil: reavalia as 14 melhores pelo potencial do mapa depois da jogada
+  moves.sort((a,b)=>b.v-a.v);
+  const w=0.35*Math.min(1,left/6);
+  let best=null;
+  for(const m of moves.slice(0,14)){
+    const tc=Object.assign({},M[m.ti].tile,{q:m.q,r:m.r,rot:m.rot,token:null});
+    T[m.k]=tc; if(m.tk) T[m.tk].token=m.c;
+    let pot=0;
+    if(w>0){
+      const b=rawVal(p);
+      for(const k in T){ const t=T[k]; if(t.token!==null)continue; let bv=0;
+        for(const c of t.allow){ t.token=c; const v=rawVal(p)-b; t.token=null; if(v>bv)bv=v; }
+        pot+=bv; }
+    }
+    if(m.tk) T[m.tk].token=null; delete T[m.k];
+    m.f=m.v+w*pot+Math.random()*0.01;
+    if(!best||m.f>best.f) best=m;
+  }
+  return best;
+}
+
+/* ================= PONTUAÇÃO ================= */
+const T_PES=[0,2,5,8,12,15], T_DRO=[0,2,5,8,12,16,20,24], T_FER=[0,0,3,6,10,15], T_BOT=[0,1,3,5,8];
+const lineVal=L=>L<2?0:(L<=5?T_FER[L]:15+5*(L-5));
+// Melhor divisão das Feras em linhas retas disjuntas (busca exata com memória)
+function ferasScore(fs){
+  const idx=new Map(fs.map((t,i)=>[key(t.q,t.r),i]));
+  const memo=new Map(), axes=[DIRS[0],DIRS[1],DIRS[5]];
+  function f(mask){
+    if(!mask) return 0;
+    if(memo.has(mask)) return memo.get(mask);
+    let i=0; while(!((mask>>i)&1)) i++;
+    const rest=mask&~(1<<i), t=fs[i];
+    let best=f(rest); // esta Fera fica fora de linha
+    const free=(q,r)=>{const j=idx.get(key(q,r));return j!==undefined&&((rest>>j)&1)?j:-1};
+    for(const [dq,dr] of axes){
+      const back=[],fwd=[];
+      for(let s=1;;s++){const j=free(t.q-dq*s,t.r-dr*s);if(j<0)break;back.push(j)}
+      for(let s=1;;s++){const j=free(t.q+dq*s,t.r+dr*s);if(j<0)break;fwd.push(j)}
+      for(let a=0;a<=back.length;a++){
+        let m=rest; for(let k=0;k<a;k++) m&=~(1<<back[k]);
+        for(let b=0;b<=fwd.length;b++){
+          if(b>0) m&=~(1<<fwd[b-1]);
+          const L=1+a+b; if(L>=2) best=Math.max(best,lineVal(L)+f(m));
+        }
+      }
+    }
+    memo.set(mask,best); return best;
+  }
+  return f((1<<fs.length)-1);
+}
+/* ---- Regras de pontuação: 3 variantes (A, B, C) por criatura ---- */
+function ctxOf(T){
+  const all=Object.values(T), at=(q,r)=>T[key(q,r)], tok=(q,r)=>{const t=at(q,r);return t?t.token:null};
+  const list=c=>all.filter(t=>t.token===c);
+  const nbs=t=>DIRS.map(d=>at(t.q+d[0],t.r+d[1])); // undefined = espaço vazio
+  const groups=c=>{ const seen=new Set(), out=[];
+    for(const t of list(c)){ const k0=key(t.q,t.r); if(seen.has(k0))continue; const g=[], st=[t]; seen.add(k0);
+      while(st.length){const u=st.pop();g.push(u);for(const v of nbs(u)) if(v&&v.token===c&&!seen.has(key(v.q,v.r))){seen.add(key(v.q,v.r));st.push(v)}}
+      out.push(g); }
+    return out; };
+  return {T,all,at,tok,list,nbs,groups};
+}
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const RULES=[
+ /* 0 Sentinela */ [
+  {n:"Escolta",   x:"Cada Sentinela ganha <b>2 pontos por Pesquisador encostado</b> nela (máx. 6).", tab:["0 → 0","1 → 2","2 → 4","3+ → 6"],
+   f:c=>sum(c.list(0).map(t=>Math.min(6,2*c.nbs(t).filter(v=>v&&v.token===2).length)))},
+  {n:"Duplas",    x:"Cada <b>dupla de Sentinelas</b> (exatamente 2 encostadas, sem outra Sentinela junto) vale <b>5 pontos</b>. Grupos de 1 ou de 3+ não valem.", tab:["dupla → 5"],
+   f:c=>5*c.groups(0).filter(g=>g.length===2).length},
+  {n:"Posto isolado", x:"Cada Sentinela <b>sem nenhuma criatura encostada</b> vale <b>4 pontos</b>.", tab:["sozinha → 4"],
+   f:c=>4*c.list(0).filter(t=>c.nbs(t).every(v=>!v||v.token===null)).length},
+ ],
+ /* 1 Drone */ [
+  {n:"Isolados",  x:"Só contam os Drones <b>sem outro Drone encostado</b>. Quanto mais Drones isolados, mais pontos.", tab:["1 → 2","2 → 5","3 → 8","4 → 12","5 → 16","6 → 20","7+ → 24"],
+   f:c=>{const n=c.list(1).filter(t=>!c.nbs(t).some(v=>v&&v.token===1)).length; return n<T_DRO.length?T_DRO[n]:24;}},
+  {n:"Linha de visão", x:"Cada Drone ganha <b>2 pontos por direção</b> em que enxerga outro Drone em <b>linha reta</b>, a qualquer distância (máx. 6 por Drone).", tab:["1 direção → 2","2 → 4","3+ → 6"],
+   f:c=>sum(c.list(1).map(t=>{let n=0; for(const [dq,dr] of DIRS){ for(let s=1;s<30;s++){const u=c.at(t.q+dq*s,t.r+dr*s); if(u&&u.token===1){n++;break;}} } return Math.min(6,2*n);}))},
+  {n:"Mapeamento", x:"Cada Drone conta as <b>cores diferentes</b> na peça dele e nas peças encostadas.", tab:["1 cor → 0","2 → 1","3 → 2","4 → 3","5 → 5"],
+   f:c=>sum(c.list(1).map(t=>{const cs=new Set(t.habs); for(const v of c.nbs(t)) if(v) v.habs.forEach(h=>cs.add(h)); cs.delete(NEU); return [0,0,1,2,3,5][Math.min(5,cs.size)];}))},
+ ],
+ /* 2 Pesquisador */ [
+  {n:"Grupos",    x:"Pesquisadores encostados formam um <b>grupo</b>. <b>Cada grupo</b> pontua pelo tamanho.", tab:["1 → 2","2 → 5","3 → 8","4 → 12","5+ → 15"],
+   f:c=>sum(c.groups(2).map(g=>T_PES[Math.min(5,g.length)]))},
+  {n:"Equipes",   x:"Só valem grupos de <b>2 ou 3</b> Pesquisadores. Grupos de 1 ou de 4+ não valem nada.", tab:["2 → 4","3 → 9","1 ou 4+ → 0"],
+   f:c=>sum(c.groups(2).map(g=>g.length===2?4:g.length===3?9:0))},
+  {n:"Grande base", x:"Só conta o seu <b>maior grupo</b> de Pesquisadores, mas ele vale muito.", tab:["1 → 1","2 → 3","3 → 6","4 → 10","5 → 15","6+ → 21"],
+   f:c=>[0,1,3,6,10,15,21][Math.min(6,Math.max(0,...c.groups(2).map(g=>g.length)))]},
+ ],
+ /* 3 Fera */ [
+  {n:"Linhas",    x:"Feras pontuam em <b>linha reta</b> (3 direções possíveis). Cada linha pontua pelo tamanho; cada Fera conta em uma linha só.", tab:["2 → 3","3 → 6","4 → 10","5 → 15","+5 por Fera a mais"],
+   f:c=>ferasScore(c.list(3))},
+  {n:"Território", x:"Cada <b>grupo de Feras</b> conta quantos <b>tipos diferentes</b> de outras criaturas estão encostados no grupo.", tab:["1 tipo → 2","2 → 4","3 → 7","4 → 10"],
+   f:c=>sum(c.groups(3).map(g=>{const ts=new Set(); for(const t of g) for(const v of c.nbs(t)) if(v&&v.token!==null&&v.token!==3) ts.add(v.token); return [0,2,4,7,10][ts.size];}))},
+  {n:"Escavação", x:"Feras gostam da borda do mapa: cada Fera ganha <b>1 ponto por lado sem peça</b> (espaço vazio) encostado nela, até 4.", tab:["1 lado → 1","2 → 2","3 → 3","4+ → 4"],
+   f:c=>sum(c.list(3).map(t=>Math.min(4,c.nbs(t).filter(v=>!v).length)))},
+ ],
+ /* 4 Bot */ [
+  {n:"Variedade", x:"Cada Bot conta quantos <b>tipos diferentes</b> de outras criaturas estão encostados nele.", tab:["1 tipo → 1","2 → 3","3 → 5","4 → 8"],
+   f:c=>sum(c.list(4).map(t=>{const ts=new Set(); for(const v of c.nbs(t)) if(v&&v.token!==null&&v.token!==4) ts.add(v.token); return T_BOT[ts.size];}))},
+  {n:"Comboio",   x:"Bots encostados formam um <b>comboio</b>: cada Bot num comboio de 2 ou mais vale <b>3 pontos</b>. Bot sozinho vale 0.", tab:["por Bot no comboio → 3"],
+   f:c=>sum(c.groups(4).map(g=>g.length>=2?3*g.length:0))},
+  {n:"Depósito",  x:"Cada Bot ganha <b>2 pontos por peça vazia</b> (sem criatura) encostada nele, até 6.", tab:["1 peça vazia → 2","2 → 4","3+ → 6"],
+   f:c=>sum(c.list(4).map(t=>Math.min(6,2*c.nbs(t).filter(v=>v&&v.token===null).length)))},
+ ],
+];
+const LET=["A","B","C"];
+const BONUS_TXT="<b>Bônus de área:</b> com 3–4 jogadores, a maior área de cada cor ganha <b>+3</b> e a segunda maior <b>+1</b> (empate na maior: +2 para cada um, e ninguém leva o +1). Com 2 jogadores, a maior ganha <b>+2</b> (empate: +1 cada). No solo, uma área com 7 ou mais peças ganha <b>+2</b>.";
+const BASIC=[0,0,0,0,0];
+const activeRules=()=> (G&&G.rules)||BASIC;
+function scoreBase(p,rules){
+  rules=rules||activeRules();
+  const T=p.tiles, at=(q,r)=>T[key(q,r)];
+  const c=ctxOf(T);
+  const cr=[0,1,2,3,4].map(i=>RULES[i][rules[i]].f(c));
+  // Habitats: maior região conectada (union-find nas metades)
+  const par={}; const f=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x};
+  const node=(t,h)=>key(t.q,t.r)+"|"+h;
+  for(const t of c.all) for(let h=0;h<t.habs.length;h++) par[node(t,h)]=node(t,h);
+  for(const t of c.all) for(let s=0;s<6;s++){
+    const nb=at(t.q+DIRS[s][0],t.r+DIRS[s][1]); if(!nb)continue;
+    const o=(s+3)%6;
+    if(sideHab(t,s)===sideHab(nb,o)){ const a=f(node(t,sideHalf(t,s))),b=f(node(nb,sideHalf(nb,o))); if(a!==b)par[a]=b; }
+  }
+  const groups={};
+  for(const t of c.all) for(let h=0;h<t.habs.length;h++){
+    const r=f(node(t,h)); (groups[r]||(groups[r]={hab:t.habs[h],tiles:new Set()})).tiles.add(key(t.q,t.r));
+  }
+  const hab=[0,0,0,0,0];
+  for(const g of Object.values(groups)) if(g.hab<5) hab[g.hab]=Math.max(hab[g.hab],g.tiles.size);
+  return {cr,hab,codes:p.codes};
+}
+function allScores(){
+  const sc=G.players.map(p=>scoreBase(p));
+  for(const s of sc) s.bonus=[0,0,0,0,0];
+  for(let h=0;h<5;h++){
+    if(G.n===1){ if(sc[0].hab[h]>=7) sc[0].bonus[h]=2; continue; }
+    const vals=[...new Set(sc.map(s=>s.hab[h]).filter(v=>v>0))].sort((a,b)=>b-a);
+    if(!vals.length) continue;
+    const first=sc.filter(s=>s.hab[h]===vals[0]);
+    if(G.n===2){ first.forEach(s=>s.bonus[h]= first.length===1?2:1); continue; }
+    // 3–4 jogadores: maior +3, segunda maior +1; empate na maior: +2 cada e ninguém leva o +1
+    if(first.length>1){ first.forEach(s=>s.bonus[h]=2); continue; }
+    first[0].bonus[h]=3;
+    if(vals.length>1){ const second=sc.filter(s=>s.hab[h]===vals[1]); second.forEach(s=>s.bonus[h]=1); }
+  }
+  for(const s of sc){
+    s.crT=s.cr.reduce((a,b)=>a+b,0); s.habT=s.hab.reduce((a,b)=>a+b,0)+s.bonus.reduce((a,b)=>a+b,0);
+    s.total=s.crT+s.habT+s.codes;
+  }
+  return sc;
+}
+
+/* ================= RENDER ================= */
+function render(){ if(!G)return; renderHeader(); renderBoard(); renderBar(); renderMarket(); coach(); }
+function renderHeader(){
+  const vi=G.view!==null?G.view:G.cur, p=G.players[vi], sc=allScores()[vi];
+  document.querySelector("#who .dot").style.background=p.color;
+  document.querySelector("#who .nm").textContent=p.name;
+  $("stTurn").innerHTML=`Turno <b>${Math.min(p.turns+1,TURNS)}</b>/${TURNS}`;
+  $("stCodes").innerHTML=`${chipInline(15)}<b>${p.codes}</b>`;
+  $("stPts").textContent=sc.total;
+}
+function renderBoard(){
+  const live=G.view===null&&!G.over, p=G.view!==null?G.players[G.view]:curP(), svg=$("board");
+  let out="", xs=[], ys=[];
+  const cand = live&&G.phase==="token" ? new Set(candidates(p,G.tokenType)) : new Set();
+  for(const k in p.tiles){
+    const t=p.tiles[k], [x,y]=pix(t.q,t.r); xs.push(x); ys.push(y);
+    const c=cand.has(k);
+    out+=`<g ${c?`data-k="${k}" style="cursor:pointer"`:""}>${tileSVG(t,x,y,S)}${c?`<polygon class="hl" points="${polyStr(hexPts(x,y,S*0.93))}"/>`:""}${live&&k===G.placedKey&&!c?`<polygon class="pend" style="stroke:rgba(255,204,77,.55)" points="${polyStr(hexPts(x,y,S*0.95))}"/>`:""}</g>`;
+  }
+  if(live&&G.phase==="tile"){
+    for(const [q,r] of validSpots(p)){
+      const [x,y]=pix(q,r); xs.push(x); ys.push(y);
+      if(G.pending&&G.pending.q===q&&G.pending.r===r&&G.sel.tile!==null){
+        const t=Object.assign({},G.market[G.sel.tile].tile,{rot:G.pending.rot,token:null});
+        out+=`<g data-spot="${q},${r}" style="cursor:pointer">${tileSVG(t,x,y,S)}<polygon class="pend" points="${polyStr(hexPts(x,y,S*0.95))}"/></g>`;
+      }else{
+        out+=`<polygon class="spot" data-spot="${q},${r}" points="${polyStr(hexPts(x,y,S*0.9))}"/>`;
+      }
+    }
+  }
+  const pad=S*1.15;
+  let x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;
+  const minW=S*9,minH=S*8;
+  if(x1-x0<minW){const c=(x0+x1)/2;x0=c-minW/2;x1=c+minW/2}
+  if(y1-y0<minH){const c=(y0+y1)/2;y0=c-minH/2;y1=c+minH/2}
+  svg.setAttribute("viewBox",`${x0.toFixed(1)} ${y0.toFixed(1)} ${(x1-x0).toFixed(1)} ${(y1-y0).toFixed(1)}`);
+  svg.setAttribute("preserveAspectRatio","xMidYMid meet");
+  svg.innerHTML=out;
+}
+function btn(label,fn,cls="",dis=false){return {label,fn,cls,dis}}
+function renderBar(){
+  const p=curP(), msg=$("msg"), box=$("btns"); const B=[];
+  if(G.view!==null){
+    const vp=G.players[G.view];
+    msg.innerHTML=`Mapa de <b style="color:${vp.color}">${vp.name}</b>`;
+    if(G.over) B.push(btn("Ver placar",()=>showScores(true),"pri"));
+    else B.push(btn("Voltar",()=>{G.view=null;render()},"pri"));
+  }
+  else if(G.over){ msg.innerHTML="Fim de jogo!"; B.push(btn("Ver placar",()=>showScores(true),"pri")); }
+  else if(G.busy){ msg.innerHTML=`<span class="think"></span>Próximo jogador…`; }
+  else if(p.ai){ msg.innerHTML=`<span class="think"></span><b style="color:${p.color}">${p.name}</b> está jogando…`; }
+  else if(G.wipe){
+    msg.innerHTML=`Toque nas <b>criaturas</b> do mercado que quer trocar (${G.wipe.size} marcada${G.wipe.size===1?"":"s"}).`;
+    B.push(btn("Cancelar",cancelWipe));
+    B.push(btn(`Trocar (−1 ${chipInline(14)})`,confirmWipe,"pri",!G.wipe.size));
+  }
+  else if(G.phase==="tile"){
+    if(G.sel.tile===null||G.sel.token===null){
+      msg.innerHTML = G.override ? "Override: toque numa <b>peça</b> e numa <b>ficha</b> de pares diferentes." : "Escolha um par no mercado.";
+    }else if(!G.pending){
+      msg.innerHTML=`Toque num espaço <span style="color:var(--acc)">destacado</span> para colocar a peça.`;
+    }else{
+      msg.innerHTML=`Toque na peça para girar. Depois confirme.`;
+    }
+    B.push(btn(G.override?"Override ✓":"Override "+chipInline(14),toggleOverride,G.override?"on":"",!G.override&&p.codes<1));
+    B.push(btn("Renovar fichas",refreshTokens,"",p.codes<1||G.override));
+    if(threeSame()&&!G.freeUsed&&!G.pending) B.push(btn("Trocar 3 iguais (grátis)",freeSwap3,"on"));
+    if(G.pending){ B.push(btn("↻",rotate)); B.push(btn("Confirmar",confirmTile,"pri",G.sel.token===null)); }
+  }else{
+    const c=G.tokenType, n=candidates(p,c).length;
+    msg.innerHTML = n ? `${tokInline(c)} Coloque <b>${CR[c].name}</b> numa peça verde (opcional).`
+                      : `${tokInline(c)} Nenhuma peça aceita <b>${CR[c].name}</b>. A ficha será descartada.`;
+    B.push(btn(n?"Descartar ficha":"Descartar e passar",()=>finishTurn(true),n?"warn":"pri"));
+  }
+  box.innerHTML="";
+  B.forEach(b=>{const e=document.createElement("button");e.className="ab "+b.cls;e.innerHTML=b.label;e.disabled=b.dis;e.onclick=b.fn;box.appendChild(e)});
+}
+function renderMarket(){
+  const mk=$("market"); mk.classList.toggle("override",G.override);
+  let h="";
+  G.market.forEach((s,i)=>{
+    const st=G.sel.tile===i, sk=G.sel.token===i, both=st&&sk&&!G.override;
+    const used = G.phase==="token" && (st||sk);
+    const t=Object.assign({},s.tile,{token:null, rot:(st&&G.pending)?G.pending.rot:s.tile.rot});
+    const habTxt = s.tile.habs.map(x=>HAB[x].name.split(" ")[0]).join("/");
+    h+=`<div class="slot ${both?"sel":""} ${used?"used":""}" data-i="${i}">
+      <svg class="mt ${G.override&&st?"sel":""}" data-part="tile" viewBox="-31 -31 62 62">${tileSVG(t,0,0,30)}</svg>
+      <div class="lbl">${habTxt}</div>
+      <svg class="mk ${G.override&&sk?"sel":""} ${G.wipe&&G.wipe.has(i)?"wipe":""}" data-part="token" viewBox="-13 -13 26 26">${tokenSVG(s.token,0,0,11.5)}</svg>
+    </div>`;
+  });
+  mk.innerHTML=h;
+}
+
+/* ================= TELAS ================= */
+function showPass(){
+  const p=curP();
+  $("passCard").innerHTML=`<p class="sub">Passe o aparelho para</p><h2 style="color:${p.color};font-size:28px">${p.name}</h2>
+    <p>Turno ${p.turns+1} de ${TURNS} · ${chipInline()} ${p.codes} código(s)</p>
+    <div class="row"><button class="big pri" id="bGo">Estou pronto</button></div>`;
+  $("ovPass").classList.remove("hide");
+  $("bGo").onclick=()=>$("ovPass").classList.add("hide");
+}
+function showScores(final){
+  const sc=allScores();
+  let h=`<h2>${final?"Fim do contrato!":"Pontuação atual"}</h2>`;
+  if(final){
+    const mx=Math.max(...sc.map(s=>s.total)); const w=G.players.filter((p,i)=>sc[i].total===mx).map(p=>p.name);
+    h+= G.n===1 ? `<p class="sub">Você terminou com <b style="color:var(--acc)">${mx}</b> pontos. ${mx>=95?"Contrato exemplar — a equipe sobreviveu!":mx>=80?"Bom trabalho, unidade.":"A seguradora vai querer conversar..."}</p>`
+                : `<p class="sub">Vencedor: <b style="color:var(--acc)">${w.join(" e ")}</b> com ${mx} pontos.</p>`;
+  }
+  h+=`<table><tr><th></th>${G.players.map(p=>`<th style="color:${p.color}">${p.name}</th>`).join("")}</tr>`;
+  CR.forEach((c,i)=>{h+=`<tr class="clk" data-g="cr${i}"><td>${tokInline(i,18)} ${c.name} <span style="color:var(--mut)">(${LET[activeRules()[i]]})</span></td>${sc.map(s=>`<td>${s.cr[i]}</td>`).join("")}</tr>`});
+  HAB.forEach((hb,i)=>{h+=`<tr class="clk" data-g="hab"><td>${habInline(i,16)} ${hb.name}</td>${sc.map(s=>`<td>${s.hab[i]}${s.bonus[i]?` <span style="color:var(--ok)">+${s.bonus[i]}</span>`:""}</td>`).join("")}</tr>`});
+  h+=`<tr class="clk" data-g="codes"><td>${chipInline()} Códigos</td>${sc.map(s=>`<td>${s.codes}</td>`).join("")}</tr>`;
+  h+=`<tr class="tot"><td>Total</td>${sc.map(s=>`<td>${s.total}</td>`).join("")}</tr></table>`;
+  h+=`<p class="sub" style="margin:8px 0 0">Toque no nome de uma linha para ver como ela pontua.</p>`;
+  h+=`<div class="row">${final?`<button class="big pri" id="bAgain">Jogar de novo</button><button class="big" id="bClose">Fechar</button>`:`<button class="big pri" id="bClose">Fechar</button>`}</div>`;
+  if(G.n>1 && (final || !curP().ai)) h+=`<p class="sub" style="margin:12px 0 0">Ver o mapa de:</p><div class="row" style="margin-top:6px">${G.players.map((p,i)=>`<button class="big" data-view="${i}" style="color:${p.color}">${p.name}</button>`).join("")}</div>`;
+  $("scoreCard").innerHTML=h; $("ovScore").classList.remove("hide");
+  $("bClose").onclick=()=>$("ovScore").classList.add("hide");
+  if(final) $("bAgain").onclick=()=>{$("ovScore").classList.add("hide");$("bResume").classList.add("hide");$("ovSetup").classList.remove("hide")};
+  $("scoreCard").querySelectorAll("[data-g]").forEach(r=>r.onclick=()=>showGuide(GUIDE.findIndex(g=>g.id===r.dataset.g)));
+  $("scoreCard").querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.view; G.view=(!G.over&&i===G.cur)?null:i; render(); $("ovScore").classList.add("hide"); });
+}
+function showRules(){
+  $("rulesCard").innerHTML=`<h2>Como jogar</h2>
+  <div class="row" style="margin:6px 0 4px"><button class="big pri" id="bRulesGuide">Como pontuar — exemplos desenhados</button></div>
+  <p>Você mapeia uma zona de pesquisa num planeta hostil. Cada jogador tem <b>${TURNS} turnos</b> e começa com 3 peças.</p>
+  <h3>Seu turno</h3>
+  <ul>
+   <li>Toque num <b>par</b> do mercado (peça + ficha).</li>
+   <li>Toque num espaço <span style="color:var(--acc)">destacado</span>, vizinho ao seu mapa. Toque de novo na peça (ou em ↻) para girar e depois em <b>Confirmar</b>.</li>
+   <li>Se quiser, coloque a ficha numa peça <b>vazia</b> que mostre aquela criatura (as peças possíveis ficam verdes). Se não houver nenhuma, a ficha é descartada.</li>
+   <li>Se as 4 criaturas do mercado forem iguais, elas são trocadas automaticamente.</li>
+   <li>Se <b>3</b> forem iguais, você pode trocar essas 3 <b>de graça</b>, uma vez por vez (botão <b>Trocar 3 iguais</b>).</li>
+  </ul>
+  <h3>${chipInline()} Códigos de override</h3>
+  <p>Ganhe 1 ao colocar uma criatura numa peça de <b>habitat único</b> (marcada com o chip). Gaste 1 para <b>Override</b> (pegar peça e ficha de pares diferentes) ou para <b>Renovar fichas</b>: você escolhe quais criaturas do mercado quer trocar (1 a 4). Cada código que sobrar vale 1 ponto no fim.</p>
+  <h3>Criaturas</h3>
+  <p class="sub" style="margin:0 0 6px">${G&&G.rules.some(x=>x)?"Regras sorteadas para esta partida:":"Regras desta partida:"}</p>
+  ${CR.map((c,i)=>{const r=RULES[i][activeRules()[i]];return `<div class="legend">${tokInline(i,26)}<div><b>${c.name} — ${LET[activeRules()[i]]}: ${r.n}</b><br>${r.x} <span style="color:var(--mut)">(${r.tab.join(" · ")})</span></div></div>`}).join("")}
+  <h3>Habitats</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:6px 12px">${HAB.map((h,i)=>`<span class="legend">${habInline(i,20)} ${h.name}</span>`).join("")}</div>
+  <p>Sua <b>maior região contínua</b> de cada habitat vale 1 pt por peça (os lados que se tocam precisam ter o mesmo habitat). ${BONUS_TXT}</p>
+  <div class="row"><button class="big pri" id="bRulesOk">Entendi</button></div>`;
+  $("ovRules").classList.remove("hide");
+  $("bRulesOk").onclick=()=>$("ovRules").classList.add("hide");
+  $("bRulesGuide").onclick=()=>showGuide(0);
+}
+
+/* ================= GUIA DE PONTUAÇÃO ================= */
+const X=(q,r,token=null,o={})=>Object.assign({q,r,habs:[NEU],rot:0,allow:[],token},o);
+const tab=a=>`<div class="gtab">${a.map(x=>`<span>${x}</span>`).join("")}</div>`;
+const GUIDE=[
+  {id:"intro",title:"Como você faz pontos",
+   text:`No fim das 20 vezes, sua pontuação soma três coisas:<br><b>1. Criaturas</b>: cada tipo pontua de um jeito diferente.<br><b>2. Terrenos</b>: sua maior área de cada cor.<br><b>3. Códigos</b> que sobrarem: 1 ponto cada.<br><br>Cada criatura tem <b>3 regras possíveis (A, B e C)</b>. No modo Iniciante todas usam a A; no modo Sorteadas, cada partida sorteia uma. Nas próximas páginas, cada regra tem um exemplo <b style="color:#c8ffe6">bom ✓</b> e um <b style="color:#ffe0e5">ruim ✗</b>.`,
+   ex:[]},
+  {id:"cr2",c:2,title:"Pesquisador",vx:[
+    [{ok:1,cap:"3 juntos: um grupo de 3",tiles:[X(0,0,2),X(1,0,2),X(0,1,2)]},
+     {ok:0,cap:"3 separados: 2 + 2 + 2",tiles:[X(0,0,2),X(1,0),X(2,0,2),X(0,1),X(1,1),X(0,2,2)]}],
+    [{ok:1,cap:"Grupo de 3",tiles:[X(0,0,2),X(1,0,2),X(0,1,2)]},
+     {ok:0,cap:"Grupo de 4: grande demais",tiles:[X(0,0,2),X(1,0,2),X(0,1,2),X(1,1,2)]}],
+    [{ok:1,cap:"Um grupo de 4",tiles:[X(0,0,2),X(1,0,2),X(0,1,2),X(1,1,2)]},
+     {ok:0,cap:"Dois grupos de 2: só o maior conta",tiles:[X(0,0,2),X(1,0,2),X(0,1),X(1,1),X(0,2,2),X(1,2,2)]}]]},
+  {id:"cr0",c:0,title:"Sentinela",vx:[
+    [{ok:1,cap:"3 Pesquisadores encostados",tiles:[X(0,0,0),X(1,0,2),X(-1,0,2),X(0,1,2)]},
+     {ok:0,cap:"Nenhum Pesquisador perto",tiles:[X(0,0,0),X(1,0,1),X(-1,0,4),X(0,1)]}],
+    [{ok:1,cap:"Uma dupla",tiles:[X(0,0,0),X(1,0,0),X(0,1)]},
+     {ok:0,cap:"Trio: não é dupla",tiles:[X(0,0,0),X(1,0,0),X(0,1,0)]}],
+    [{ok:1,cap:"Sozinha, só peças vazias",tiles:[X(0,0,0),X(1,0),X(0,1)]},
+     {ok:0,cap:"Com um Pesquisador ao lado",tiles:[X(0,0,0),X(1,0,2),X(0,1)]}]]},
+  {id:"cr1",c:1,title:"Drone",vx:[
+    [{ok:1,cap:"3 Drones afastados",tiles:[X(0,0,1),X(1,0),X(2,0,1),X(0,1),X(1,1),X(0,2,1)]},
+     {ok:0,cap:"3 Drones encostados",tiles:[X(0,0,1),X(1,0),X(0,1)].map((t,i)=>(t.token=1,t))}],
+    [{ok:1,cap:"Cada um vê os outros 2",tiles:[X(0,0,1),X(1,0),X(2,0,1),X(0,1),X(1,1),X(0,2,1)]},
+     {ok:0,cap:"Fora da linha reta",tiles:[X(0,0,1),X(1,0),X(1,1),X(2,1,1)]}],
+    [{ok:1,cap:"5 cores em volta",tiles:[X(0,0,1,{habs:[0]}),X(1,0,null,{habs:[1]}),X(-1,0,null,{habs:[2]}),X(0,1,null,{habs:[3]}),X(0,-1,null,{habs:[4]})]},
+     {ok:0,cap:"Tudo da mesma cor",tiles:[X(0,0,1,{habs:[3]}),X(1,0,null,{habs:[3]}),X(-1,0,null,{habs:[3]}),X(0,1,null,{habs:[3]}),X(0,-1,null,{habs:[3]})]}]]},
+  {id:"cr3",c:3,title:"Fera-escavadora",vx:[
+    [{ok:1,cap:"3 em linha reta",tiles:[X(0,0,3),X(1,0,3),X(2,0,3)]},
+     {ok:0,cap:"3 em triângulo: só 1 par conta",tiles:[X(0,0,3),X(1,0,3),X(0,1,3)]}],
+    [{ok:1,cap:"3 tipos em volta do grupo",tiles:[X(0,0,3),X(1,0,3),X(0,1,2),X(2,-1,0),X(-1,0,1)]},
+     {ok:0,cap:"Só Pesquisadores em volta",tiles:[X(0,0,3),X(1,0,3),X(0,1,2),X(1,1,2)]}],
+    [{ok:1,cap:"Na borda do mapa",tiles:[X(0,0,3),X(1,0)]},
+     {ok:0,cap:"Cercada de peças",tiles:[X(0,0,3),X(1,0),X(1,-1),X(0,-1),X(-1,0),X(-1,1),X(0,1)]}]]},
+  {id:"cr4",c:4,title:"Bot de carga",vx:[
+    [{ok:1,cap:"3 tipos diferentes",tiles:[X(0,0,4),X(1,0,2),X(-1,0,0),X(0,1,1)]},
+     {ok:0,cap:"3 do mesmo tipo",tiles:[X(0,0,4),X(1,0,2),X(-1,0,2),X(0,1,2)]}],
+    [{ok:1,cap:"Comboio de 3",tiles:[X(0,0,4),X(1,0,4),X(2,0,4)]},
+     {ok:0,cap:"3 Bots separados",tiles:[X(0,0,4),X(1,0),X(2,0,4),X(0,1),X(1,1),X(0,2,4)]}],
+    [{ok:1,cap:"3 peças vazias em volta",tiles:[X(0,0,4),X(1,0),X(-1,0),X(0,1)]},
+     {ok:0,cap:"Cercado de criaturas",tiles:[X(0,0,4),X(1,0,2),X(-1,0,0),X(0,1,1)]}]]},
+  {id:"hab",h:0,title:"Terrenos (cores)",
+   text:`Para cada cor, conta só a sua <b>maior área ligada</b>: 1 ponto por peça. Duas peças só se ligam se o <b>lado que se toca tiver a mesma cor</b>. Por isso girar a peça faz diferença!<br><br>`+BONUS_TXT,
+   ex:[{ok:1,cap:"Lado azul virado para o azul",tiles:[X(0,0,null,{habs:[0]}),X(0,1,null,{habs:[0]}),X(1,0,null,{habs:[0,4],rot:3})]},
+       {ok:0,cap:"Mesma peça, girada errado",tiles:[X(0,0,null,{habs:[0]}),X(0,1,null,{habs:[0]}),X(1,0,null,{habs:[0,4],rot:0})]}]},
+  {id:"codes",title:"Códigos de override",
+   text:`Peças com o <b>chip dourado</b> têm uma cor só. Pôr uma criatura nelas dá <b>1 código</b>.<br>Use um código para <b>Override</b> (pegar a peça de um par e a criatura de outro) ou para <b>Renovar fichas</b>. Os códigos que sobrarem valem <b>1 ponto cada</b> no final.`,
+   ex:[{ok:1,cap:"Peça com chip dourado",pts:"aceita 1 criatura",tiles:[X(0,0,null,{habs:[3],allow:[2]})]},
+       {ok:1,cap:"Criatura colocada nela",pts:"+1 código",tiles:[X(0,0,2,{habs:[3],allow:[2]})]}]},
+];
+function exampleSVG(tiles){
+  const xs=[],ys=[]; let g="";
+  for(const t of tiles){const [x,y]=pix(t.q,t.r);xs.push(x);ys.push(y);g+=tileSVG(t,x,y,S);}
+  const pad=S*1.05, x0=Math.min(...xs)-pad, y0=Math.min(...ys)-pad, w=Math.max(...xs)+pad-x0, h=Math.max(...ys)+pad-y0;
+  return `<svg viewBox="${x0} ${y0} ${w} ${h}" preserveAspectRatio="xMidYMid meet">${g}</svg>`;
+}
+function examplePts(page,ex,v){
+  if(ex.pts) return ex.pts;
+  const tiles={}; ex.tiles.forEach(t=>tiles[key(t.q,t.r)]=Object.assign({},t));
+  const rules=[0,0,0,0,0]; if(page.c!==undefined) rules[page.c]=v;
+  const sb=scoreBase({tiles,codes:0},rules);
+  const val = page.c!==undefined ? sb.cr[page.c] : sb.hab[page.h];
+  return `= ${val} ponto${val===1?"":"s"}`;
+}
+function showGameRules(starting){
+  let h=`<h2>Regras desta partida</h2><p class="sub">Cada criatura recebeu uma regra sorteada. Toque numa delas para ver exemplos desenhados.</p>`;
+  h+=CR.map((c,i)=>{const v=activeRules()[i], r=RULES[i][v];
+    return `<div class="legend clk" data-gp="${i}" style="cursor:pointer;background:var(--panel2);border-radius:12px;padding:8px">${tokInline(i,30)}<div><b>${c.name} — ${LET[v]}: ${r.n}</b><br><span style="font-size:13px">${r.x}</span></div></div>`;}).join("");
+  h+=`<div class="row"><button class="big pri" id="grGo">${starting?"Começar":"Fechar"}</button></div>`;
+  $("rulesCard").innerHTML=h; $("ovRules").classList.remove("hide");
+  $("rulesCard").querySelectorAll("[data-gp]").forEach(e=>e.onclick=()=>showGuide(GUIDE.findIndex(g=>g.c===+e.dataset.gp)));
+  $("grGo").onclick=()=>{ $("ovRules").classList.add("hide"); if(starting) startTurn(); };
+}
+function showGuide(i,v){
+  i=Math.max(0,Math.min(GUIDE.length-1,i|0));
+  const pg=GUIDE[i];
+  const act = pg.c!==undefined ? activeRules()[pg.c] : 0;
+  if(v===undefined) v=act;
+  const exs = pg.vx ? pg.vx[v] : pg.ex;
+  const text = pg.vx ? `<b>Regra ${LET[v]} — ${RULES[pg.c][v].n}</b><br>${RULES[pg.c][v].x}`+tab(RULES[pg.c][v].tab) : pg.text;
+  const icon = pg.c!==undefined ? tokInline(pg.c,30) : pg.h!==undefined ? habInline(pg.h,28) : pg.id==="codes" ? chipInline(26) : "";
+  let h=`<p class="sub" style="margin:0 0 6px">Como pontuar · ${i+1} de ${GUIDE.length}</p><div class="ghead">${icon}<h2>${pg.title}</h2></div>`;
+  if(pg.vx) h+=`<div class="seg" style="margin:6px 0 0">${[0,1,2].map(j=>`<button data-v="${j}" class="${j===v?"on":""}">${LET[j]}${j===act&&G?" ★":""}</button>`).join("")}</div>`+
+     (G?`<p class="sub" style="margin:4px 0 0">★ = regra usada nesta partida</p>`:"");
+  if(exs.length) h+=`<div class="gx">${exs.map(e=>`<div class="ex ${e.ok?"ok":"bad"}">${exampleSVG(e.tiles)}<div class="cap">${e.ok?"✓":"✗"} ${e.cap}</div><div class="pts">${examplePts(pg,e,v)}</div></div>`).join("")}</div>`;
+  h+=`<div class="gtxt">${text}</div>`;
+  h+=`<div class="dots">${GUIDE.map((_,j)=>`<i class="${j===i?"on":""}"></i>`).join("")}</div>`;
+  h+=`<div class="gnav"><button class="big" id="gPrev" ${i===0?"disabled style='opacity:.35'":""}>‹ Anterior</button>`+
+     (i<GUIDE.length-1?`<button class="big pri" id="gNext">Próximo ›</button>`:`<button class="big pri" id="gDone">Entendi</button>`)+`</div>`+
+     `<div class="row" style="margin-top:8px"><button class="big" id="gClose" style="padding:10px">Fechar</button></div>`;
+  $("guideCard").innerHTML=h; $("ovGuide").classList.remove("hide"); $("guideCard").scrollTop=0;
+  $("gPrev").onclick=()=>showGuide(i-1);
+  $("guideCard").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>showGuide(i,+b.dataset.v));
+  if($("gNext")) $("gNext").onclick=()=>showGuide(i+1);
+  const close=()=>$("ovGuide").classList.add("hide");
+  if($("gDone")) $("gDone").onclick=close;
+  $("gClose").onclick=close;
+}
+
+/* ================= TUTORIAL ================= */
+const TIPS=[
+  {t:["#bScore"],x:"Boa, sua primeira vez acabou! Seus <b>pontos</b> aparecem aqui. Toque nesse botão a qualquer momento para ver o placar detalhado."},
+  {t:["#bRules"],x:"Cada criatura pontua de um jeito. Ex.: <b>Pesquisadores</b> gostam de ficar juntos, e <b>Sentinelas</b> ganham pontos ao lado deles. Toque em <b>Ver exemplos</b> para entender cada uma (ou depois, em <b>?</b>).",extra:"Ver exemplos"},
+  {t:["#board"],x:"Terrenos também valem pontos: sua <b>maior área de cada cor</b> vale 1 ponto por peça. Por isso vale girar as peças para encostar cores iguais."},
+  {t:["#stCodes"],x:"Peças com o <b>chip dourado</b> têm uma cor só. Pôr uma criatura nelas dá 1 <b>código</b>. Com um código você pode usar <b>Override</b> (pegar peça e criatura de pares diferentes) ou <b>Renovar fichas</b>."},
+  {t:[],x:"Agora é com você! São <b>20 vezes</b>. Faça o máximo de pontos que conseguir. Boa sorte!",last:true},
+];
+function startTutorial(){
+  newGame([{name:"Você",ai:null}]);
+  // garante que os pares do mercado tenham criaturas que cabem na própria peça
+  G.market.forEach(s=>{
+    const c=s.tile.allow[rnd(s.tile.allow.length)];
+    if(c===s.token) return;
+    G.bag.push(s.token); const j=G.bag.indexOf(c); if(j>=0) G.bag.splice(j,1); s.token=c;
+  });
+  checkOverpop(true);
+  G.tut={tip:null,done:false};
+  render();
+}
+function endTutorial(){ if(G&&G.tut){G.tut.done=true;} coach(); }
+function coach(){
+  const box=$("coach");
+  const clear=()=>{box.innerHTML="";box.className="";};
+  if(!G||!G.tut||G.tut.done||G.over){clear();return;}
+  const p=curP(); let tg=[], txt="", tip=false;
+  if(p.turns>=1 && G.tut.tip===null) G.tut.tip=0;
+  if(G.tut.tip!==null){
+    tip=true; const T=TIPS[G.tut.tip]; tg=T.t; txt=T.x;
+  }else if(G.phase==="tile"){
+    if(G.sel.tile===null){ tg=["#market"]; txt="<b>1.</b> Toque num <b>par</b> aqui embaixo: uma peça de terreno + a criatura que vem com ela."; }
+    else if(!G.pending){ tg=[]; txt="<b>2.</b> Toque num <b>hexágono tracejado amarelo</b> para colocar a peça no seu mapa."; }
+    else { tg=["#board .pend","#btns .pri"]; txt="<b>3.</b> Toque na peça para <b>girar</b> e encostar cores iguais às vizinhas. Depois toque em <b>Confirmar</b>."; }
+  }else{
+    if(candidates(p,G.tokenType).length){ tg=["#board .hl"]; txt=`<b>4.</b> Toque numa peça <b>verde</b> para colocar ${tokInline(G.tokenType,20)} <b>${CR[G.tokenType].name}</b>.<br><small>Cada peça só aceita as criaturas desenhadas nela.</small>`; }
+    else { tg=["#btns .ab"]; txt="<b>4.</b> Nenhuma peça aceita essa criatura. Toque em <b>Descartar e passar</b>."; }
+  }
+  box.className=tip?"block":"";
+  let h="", u=null;
+  for(const sel of tg) for(const el of document.querySelectorAll(sel)){
+    const r=el.getBoundingClientRect(); if(!r.width) continue;
+    h+=`<div class="c-ring" style="left:${r.left-5}px;top:${r.top-5}px;width:${r.width+10}px;height:${r.height+10}px"></div>`;
+    u=u?{l:Math.min(u.l,r.left),t:Math.min(u.t,r.top),r:Math.max(u.r,r.right),b:Math.max(u.b,r.bottom)}:{l:r.left,t:r.top,r:r.right,b:r.bottom};
+  }
+  const btns = tip ? `<div class="c-row"><button class="skip" data-c="skip">${TIPS[G.tut.tip].last?"":"Pular dicas"}</button><span>${TIPS[G.tut.tip].extra?`<button class="skip" data-c="extra" style="margin-right:10px">${TIPS[G.tut.tip].extra}</button>`:""}<button data-c="next">${TIPS[G.tut.tip].last?"Jogar!":"Próximo"}</button></span></div>`
+                   : `<div class="c-row"><span></span><button class="skip" data-c="skip">Pular tutorial</button></div>`;
+  h+=`<div class="c-bal">${txt}${btns}</div>`;
+  box.innerHTML=h;
+  const bal=box.querySelector(".c-bal"), bh=bal.offsetHeight, H=window.innerHeight;
+  let top;
+  if(!u || tg[0]==="#board"){ const br=$("boardWrap").getBoundingClientRect(); top=br.top+10; }
+  else if((u.t+u.b)/2>H/2) top=u.t-bh-16;
+  else top=u.b+16;
+  bal.style.top=Math.max(8,Math.min(H-bh-8,top))+"px";
+  box.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{
+    if(b.dataset.c==="extra"){ showGuide(0); return; }
+    if(b.dataset.c==="skip"||TIPS[G.tut.tip]?.last) G.tut.done=true;
+    else { G.tut.tip++; }
+    coach();
+  });
+}
+window.addEventListener("resize",()=>coach());
+
+/* ================= EVENTOS ================= */
+$("board").addEventListener("click",e=>{
+  if(!G||G.over||G.busy||curP().ai||G.view!==null)return;
+  const el=e.target.closest("[data-spot],[data-k]"); if(!el)return;
+  if(el.dataset.spot&&G.phase==="tile"){const [q,r]=el.dataset.spot.split(",").map(Number);onSpot(q,r);}
+  else if(el.dataset.k&&G.phase==="token") placeToken(el.dataset.k);
+});
+$("market").addEventListener("click",e=>{
+  const s=e.target.closest(".slot"); if(!s)return;
+  const part=e.target.closest("[data-part]");
+  onMarket(+s.dataset.i, part?part.dataset.part:"tile");
+});
+$("bScore").onclick=()=>G&&showScores(false);
+$("bTut").onclick=startTutorial;
+$("bGuide2").onclick=()=>showGuide(0);
+$("bRules").onclick=showRules; $("bRules2").onclick=showRules;
+$("bRestart").onclick=()=>{ $("ovScore").classList.add("hide"); $("ovPass").classList.add("hide"); $("bResume").classList.toggle("hide",!G||G.over); $("ovSetup").classList.remove("hide"); };
+$("bResume").onclick=()=>$("ovSetup").classList.add("hide");
+let aiLevel="easy", scoreMode="A";
+$("smode").querySelectorAll("button").forEach(b=>b.onclick=()=>{scoreMode=b.dataset.m;
+  $("smode").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+  $("smodeTxt").textContent= scoreMode==="A" ? "Todas as criaturas usam a regra A. Bom para a primeira partida."
+    : "Cada criatura recebe uma regra sorteada (A, B ou C). Cada partida fica diferente.";});
+const LVL={easy:"Fácil",hard:"Difícil"};
+$("lvl").querySelectorAll("button").forEach(b=>b.onclick=()=>{aiLevel=b.dataset.l;$("lvl").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))});
+$("aiBtns").innerHTML=[1,2,3].map(n=>`<button class="big" data-a="${n}">${n===1?"1 IA":n+" IAs"}</button>`).join("");
+$("aiBtns").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  const k=+b.dataset.a, spec=[{name:"Você",ai:null}];
+  for(let i=1;i<=k;i++) spec.push({name:(k===1?"IA ":"IA "+i+" ")+LVL[aiLevel],ai:aiLevel});
+  newGame(spec,{rules:scoreMode});
+});
+$("setupBtns").innerHTML=[1,2,3,4].map(n=>`<button class="big" data-n="${n}">${n===1?"Solo":n+" jogadores"}</button>`).join("");
+$("setupBtns").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  const n=+b.dataset.n; newGame(Array.from({length:n},(_,i)=>({name:n===1?"Você":"Jogador "+(i+1),ai:null})),{rules:scoreMode});
+});
+</script>
+<script>
+// Modo offline / app instalável (só funciona quando hospedado num site, ex.: GitHub Pages)
+try{ if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) navigator.serviceWorker.register("sw.js").catch(()=>{}); }catch(e){}
+</script>
+</body>
+</html>
