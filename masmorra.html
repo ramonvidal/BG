@@ -692,7 +692,7 @@ function showMenu(){
 let setupSeason=0, setupFloor=0;
 function renderStart(){
   R=null; B=null; loadMeta(); renderHeader();
-  let sv=loadSave(); if(sv&&!sv.map){ clearSave(); sv=null; }
+  let sv=loadSave(); if(sv&&(!sv.map||!sv.fans||sv.map.length!==ROWS)){ clearSave(); sv=null; } // corrida salva de versão antiga
   const maxS=Math.min(META.seasonMax,SEASONS.length-1); if(setupSeason>maxS) setupSeason=maxS;
   $("screen").innerHTML=`<div class="scroll">
    <h1 style="font-size:28px;margin-top:6px">${ico("mic","#ff8de1",28)} Masmorra Ao Vivo</h1>
