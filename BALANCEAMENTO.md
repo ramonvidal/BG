@@ -1,34 +1,33 @@
-# Masmorra Ao Vivo — teste de balanceamento
+# Masmorra Ao Vivo — balanceamento (versão de 12 andares)
 
-Feito com um robô que simula cada jogada possível antes de escolher, escolhe cartas por uma tabela de qualidade,
-remove cartas fracas, planeja o caminho no mapa e usa poções. Ele joga como uma pessoa experiente, não como um iniciante.
+Medido com um robô que simula cada jogada (cartas e habilidades) antes de escolher, monta combos,
+escolhe Fãs e cartas por uma tabela de qualidade, remove cartas fracas e planeja o caminho no mapa.
+Ele joga como uma pessoa experiente; uma pessoa começando deve ir menos longe.
 
-## Resultado final (taxa de vitória do robô)
+## Taxa de vitória do robô (chegar ao fim do 12º andar)
 
 | Cenário | Brigão | Pirotécnico | Dublê |
 |---|---|---|---|
-| Sem desbloqueios, Temporada 0 (40 corridas cada) | 53% | 58% | 45% |
-| Todos os desbloqueios, Temporada 0 (30 cada)¹ | 77% | 63% | 70% |
-| Todos os desbloqueios, Temporada 3 (25 cada) | 40% | 24% | 44% |
-| Todos os desbloqueios, Temporada 5 (25 cada)¹ | 12% | 20% | 12% |
+| Sem nenhuma melhoria do Estúdio (20 corridas cada)¹ | 40% | 35% | 25% |
+| Todas as melhorias no máximo (15 cada) | 67% | 80% | 53% |
+| Temporada 5 com tudo no máximo (15 cada) | 7% | 13% | 7% |
 
-¹ Medido antes dos três ajustes finos finais (vida do Pirotécnico e exigências da Seguradora e da Churrascaria).
+¹ Medido antes do último ajuste do Estúdio (Preparo Físico, Ensaio Geral, Agenda Cheia e Camarim Maior), que não afeta esta configuração, e antes do reforço de vida extra da Temporada 5.
 
-Vida perdida média por luta (sem desbloqueios): comum 3 / 10 / 18 (andares 1/2/3), elite ~20, chefes 27 / 26 / 42.
+Sem melhorias, o robô chega em média ao andar 10. As mortes começam no andar 3 e se concentram nos andares 9 a 12.
+Vida perdida por luta comum: ~2 no andar 1, ~10 no andar 9, ~25 no andar 12. Chefes: ~18 no andar 1, ~35 no andar 12.
 
-## O que foi encontrado e corrigido
+## Ajustes feitos com base nos testes
 
-1. **Curva de dificuldade torta**: andares 1 e 2 fáceis demais (chefes vencidos 93–100%) e O Apresentador concentrava quase todas as mortes.
-   Corrigido: inimigos comuns do 1º andar um pouco mais fortes, chefes 1 e 2 com mais vida, O Apresentador com um pouco menos.
-2. **Dublê forte demais** (70% contra 50%): vida 85 → 78.
-3. **Pirotécnico um pouco atrás**: vida 72 → 75.
-4. **Patrocinadores**: Zap! e Academia Brutal quase nunca eram cumpridos (rompiam em 88–96%), Churrascaria era fácil demais.
-   Exigências recalibradas e regra mais justa: o contrato só rompe com **2 falhas seguidas** (cumprir zera as falhas).
-5. **Fama rápida demais**: ~180 por corrida liberava tudo em 3 corridas. Custos do Estúdio subiram ~50% (60/90/140/180/220).
+1. **Brigão forte demais** (Suplex atordoava 44 vezes por corrida): Suplex passou a custar 5 cargas de Força.
+2. **Pirotécnico fraco** (13%): Grande Final mais barata e mais forte, Piromaníaco +40%, +3 de vida.
+3. **Dublê fraco** (13–15%): habilidades mais fortes e mais baratas, +4 de vida.
+4. **Habilidades em excesso** (até 130 por corrida): Ensaio Geral dá cargas sorteadas; Roteiro Pronto reduz só o maior custo.
+5. **Progresso permanente forte demais** (tudo no máximo vencia até a Temporada 5 em 47–73%):
+   Camarim até 4 Fãs, Preparo Físico +3 por nível, Ensaio e Agenda até nível 2, e Temporadas mais duras.
 
-## Observações que ficaram
+## Observações
 
-- O chefe final continua sendo o maior desafio (é proposital), mas não é mais o único.
-- A Churrascaria Inferno ficou fácil para o Pirotécnico (quase nunca rompe); aceitável por ser o patrocinador "da classe".
-- O 1º andar é tranquilo de propósito: serve para aprender.
-- Uma pessoa jogando pela primeira vez deve vencer bem menos que o robô; a Fama e os desbloqueios compensam com o tempo.
+- O progresso entre corridas tem efeito claro: sem melhorias, ~35% de vitórias; com tudo no máximo, ~65%.
+- A Temporada 5 com tudo no máximo é o desafio final: só combos bem montados passam.
+- Os Fãs preferidos do robô (Câmera de Replay, Roteiro Pronto, Fã Obcecado) refletem a tabela que eu dei a ele, não necessariamente os melhores. Vale observar o que jogadores reais escolhem.
