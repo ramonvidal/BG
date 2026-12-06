@@ -125,8 +125,14 @@ h1,h2,h3{margin:0}
 .legend svg{flex:none}
 #sys{position:fixed;left:50%;top:10px;transform:translateX(-50%);width:min(94%,560px);background:#0a0712;border:2px solid #ff8de1;border-radius:12px;padding:10px 12px;z-index:40;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.4;color:#ffd6f4;box-shadow:0 0 22px rgba(255,141,225,.35);display:none}
 #sys b{color:#ff8de1}
-#toast{position:fixed;left:50%;bottom:180px;transform:translateX(-50%);background:#2a2142;color:#fff;padding:9px 14px;border-radius:12px;font-size:14px;font-weight:700;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92%;text-align:center}
-#toast.show{opacity:1}
+#sys .sysf{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-family:system-ui,sans-serif;font-size:12px;font-weight:800;color:#ff8de1}
+#sys .sysf span{background:#2a1530;border-radius:8px;padding:4px 9px}
+#notes{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);width:min(92%,520px);z-index:30;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.note{pointer-events:auto;display:flex;gap:8px;align-items:flex-start;background:#2a2142;border:1px solid #5a4a8a;color:#fff;padding:9px 10px 9px 13px;border-radius:12px;font-size:14px;font-weight:700;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.5);animation:noteIn .2s}
+.note.stay{border-color:var(--acc)}
+.note .nt{flex:1}
+.note .nx{flex:none;background:#3b2f5c;border-radius:8px;width:28px;height:28px;font-size:15px;font-weight:900;line-height:28px;text-align:center}
+@keyframes noteIn{from{opacity:0;transform:translateY(8px)}}
 .cls{flex:1;min-width:150px;background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:14px;text-align:left}
 .cls h3{font-size:18px;margin:6px 0}
 @media (max-height:700px){#hand{min-height:118px}.cardv{height:112px}.cardv .art{height:26px}#prev{min-height:52px}}
@@ -139,7 +145,7 @@ h1,h2,h3{margin:0}
 </div>
 <div class="ov hide" id="ov"><div class="card" id="ovc"></div></div>
 <div id="sys"></div>
-<div id="toast"></div>
+<div id="notes"></div>
 
 <script>
 "use strict";
@@ -150,11 +156,31 @@ const pick=a=>a[rnd(a.length)];
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 function pickW(w){let t=0;for(const k in w)t+=w[k];let r=Math.random()*t;for(const k in w){r-=w[k];if(r<0)return k}return Object.keys(w)[0]}
 let SPEED=1; const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
-let toastT=null; function toast(m){const t=$("toast");t.innerHTML=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2000)}
+// ---- mensagens ----
+// Avisos: toast(texto) some em 4 s; toast(texto,"stay") fica até o jogador fechar; toast(texto,1500) some mais rápido.
+// Todos podem ser fechados com um toque. As mensagens do SISTEMA ficam até o jogador tocar nelas.
+const MSGS=[];
+function logMsg(kind,m){ MSGS.push({kind,m,at:R?`Andar ${R.floor+1}, sala ${Math.min(R.step+1,6)}`:""}); if(MSGS.length>50) MSGS.shift(); }
+function toast(m,mode){
+  logMsg("aviso",m);
+  const box=$("notes"), n=document.createElement("div"), stay=mode==="stay";
+  n.className="note"+(stay?" stay":""); n.innerHTML=`<span class="nt">${m}</span><span class="nx">✕</span>`;
+  n.onclick=()=>n.remove(); box.appendChild(n);
+  while(box.children.length>3) box.firstChild.remove();
+  if(!stay) setTimeout(()=>n.remove(),(typeof mode==="number"?mode:4000)*Math.max(SPEED,0.01));
+}
 const sysQ=[]; let sysOn=false;
-function sys(m){ sysQ.push(m); if(!sysOn) nextSys(); }
-function nextSys(){ const el=$("sys"); if(!sysQ.length){el.style.display="none";sysOn=false;return;} sysOn=true; el.innerHTML="<b>SISTEMA:</b> "+sysQ.shift(); el.style.display="block"; clearTimeout(nextSys.t); nextSys.t=setTimeout(nextSys,3600*Math.max(SPEED,0.01)); }
-$("sys").onclick=()=>{clearTimeout(nextSys.t);nextSys();};
+function sys(m){ logMsg("sistema",m); sysQ.push(m); if(!sysOn) nextSys(); else showSysCount(); }
+function showSysCount(){ const c=$("sysCount"),b=$("sysBtn"); if(c) c.textContent=sysQ.length?`+${sysQ.length} na fila`:""; if(b) b.textContent=sysQ.length?"Próxima ›":"Fechar ✕"; }
+function nextSys(){ const el=$("sys"); if(!sysQ.length){el.style.display="none";sysOn=false;return;} sysOn=true;
+  el.innerHTML=`<b>SISTEMA:</b> ${sysQ.shift()}<div class="sysf"><em id="sysCount" style="font-style:normal;opacity:.8"></em><span id="sysBtn"></span></div>`;
+  el.style.display="block"; showSysCount(); }
+$("sys").onclick=()=>nextSys();
+function showMsgs(){
+  openOv(`<h2>Mensagens recentes</h2>${MSGS.length?MSGS.slice().reverse().map(x=>`<div class="spcard" style="padding:8px 10px;font-size:13.5px;${x.kind==="sistema"?"border-color:#ff8de1":""}"><span class="sub" style="font-size:11px">${x.kind==="sistema"?"SISTEMA":"Aviso"}${x.at?" · "+x.at:""}</span><br>${x.m}</div>`).join(""):`<p class="sub">Nenhuma mensagem ainda.</p>`}
+   <div class="row" style="margin-top:10px"><button class="big pri" id="msX" style="flex:1">Fechar</button></div>`);
+  $("msX").onclick=closeOv;
+}
 
 /* ============ ÍCONES ============ */
 const IC={
@@ -435,7 +461,7 @@ function renderHeader(){
 function bindHdr(){
   $("hdr").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>({rules:showRules,deck:showDeck,menu:showMenu,sheet:showSheet,studio:showStudio})[b.dataset.a]());
   $("hdr").querySelectorAll("[data-pot]").forEach(b=>b.onclick=()=>potionMenu(+b.dataset.pot));
-  $("hdr").querySelectorAll("[data-rel]").forEach(b=>b.onclick=()=>{const r=RELICS[b.dataset.rel];toast(`<b>${r.n}</b><br>${r.d}`)});
+  $("hdr").querySelectorAll("[data-rel]").forEach(b=>b.onclick=()=>{const r=RELICS[b.dataset.rel];toast(`<b>${r.n}</b><br>${r.d}`,"stay")});
 }
 function openOv(html){ $("ovc").innerHTML=html; $("ov").classList.remove("hide"); }
 function closeOv(){ $("ov").classList.add("hide"); }
@@ -455,7 +481,8 @@ function showDeck(){
   $("dX").onclick=closeOv;
 }
 function showMenu(){
-  openOv(`<h2>Menu</h2><p class="sub">A corrida fica salva neste aparelho sempre que você volta às portas.</p><div class="row"><button class="big" id="mNew" style="flex:1">Abandonar e começar outra</button></div><div class="row" style="margin-top:8px"><button class="big pri" id="mX" style="flex:1">Voltar</button></div>`);
+  openOv(`<h2>Menu</h2><p class="sub">A corrida fica salva neste aparelho sempre que você volta às portas.</p><div class="row"><button class="big" id="mMsg" style="flex:1">Mensagens recentes</button></div><div class="row" style="margin-top:8px"><button class="big" id="mNew" style="flex:1">Abandonar e começar outra</button></div><div class="row" style="margin-top:8px"><button class="big pri" id="mX" style="flex:1">Voltar</button></div>`);
+  $("mMsg").onclick=showMsgs;
   $("mNew").onclick=()=>{ clearSave(); R=null; B=null; closeOv(); renderStart(); };
   $("mX").onclick=closeOv;
 }
@@ -582,7 +609,7 @@ function renderMap(){
     <div class="sheet" id="sheet"><span class="sub" style="flex:1">${R.step===5?"Toque no chefe para enfrentá-lo.":"Toque numa sala com contorno amarelo. As trilhas mostram aonde cada sala leva; o caminho que você fez fica dourado."}</span></div></div>`;
   $("mapsvg").addEventListener("click",ev=>{ const n=ev.target.closest("[data-node]"); if(!n) return; selectNode(+n.dataset.node); });
   $("bossBox").onclick=()=>showBoss(boss);
-  if($("spBox")) $("spBox").onclick=()=>toast(`<b>${sp.n}</b><br>Bônus: ${sp.bonus}<br>Exigência por luta: ${sp.req}`);
+  if($("spBox")) $("spBox").onclick=()=>toast(`<b>${sp.n}</b><br>Bônus: ${sp.bonus}<br>Exigência por luta: ${sp.req}`,"stay");
 }
 function sponsorLine(){
   const S=SPONSORS[R.sponsor.id];
@@ -783,9 +810,9 @@ async function endTurn(){
     if(m.v){ for(let k=0;k<(m.x||1);k++){ let n=Math.round(m.v*sc)+e.st.str; if(e.st.weak>0) n=Math.floor(n*0.75); if(B.st.vuln>0) n=Math.floor(n*1.5);
         const ab=Math.min(B.block,n); B.block-=ab; R.hp-=n-ab; if(B.immortal&&R.hp<1) R.hp=1; flashPlayer(n-ab); } }
     if(m.weak) B.st.weak+=m.weak; if(m.vuln) B.st.vuln+=m.vuln;
-    if(m.summon&&foes().length<4){ const ne=mkEnemy(m.summon); ne.justSummoned=true; B.enemies.push(ne); toast(`${e.d.n} chamou: ${ne.d.n}!`); }
-    if(m.junk){ for(let k=0;k<m.junk;k++) B.discard.push({id:"spam",up:false,uid:++uid}); toast(`+${m.junk} Spam de Anúncio no seu descarte!`); }
-    if(m.steal){ const st=Math.min(B.aud,m.steal); B.aud-=st; if(st>0){ e.st.str+=1; toast(`${e.d.n} roubou ${st} de Audiência (+1 Força)`); } }
+    if(m.summon&&foes().length<4){ const ne=mkEnemy(m.summon); ne.justSummoned=true; B.enemies.push(ne); toast(`${e.d.n} chamou: ${ne.d.n}!`,"stay"); }
+    if(m.junk){ for(let k=0;k<m.junk;k++) B.discard.push({id:"spam",up:false,uid:++uid}); toast(`+${m.junk} Spam de Anúncio no seu descarte!`,"stay"); }
+    if(m.steal){ const st=Math.min(B.aud,m.steal); B.aud-=st; if(st>0){ e.st.str+=1; toast(`${e.d.n} roubou ${st} de Audiência (+1 Força)`,"stay"); } }
     renderHeader(); renderCombat(); await sleep(450); if(B!==b0) return;
     if(R.hp<=0&&checkDeath()) return;
   }
@@ -795,7 +822,7 @@ async function endTurn(){
   if(B.st.weak>0)B.st.weak--; if(B.st.vuln>0)B.st.vuln--;
   startTurn(false);
 }
-function flashPlayer(n){ const p=$("pbar"); if(!p) return; p.style.background=n>0?"#4a1626":"#163a4a"; setTimeout(()=>{p.style.background=""},250); if(n>0) toast(`−${n} de vida`); }
+function flashPlayer(n){ const p=$("pbar"); if(!p) return; p.style.background=n>0?"#4a1626":"#163a4a"; setTimeout(()=>{p.style.background=""},250); if(n>0) toast(`−${n} de vida`,1500); }
 function intentHTML(e){
   const m=e.intent, sc=dmgScale(e); const parts=[];
   if(m.v){ let n=Math.round(m.v*sc)+e.st.str; if(e.st.weak>0)n=Math.floor(n*0.75); if(B.st.vuln>0)n=Math.floor(n*1.5); parts.push(`${ico("sword","#ff6b7f",15)}${n}${m.x?"×"+m.x:""}`); }
@@ -859,8 +886,8 @@ function winCombat(){
   if(has("lancheira")) heal(5);
   let g=(B.kind==="n"?12+rnd(9):B.kind==="e"?28+rnd(10):70+rnd(15))+Math.floor(B.aud);
   if(R.sponsor&&R.sponsor.active){ const S=SPONSORS[R.sponsor.id];
-    if(S.ok()){ g+=S.pay; R.sponsor.done++; R.sponsor.strikes=0; R.stats.spDone++; if(R.stats.spDone>=5) ach("fiel"); toast(`${S.n}: exigência cumprida! +${S.pay} de cachê`); }
-    else { R.sponsor.strikes++; if(R.sponsor.strikes>=2){ R.sponsor.active=false; sys(`<b>${S.n}</b> rompeu o contrato com você. "Não é pessoal, são as métricas."`); } else toast(`${S.n}: exigência não cumprida! Mais uma falha seguida e ele rompe.`); } }
+    if(S.ok()){ g+=S.pay; R.sponsor.done++; R.sponsor.strikes=0; R.stats.spDone++; if(R.stats.spDone>=5) ach("fiel"); toast(`${S.n}: exigência cumprida! +${S.pay} de cachê`,"stay"); }
+    else { R.sponsor.strikes++; if(R.sponsor.strikes>=2){ R.sponsor.active=false; sys(`<b>${S.n}</b> rompeu o contrato com você. "Não é pessoal, são as métricas."`); } else toast(`${S.n}: exigência não cumprida! Mais uma falha seguida e ele rompe.`,"stay"); } }
   R.gold+=g; R.stats.gold+=g;
   const loot={gold:g,relic:null};
   if(B.kind!=="n"){ const r=randomRelic(); if(r){ R.relics.push(r); loot.relic=r; } }
