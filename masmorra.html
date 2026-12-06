@@ -65,8 +65,12 @@ h1,h2,h3{margin:0}
 .cardv.skl{border-color:var(--skl)} .cardv.pow{border-color:var(--pow)} .cardv.cur{border-color:#777;background:#cfc8bb}
 .cardv.rl{box-shadow:0 0 0 2px #ffcc4d,0 0 14px rgba(255,204,77,.6),0 3px 8px rgba(0,0,0,.5)}
 .cardv .lg{position:absolute;top:-8px;right:-6px;background:#ffcc4d;color:#2a1700;font-size:8px;font-weight:900;border-radius:6px;padding:1px 4px}
-#mapwrap{position:relative}
-#mapsvg{width:100%;height:auto;display:block}
+.mapscr{flex:1;min-height:0;display:flex;flex-direction:column}
+.maptop{padding:8px 10px 0;display:flex;flex-direction:column;gap:6px}
+.chip2{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:5px 9px;text-align:left;color:inherit;font-size:12.5px;line-height:1.25;width:100%}
+.chip2 svg.fig{width:34px;height:34px;flex:none}
+#mapwrap{flex:1;min-height:0;padding:2px 6px}
+#mapsvg{width:100%;height:100%;display:block}
 .mnode{cursor:pointer}
 .mnode.av circle.ring{animation:mpulse 1s infinite alternate}
 @keyframes mpulse{to{stroke-opacity:.25}}
@@ -533,11 +537,13 @@ let mapSel=null;
 function renderMap(){
   B=null; renderHeader(); save(); mapSel=null;
   const boss=ENEMIES[ENC.b[R.floor][0]];
-  const W=300, RH=78, top=70, H=top+5*RH+40;
-  const X=l=>60+l*90, Y=r=>top+(5-r)*RH; // r=5 é o chefe
+  // layout fixo: o mapa inteiro cabe na tela e nunca rola (antes ele rolava a cada sala e parecia mudar)
+  const W=300, RH=66, top=38, H=top+6*RH+14;
+  const X=l=>60+l*90, Y=r=>top+(5-r)*RH; // r=5 é o chefe, r=-1 é a entrada
   const av=available();
   let g="";
-  // trilhas
+  // trilhas da entrada para a 1ª fileira
+  for(let l=0;l<3;l++){ const walked=R.path[0]===l; g+=`<line x1="${X(1)}" y1="${Y(-1)}" x2="${X(l)}" y2="${Y(0)}" stroke="${walked?"#ffcc4d":"#3b2f5c"}" stroke-width="${walked?4:2.5}" stroke-dasharray="${walked?"":"5 5"}"/>`; }
   for(let r=0;r<5;r++) for(let l=0;l<3;l++){
     const tg=r<4?R.map[r][l].next.map(n=>[r+1,n]):[[5,1]];
     for(const [r2,l2] of tg){
@@ -545,30 +551,38 @@ function renderMap(){
       g+=`<line x1="${X(l)}" y1="${Y(r)}" x2="${X(l2)}" y2="${Y(r2)}" stroke="${walked?"#ffcc4d":"#3b2f5c"}" stroke-width="${walked?4:2.5}" stroke-dasharray="${walked?"":"5 5"}"/>`;
     }
   }
+  // entrada
+  const atStart=R.step===0;
+  g+=`<circle cx="${X(1)}" cy="${Y(-1)}" r="13" fill="#2a2142" stroke="#a497c2" stroke-width="2"/><g transform="translate(${X(1)} ${Y(-1)}) scale(.8)">${IC.door("#a497c2")}</g>
+      <text x="${X(1)+20}" y="${Y(-1)+4}" fill="#a497c2" font-size="11" font-weight="800">ENTRADA</text>`;
   // salas
   for(let r=0;r<5;r++) for(let l=0;l<3;l++){
     const nd=R.map[r][l], rm=ROOM[nd.t], done=R.path[r]===l&&r<R.step, isAv=r===R.step&&av.includes(l), cur=R.step>0&&r===R.step-1&&R.pos===l;
     const past=r<R.step&&!done;
-    g+=`<g class="mnode ${isAv?"av":""}" ${isAv?`data-node="${l}"`:""} opacity="${past?0.35:1}">
+    g+=`<g class="mnode ${isAv?"av":""}" ${isAv?`data-node="${l}"`:""} opacity="${past?0.3:1}">
       ${isAv?`<circle class="ring" cx="${X(l)}" cy="${Y(r)}" r="25" fill="none" stroke="#ffcc4d" stroke-width="3"/>`:""}
       <circle cx="${X(l)}" cy="${Y(r)}" r="19" fill="${done?"#3a2f20":"#1d1630"}" stroke="${rm.col}" stroke-width="2.5"/>
-      <g transform="translate(${X(l)} ${Y(r)}) scale(1.05)">${IC[rm.ic](rm.col)}</g>
-      ${cur?`<circle cx="${X(l)+15}" cy="${Y(r)-15}" r="8" fill="#ffcc4d"/><g transform="translate(${X(l)+15} ${Y(r)-15}) scale(.55)">${IC.user("#2a1700")}</g>`:""}</g>`;
+      <g transform="translate(${X(l)} ${Y(r)}) scale(1.05)">${IC[rm.ic](rm.col)}</g></g>`;
+    if(cur) g+=`<g pointer-events="none"><rect x="${X(l)-21}" y="${Y(r)+21}" width="42" height="15" rx="7.5" fill="#ffcc4d"/><text x="${X(l)}" y="${Y(r)+32}" text-anchor="middle" font-size="10" font-weight="900" fill="#2a1700">VOCÊ</text></g>`;
   }
+  if(atStart) g+=`<g pointer-events="none"><rect x="${X(1)-21}" y="${Y(-1)+16}" width="42" height="15" rx="7.5" fill="#ffcc4d"/><text x="${X(1)}" y="${Y(-1)+27}" text-anchor="middle" font-size="10" font-weight="900" fill="#2a1700">VOCÊ</text></g>`;
   const bAv=R.step===5;
-  g+=`<g class="mnode ${bAv?"av":""}" ${bAv?`data-node="1"`:""}>${bAv?`<circle class="ring" cx="${X(1)}" cy="${Y(5)}" r="36" fill="none" stroke="#ff5d73" stroke-width="3"/>`:""}
-     <circle cx="${X(1)}" cy="${Y(5)}" r="30" fill="#3a1630" stroke="#ff5d73" stroke-width="3"/><g transform="translate(${X(1)} ${Y(5)}) scale(1.8)">${IC.crown("#ffcc4d")}</g></g>
-     <text x="${X(1)}" y="${Y(5)+46}" text-anchor="middle" fill="#ff8da0" font-size="12" font-weight="800">CHEFE</text>`;
-  for(let r=0;r<5;r++) g+=`<text x="10" y="${Y(r)+4}" fill="#5a4a82" font-size="11" font-weight="800">${r+1}</text>`;
-  $("screen").innerHTML=`<div class="scroll" id="mapScroll" style="padding-bottom:0">
-    <div class="row" style="align-items:center;justify-content:space-between"><h2>Andar ${R.floor+1} de 3</h2><span class="sub">${R.season?`Temporada ${R.season}`:""}</span></div>
-    <button class="bossbox" id="bossBox" style="width:100%;text-align:left;color:inherit">${enemySVG(boss.look,boss.col)}<div><b style="color:#ff8da0">${boss.n}</b> <span class="sub">· ${boss.hp[0]} de vida</span><br><span class="sub" style="font-size:12px">${boss.hint}</span><br><span style="font-size:12px;color:var(--acc);font-weight:800">Ver ataques ›</span></div></button>
-    ${R.sponsor?sponsorLine():""}
-    <div id="mapwrap"><svg id="mapsvg" viewBox="0 0 ${W} ${H}">${g}</svg></div></div>
-    <div class="sheet" id="sheet"><span class="sub" style="flex:1">${R.step===5?"Toque no chefe para enfrentá-lo.":"Toque numa sala com contorno amarelo para escolher o caminho. As trilhas mostram aonde cada sala leva."}</span></div>`;
+  g+=`<g class="mnode ${bAv?"av":""}" ${bAv?`data-node="1"`:""}>${bAv?`<circle class="ring" cx="${X(1)}" cy="${Y(5)}" r="34" fill="none" stroke="#ff5d73" stroke-width="3"/>`:""}
+     <circle cx="${X(1)}" cy="${Y(5)}" r="28" fill="#3a1630" stroke="#ff5d73" stroke-width="3"/><g transform="translate(${X(1)} ${Y(5)}) scale(1.7)">${IC.crown("#ffcc4d")}</g></g>
+     <text x="${X(1)+38}" y="${Y(5)+5}" fill="#ff8da0" font-size="12" font-weight="800">CHEFE</text>`;
+  for(let r=0;r<5;r++) g+=`<text x="8" y="${Y(r)+4}" fill="#5a4a82" font-size="11" font-weight="800">${r+1}</text>`;
+  const sp=R.sponsor?SPONSORS[R.sponsor.id]:null;
+  $("screen").innerHTML=`<div class="mapscr">
+    <div class="maptop">
+      <div class="row" style="align-items:center;justify-content:space-between"><h2 style="font-size:18px">Andar ${R.floor+1} de 3 · sala ${Math.min(R.step+1,6)} de 6</h2><span class="sub">${R.season?`Temporada ${R.season}`:""}</span></div>
+      <button class="chip2" id="bossBox" style="border-color:#7a2a4a">${enemySVG(boss.look,boss.col)}<span style="flex:1"><b style="color:#ff8da0">Chefe: ${boss.n}</b> <span class="sub">· ${boss.hp[0]} de vida</span><br><span style="color:var(--acc);font-weight:800">Ver como ele luta ›</span></span></button>
+      ${sp?`<button class="chip2" id="spBox" style="border-color:${R.sponsor.active?sp.col:"#555"}">${ico(sp.ic,sp.col,18)}<span style="flex:1"><b>${sp.n}</b> ${R.sponsor.active?`<span class="sub">· ${R.sponsor.strikes?"1 falha (mais uma rompe)":"sem falhas"}</span>`:`<span style="color:var(--bad);font-weight:800">· contrato rompido</span>`}<br><span class="sub">Exigência: ${sp.req}</span></span></button>`:""}
+    </div>
+    <div id="mapwrap"><svg id="mapsvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g}</svg></div>
+    <div class="sheet" id="sheet"><span class="sub" style="flex:1">${R.step===5?"Toque no chefe para enfrentá-lo.":"Toque numa sala com contorno amarelo. As trilhas mostram aonde cada sala leva; o caminho que você fez fica dourado."}</span></div></div>`;
   $("mapsvg").addEventListener("click",ev=>{ const n=ev.target.closest("[data-node]"); if(!n) return; selectNode(+n.dataset.node); });
   $("bossBox").onclick=()=>showBoss(boss);
-  const sc=$("mapScroll"); requestAnimationFrame(()=>{ sc.scrollTop=Math.max(0,(Y(R.step)/H)*sc.scrollHeight-sc.clientHeight*0.6); });
+  if($("spBox")) $("spBox").onclick=()=>toast(`<b>${sp.n}</b><br>Bônus: ${sp.bonus}<br>Exigência por luta: ${sp.req}`);
 }
 function sponsorLine(){
   const S=SPONSORS[R.sponsor.id];
