@@ -31,3 +31,16 @@ Vida perdida por luta comum: ~2 no andar 1, ~10 no andar 9, ~25 no andar 12. Che
 - O progresso entre corridas tem efeito claro: sem melhorias, ~35% de vitórias; com tudo no máximo, ~65%.
 - A Temporada 5 com tudo no máximo é o desafio final: só combos bem montados passam.
 - Os Fãs preferidos do robô (Câmera de Replay, Roteiro Pronto, Fã Obcecado) refletem a tabela que eu dei a ele, não necessariamente os melhores. Vale observar o que jogadores reais escolhem.
+
+## Pacote "Roteiros da Nova Temporada" (30 cartas novas)
+
+8 cartas por classe + 6 neutras. As comuns entram no jogo direto; as incomuns, raras e lendárias (18) são liberadas no Estúdio.
+Arquétipos: Brigão (contra-ataque e combos de Força), Pirotécnico (bombas e queimadura em massa), Dublê (risco controlado),
+neutras que viabilizam combos (Coringa de Cena, Close-up, Duplicar Cena, Ensaio Rápido).
+
+Vitória do robô, sem / com o pacote: sem melhorias 23% / 20%; tudo no máximo ~67%¹ / 73%; Temporada 5 com tudo no máximo ~9%¹ / 16%.
+Dentro do ruído estatístico (±10 pontos): o pacote não deixou o jogo mais fácil nem mais difícil. Com ele, as três classes ficaram iguais (20% cada, sem melhorias).
+Nenhuma carta nova aparece como obrigatória: as corridas que pegam cada uma vencem perto da média.
+
+¹ Medidos antes deste pacote (não foram rodados de novo nesta comparação).
+Precaução: o nível de combo foi limitado a 6, porque o Lutador Profissional mantém o combo entre turnos e ele poderia crescer sem limite.

@@ -247,6 +247,13 @@ const CARDS={
  pausa:{n:"Pausa Dramática",cls:"N",type:"skl",rar:"c",cost:1,art:"shield",txt:u=>`Ganhe <b>${u?9:6}</b> de escudo. No próximo turno, compre 1 carta a mais.`,play:u=>{gainBlock(u?9:6);B.nextDraw++}},
  episodio:{n:"Episódio Final",cls:"N",type:"atk",rar:"l",cost:3,tgt:"all",art:"star",ex:()=>true,txt:u=>`Cause <b>${u?8:6}</b> de dano a todos, 3 vezes. +5 Audiência. Exaure.`,play:u=>{for(let i=0;i<3;i++)hitAll(u?8:6);aud(5)}},
  vitalicio:{n:"Contrato Vitalício",cls:"N",type:"pow",rar:"l",cost:u=>u?2:3,art:"bolt",txt:u=>`Poder: ganhe <b>1</b> de energia a mais no início de cada turno.`,play:u=>{B.pw.energia++}},
+ // ---- Pacote "Nova Temporada": cartas neutras que viabilizam combos ----
+ coringa:{n:"Coringa de Cena",cls:"N",type:"skl",rar:"r",pk:1,cost:0,art:"star",ex:()=>true,txt:u=>`<b>Curinga:</b> conta como o naipe do combo atual (continua o combo). Compre ${u?2:1} carta${u?"s":""}. Exaure.`,play:u=>drawN(u?2:1)},
+ ensaiorapido:{n:"Ensaio Rápido",cls:"N",type:"skl",rar:"u",pk:1,cost:u=>u?0:1,art:"bolt",txt:u=>`Ganhe 1 carga de habilidade de <b>cada</b> naipe.`,play:u=>{for(const k in B.charge)B.charge[k]++}},
+ closeup:{n:"Close-up",cls:"N",type:"skl",rar:"u",pk:1,cost:1,art:"eye",txt:u=>`O próximo ataque neste turno causa o <b>dobro</b> de dano.${u?" Compre 1 carta.":""}`,play:u=>{B.nextDouble=true;if(u)drawN(1)}},
+ aquecer:{n:"Aquecer a Plateia",cls:"N",type:"skl",rar:"c",cost:1,art:"mic",txt:u=>`Ganhe <b>${u?9:6}</b> de escudo e 2 de Audiência.`,play:u=>{gainBlock(u?9:6);aud(2)}},
+ duplicar:{n:"Duplicar Cena",cls:"N",type:"skl",rar:"l",pk:1,cost:u=>u?1:2,art:"cards",ex:()=>true,txt:u=>`Repita o efeito da <b>última carta</b> jogada neste turno (de graça). Exaure.`,play:u=>replayLast()},
+ corte:{n:"Corte Seco",cls:"N",type:"atk",rar:"c",cost:0,tgt:"one",art:"sword",txt:u=>`Cause <b>${u?6:4}</b> de dano. Se for a primeira carta do turno, compre 1 carta.`,play:(u,t)=>{const first=B.cardsTurn===0;hit(t,u?6:4);if(first)drawN(1)}},
  spam:{n:"Spam de Anúncio",cls:"X",type:"cur",rar:"x",cost:1,art:"cards",ex:()=>true,txt:u=>`Não faz nada. Exaure. (Lixo colocado pelos inimigos.)`,play:u=>{}},
  // Brigão
  cabecada:{n:"Cabeçada",cls:"L",type:"atk",rar:"s",cost:2,tgt:"one",art:"skull",txt:u=>`Cause <b>${u?12:9}</b> de dano. Aplique <b>2</b> Vulnerável.`,play:(u,t)=>{hit(t,u?12:9);applyEn(t,"vuln",2)}},
@@ -261,6 +268,15 @@ const CARDS={
  final:{n:"Finalizador Televisionado",cls:"L",type:"atk",rar:"r",cost:3,tgt:"one",art:"star",txt:u=>`Cause <b>${u?40:30}</b> de dano. Se matar: +4 Audiência.`,play:(u,t)=>{hit(t,u?40:30);if(t.hp<=0)aud(4)}},
  folego:{n:"Segundo Fôlego",cls:"L",type:"skl",rar:"u",cost:1,art:"shield",txt:u=>`Ganhe <b>${u?9:6}</b> de escudo. Compre 2 cartas.`,play:u=>{gainBlock(u?9:6);drawN(2)}},
  climax:{n:"Clímax",cls:"L",type:"skl",rar:"l",cost:u=>u?1:2,art:"up",ex:()=>true,txt:u=>`<b>Dobre</b> sua Força. Exaure.`,play:u=>{B.st.str*=2}},
+ // ---- Brigão: contra-ataque e combos de Força ----
+ revide:{n:"Revide",cls:"L",type:"skl",rar:"u",pk:1,cost:1,art:"shield",txt:u=>`Ganhe <b>${u?10:7}</b> de escudo. Até o seu próximo turno, cada ataque que você receber devolve <b>${u?4:3}</b> de dano.`,play:u=>{gainBlock(u?10:7);B.thorns+=u?4:3}},
+ couraca:{n:"Couraça de Pneus",cls:"L",type:"pow",rar:"r",pk:1,cost:u=>u?1:2,art:"shield",txt:u=>`Poder: no começo do seu turno, você mantém <b>metade</b> do escudo que sobrou.`,play:u=>{B.pw.retain=1}},
+ ombrada:{n:"Ombrada",cls:"L",type:"atk",rar:"c",cost:1,tgt:"one",art:"sword",txt:u=>`Cause <b>${u?9:6}</b> de dano e ganhe <b>${u?6:4}</b> de escudo.`,play:(u,t)=>{hit(t,u?9:6);gainBlock(u?6:4)}},
+ sequencia:{n:"Sequência de Socos",cls:"L",type:"atk",rar:"u",pk:1,cost:1,tgt:"one",art:"sword",txt:u=>`Cause <b>${u?4:3}</b> de dano várias vezes: 2 + o nível do combo atual.`,play:(u,t)=>{const n=2+B.lvl;for(let i=0;i<n;i++){if(t.hp<=0)break;hit(t,u?4:3)}}},
+ aquecimento:{n:"Aquecimento",cls:"L",type:"skl",rar:"c",cost:0,art:"up",ex:()=>true,txt:u=>`Ganhe <b>${u?2:1}</b> de Força. Exaure.`,play:u=>gainStr(u?2:1)},
+ murro:{n:"Murro na Mesa",cls:"L",type:"atk",rar:"c",cost:2,tgt:"one",art:"skull",txt:u=>`Cause <b>${u?16:12}</b> de dano. Se for a 3ª carta (ou mais) de um combo, atordoa o alvo.`,play:(u,t)=>{const lv=B.lvl;hit(t,u?16:12);if(lv>=2&&t.hp>0)t.stun=1}},
+ guarda:{n:"Guarda Alta",cls:"L",type:"skl",rar:"c",cost:1,art:"shield",txt:u=>`Ganhe <b>${u?11:8}</b> de escudo. Com 3 ou mais de Força, ganhe mais 5.`,play:u=>gainBlock((u?11:8)+(B.st.str>=3?5:0))},
+ profissional:{n:"Lutador Profissional",cls:"L",type:"pow",rar:"l",pk:1,cost:u=>u?2:3,art:"crown",txt:u=>`Poder: seu combo <b>não zera</b> no fim do turno.`,play:u=>{B.pw.keepCombo=1}},
  grito:{n:"Grito de Guerra",cls:"L",type:"skl",rar:"u",cost:0,art:"cards",ex:()=>true,txt:u=>`Compre <b>${u?3:2}</b> cartas. Exaure.`,play:u=>drawN(u?3:2)},
  // Pirotécnico
  coquetel:{n:"Coquetel Incendiário",cls:"P",type:"atk",rar:"s",cost:1,tgt:"one",art:"flame",txt:u=>`Cause <b>${u?7:5}</b> de dano. Aplique <b>${u?7:5}</b> Queimadura.`,play:(u,t)=>{hit(t,u?7:5);burn(t,u?7:5)}},
@@ -276,6 +292,15 @@ const CARDS={
  detona:{n:"Detonação",cls:"P",type:"atk",rar:"r",cost:1,tgt:"one",art:"fire",txt:u=>`Cause dano igual ao <b>dobro</b> da Queimadura do alvo.${u?"":" Remove a Queimadura."}`,play:(u,t)=>{const b=t.st.burn;hit(t,2*b);if(!u)t.st.burn=0}},
  confete:{n:"Granada de Confete",cls:"P",type:"skl",rar:"c",cost:0,art:"star",txt:u=>`+<b>${u?4:3}</b> Audiência. Compre 1 carta.`,play:u=>{aud(u?4:3);drawN(1)}},
  recarga:{n:"Recarga",cls:"P",type:"skl",rar:"u",cost:u=>u?0:1,art:"cards",txt:u=>`Compre <b>3</b> cartas.`,play:u=>drawN(3)},
+ // ---- Pirotécnico: bombas e queimadura em massa ----
+ faisca:{n:"Faísca",cls:"P",type:"skl",rar:"c",cost:0,tgt:"one",art:"flame",txt:u=>`Aplique <b>${u?4:3}</b> de Queimadura.`,play:(u,t)=>burn(t,u?4:3)},
+ ondas:{n:"Ondas de Calor",cls:"P",type:"skl",rar:"u",pk:1,cost:1,art:"fire",txt:u=>`Todo inimigo que já tem Queimadura recebe mais <b>${u?5:3}</b>.`,play:u=>foes().forEach(e=>{if(e.st.burn>0)burn(e,u?5:3)})},
+ estopim:{n:"Estopim",cls:"P",type:"pow",rar:"u",pk:1,cost:1,art:"flame",txt:u=>`Poder: no começo do seu turno, aplique <b>${u?3:2}</b> de Queimadura a um inimigo aleatório.`,play:u=>{B.pw.estopim+=u?3:2}},
+ bomba:{n:"Bomba-relógio",cls:"P",type:"skl",rar:"u",pk:1,cost:1,art:"skull",txt:u=>`Daqui a 2 turnos, no começo do seu turno, causa <b>${u?28:20}</b> de dano a todos os inimigos.`,play:u=>B.bombs.push({in:2,d:u?28:20})},
+ termico:{n:"Escudo Térmico",cls:"P",type:"skl",rar:"c",cost:1,art:"shield",txt:u=>`Ganhe escudo igual à Queimadura total dos inimigos (mín. 5, máx. ${u?30:20}).`,play:u=>gainBlock(Math.max(5,Math.min(u?30:20,foes().reduce((t,e)=>t+e.st.burn,0))))},
+ fagulhas:{n:"Chuva de Fagulhas",cls:"P",type:"atk",rar:"c",cost:1,tgt:"all",art:"star",txt:u=>`Cause <b>${u?6:4}</b> de dano a todos e aplique 1 de Queimadura a todos.`,play:u=>{hitAll(u?6:4);foes().forEach(e=>burn(e,1))}},
+ combustao:{n:"Combustão Espontânea",cls:"P",type:"skl",rar:"r",pk:1,cost:u=>u?1:2,art:"fire",txt:u=>`Cada inimigo recebe dano igual à própria Queimadura (ela não diminui).`,play:u=>foes().forEach(e=>damageEnemy(e,e.st.burn,false))},
+ inferno:{n:"Inferno no Palco",cls:"P",type:"pow",rar:"l",pk:1,cost:u=>u?2:3,art:"fire",txt:u=>`Poder: a Queimadura dos inimigos <b>não diminui</b> mais.`,play:u=>{B.pw.inferno=1}},
  supernova:{n:"Supernova",cls:"P",type:"skl",rar:"l",cost:u=>u?1:2,art:"fire",ex:()=>true,txt:u=>`<b>Triplique</b> a Queimadura de todos os inimigos. Exaure.`,play:u=>foes().forEach(e=>{e.st.burn*=3})},
  // Dublê
  queda:{n:"Queda Ensaiada",cls:"D",type:"skl",rar:"s",cost:1,art:"shield",txt:u=>`Ganhe <b>${u?14:11}</b> de escudo. Perca 1 de vida.`,play:u=>{gainBlock(u?14:11);loseHp(1)}},
@@ -290,6 +315,15 @@ const CARDS={
  bandagem:{n:"Bandagem Rápida",cls:"D",type:"skl",rar:"c",cost:0,art:"heart",txt:u=>`Cure <b>${u?5:3}</b> de vida.`,play:u=>heal(u?5:3)},
  risco:{n:"Cena de Risco",cls:"D",type:"atk",rar:"c",cost:1,tgt:"one",art:"sword",txt:u=>`Cause <b>${u?12:9}</b> de dano. Se sua vida estiver abaixo da metade, ganhe 1 de Força.`,play:(u,t)=>{hit(t,u?12:9);if(R.hp<R.maxHp/2)gainStr(1)}},
  aplausos:{n:"Aplausos",cls:"D",type:"skl",rar:"u",cost:1,art:"mic",txt:u=>`Ganhe escudo igual ao <b>dobro</b> da sua Audiência atual${u?" +4":""}.`,play:u=>gainBlock(B.aud*2+(u?4:0))},
+ // ---- Dublê: risco controlado ----
+ tropeco:{n:"Tropeço Ensaiado",cls:"D",type:"skl",rar:"c",cost:0,art:"cards",txt:u=>`Perca <b>${u?1:2}</b> de vida. Compre 2 cartas.`,play:u=>{loseHp(u?1:2);drawN(2)}},
+ airbag:{n:"Airbag",cls:"D",type:"skl",rar:"c",cost:1,art:"shield",txt:u=>`Ganhe <b>${u?13:10}</b> de escudo. Se você perdeu vida neste turno, ganhe mais 6.`,play:u=>gainBlock((u?13:10)+(B.lostTurn>0?6:0))},
+ cabo:{n:"Cabo de Aço",cls:"D",type:"atk",rar:"u",pk:1,cost:1,tgt:"one",art:"sword",txt:u=>`Cause <b>${u?10:7}</b> de dano. Se sua vida estiver abaixo da metade, cause de novo.`,play:(u,t)=>{hit(t,u?10:7);if(R.hp<R.maxHp/2)hit(t,u?10:7)}},
+ remendo:{n:"Remendo de Set",cls:"D",type:"skl",rar:"u",pk:1,cost:1,art:"heart",txt:u=>`Cure <b>${u?8:5}</b> de vida e ganhe escudo igual ao que curou.`,play:u=>{const h0=R.hp;heal(u?8:5);gainBlock(R.hp-h0)}},
+ ovacao:{n:"Ovação",cls:"D",type:"skl",rar:"u",pk:1,cost:1,art:"mic",txt:u=>`Ganhe 1 de Audiência para cada 5 de vida perdida nesta luta (máx. ${u?7:5}). Compre 1 carta.`,play:u=>{aud(Math.min(u?7:5,Math.floor(Math.max(0,B.hpStart-R.hp)/5)));drawN(1)}},
+ quedalivre:{n:"Queda Livre",cls:"D",type:"atk",rar:"r",pk:1,cost:2,tgt:"all",art:"skull",txt:u=>`Cause a todos dano igual a <b>${u?3:2}×</b> a vida que você perdeu neste turno (mín. 6).`,play:u=>hitAll(Math.max(6,B.lostTurn*(u?3:2)))},
+ adrenalina:{n:"Adrenalina",cls:"D",type:"skl",rar:"c",cost:0,art:"bolt",txt:u=>`Perca <b>${u?2:4}</b> de vida. Ganhe 1 de energia e 1 de Força.`,play:u=>{loseHp(u?2:4);B.energy++;gainStr(1)}},
+ bilheteria:{n:"Bilheteria Recorde",cls:"D",type:"skl",rar:"l",pk:1,cost:1,art:"coin",ex:()=>true,txt:u=>`Para cada 10 de vida perdida nesta luta (máx. ${u?4:3}): ganhe 1 de energia e compre 2 cartas. Exaure.`,play:u=>{const k=Math.min(u?4:3,Math.floor(Math.max(0,B.hpStart-R.hp)/10));B.energy+=k;drawN(2*k)}},
  imortal:{n:"Imortal por um Dia",cls:"D",type:"skl",rar:"l",cost:2,art:"heart",ex:()=>true,txt:u=>`Ganhe <b>${u?20:15}</b> de escudo. Até o seu próximo turno, sua vida não cai abaixo de 1. Exaure.`,play:u=>{gainBlock(u?20:15);B.immortal=true}},
 };
 const costOf=c=>{const d=CARDS[c.id].cost;return (typeof d==="function"?d(c.up):d)+(c.tax||0)};
@@ -304,8 +338,12 @@ function cardHTML(c,cls=""){
 // Cada carta tem um naipe. Jogar cartas do mesmo naipe em sequência forma um COMBO:
 // cada carta seguida ganha +15% de dano por nível, +2 de escudo, +1 de Queimadura e (Espetáculo) +1 de Audiência.
 // Os naipes jogados também carregam as habilidades especiais da classe.
-const NZ={F:{n:"Força",col:"#e2475d",ic:"sword"},D:{n:"Defesa",col:"#3f8ee8",ic:"shield"},G:{n:"Fogo",col:"#ff8a3d",ic:"flame"},E:{n:"Espetáculo",col:"#ff8de1",ic:"star"}};
-const NZ_OF={esquiva:"E",pose:"E",holofote:"E",merch:"E",episodio:"E",vitalicio:"E",lanche:"D",pausa:"D",contra:"D",
+const NZ={"*":{n:"Curinga",col:"#9a7ad6",ic:"star"},F:{n:"Força",col:"#e2475d",ic:"sword"},D:{n:"Defesa",col:"#3f8ee8",ic:"shield"},G:{n:"Fogo",col:"#ff8a3d",ic:"flame"},E:{n:"Espetáculo",col:"#ff8de1",ic:"star"}};
+const NZ_OF={coringa:"*",ensaiorapido:"E",closeup:"E",aquecer:"E",duplicar:"E",corte:"F",
+ revide:"D",couraca:"D",ombrada:"F",sequencia:"F",aquecimento:"F",murro:"F",guarda:"D",profissional:"F",
+ faisca:"G",ondas:"G",estopim:"G",bomba:"G",termico:"D",fagulhas:"G",combustao:"G",inferno:"G",
+ tropeco:"E",airbag:"D",cabo:"F",remendo:"D",ovacao:"E",quedalivre:"F",adrenalina:"F",bilheteria:"E",
+ esquiva:"E",pose:"E",holofote:"E",merch:"E",episodio:"E",vitalicio:"E",lanche:"D",pausa:"D",contra:"D",
  cadeira:"E",encarada:"E",inflar:"F",academia:"F",final:"E",folego:"D",grito:"F",climax:"F",arremesso:"D",
  coquetel:"G",foguete:"G",fumaca:"D",molotov:"G",fogos:"E",pavio:"G",barril:"G",chamas:"G",show:"G",detona:"G",confete:"E",recarga:"E",supernova:"G",
  queda:"D",acrobacia:"E",salto:"F",serra:"F",acolchoado:"D",dublecorpo:"D",explosao:"E",hospital:"F",desespero:"F",bandagem:"D",risco:"F",aplausos:"E",imortal:"D"};
@@ -550,6 +588,7 @@ const UNLOCKS={
  pot:{n:"Bolsa de Poções",cost:90,ic:"potion",col:"#ff6b7f",d:"+1 espaço de poção (4 no total)."},
  rel:{n:"Kit de Estreia",cost:140,ic:"box",col:"#5ee6a8",d:"No início de cada corrida, escolha 1 de 3 equipamentos."},
  lend:{n:"Cartas Lendárias",cost:180,ic:"star",col:"#ffcc4d",d:"Cartas lendárias passam a aparecer nas recompensas e lojas."},
+ pack1:{n:"Roteiros da Nova Temporada",cost:110,ic:"cards",col:"#8ab4d6",d:"Libera 18 cartas novas (incomuns, raras e lendárias) nas recompensas e lojas, incluindo o Coringa de Cena, que continua qualquer combo."},
  dub:{n:"Classe: Dublê",cost:220,ic:"user",col:"#5ee6a8",d:"Libera a 3ª classe, que se machuca de propósito para ficar mais forte."},
 };
 let META={fama:0,spent:0,unlocks:[],upg:{},seasonMax:0,runs:0,wins:0,best:null,history:[],maxFloor:0};
@@ -920,7 +959,8 @@ function startCombat(kind){
   if(fRule()==="greve"&&R.fans.length){ B.fanOff=pick(R.fans).id; toast(`Greve: <b>${FANS[B.fanOff].n}</b> não vai trabalhar nesta luta.`,"stay"); }
   if(fRule()==="nobre") B.st.vuln=1;
   if((R.floorTurns||0)>COLLAPSE) toast("O andar está desabando: inimigos começam com +2 de Força!","stay");
-  B.pw.energia=0; B.pw.furia=0;
+  B.pw.energia=0; B.pw.furia=0; B.pw.retain=0; B.pw.keepCombo=0; B.pw.estopim=0; B.pw.inferno=0;
+  B.thorns=0; B.bombs=[]; B.nextDouble=false; B.lostTurn=0; B.lastPlayed=null;
   if(has("botas")) B.block=6;
   if(hasSp("seguro")) B.block+=5;
   if(has("halter")) B.st.str=1;
@@ -933,7 +973,11 @@ function startCombat(kind){
   startTurn(true);
 }
 function startTurn(first){
-  B.turn++; B.block=first?B.block:0; B.cardsTurn=0; B.killsTurn=0; B.immortal=false; B.fanFlags={cheat:B.fanFlags.cheat};
+  B.turn++; B.block=first?B.block:(B.pw.retain?Math.floor(B.block/2):0); B.thorns=0; B.lostTurn=0; B.nextDouble=false;
+  if(!first){ for(const bm of B.bombs) bm.in--; const boom=B.bombs.filter(bm=>bm.in<=0); B.bombs=B.bombs.filter(bm=>bm.in>0);
+    for(const bm of boom){ toast(`<b>Bomba-relógio</b> explodiu: ${bm.d} de dano em todos!`,2500); foes().forEach(e=>damageEnemy(e,bm.d,false)); }
+    if(B.pw.estopim&&foes().length) burn(pick(foes()),B.pw.estopim);
+    if(!foes().length){ winCombat(); return; } } B.cardsTurn=0; B.killsTurn=0; B.immortal=false; B.fanFlags={cheat:B.fanFlags.cheat};
   B.energy=3+(has("contrato")?1:0)+(first&&has("tenis")?1:0)+(first&&hasSp("zap")?1:0)+(first&&fanOn("abertura")?1:0)+B.pw.energia;
   if(B.pw.academia) B.st.str+=B.pw.academia;
   drawN(Math.max(1,5+(first&&has("mochila")?2:0)+B.nextDraw+(fanOn("lenta")?1:0)-(fRule()==="sinal"?1:0))); B.nextDraw=0;
@@ -958,6 +1002,7 @@ function cheatDeath(){
   if(R.hp<=0&&B&&!B.over&&fanOn("dubledodu")&&!B.fanFlags.cheat){ R.hp=1; B.fanFlags.cheat=1; fanPing("dubledodu"); toast("<b>Dublê do Dublê</b> entrou na frente do golpe! Você ficou com 1 de vida.","stay"); }
 }
 function loseHp(n){
+  if(B&&!B.over&&!B.busy) B.lostTurn+=n;
   R.hp-=n; if(B&&B.immortal&&R.hp<1) R.hp=1; cheatDeath();
   if(B&&!B.over&&!B.busy&&B.pw.furia&&n>0) gainStr(B.pw.furia);
   checkDeath();
@@ -987,6 +1032,7 @@ function hit(e,base){
   if(B.curCard&&B.curCard.up&&fanOn("arte")) n+=3;
   if(B.firstAtk){ n+=8; B.firstAtk=false; }
   if(B.lvl>0) n*=1+comboPct()*B.lvl;
+  if(B.nextDouble&&B.curCard&&CARDS[B.curCard.id].type==="atk"){ n*=2; B.nextDouble=false; }
   if(fanOn("piro")&&e.st.burn>0) n*=1.4;
   if(B.st.weak>0) n*=0.75;
   damageEnemy(e,Math.max(0,Math.floor(n)),true);
@@ -1021,14 +1067,15 @@ function playCard(uidc,target){
   if(!canPlay(c)) return false;
   if(needsTarget(c)){ if(!target){ const f=foes(); if(f.length===1) target=f[0]; else return false; } if(target.hp<=0) return false; }
   B.energy-=costOf(c); B.hand.splice(i,1); B.sel=null; B.selAb=null; c.tax=0;
-  const nz=nzOf(c.id);
+  let nz=nzOf(c.id); if(nz==="*") nz=B.combo.nz||null; // curinga continua o combo atual
   if(nz&&B.combo.nz===nz) B.combo.n++; else B.combo={nz,n:nz?1:0};
-  const lvl=Math.max(0,B.combo.n-1); B.lvl=lvl; B.curCard=c; B.cb={};
+  const lvl=Math.min(6,Math.max(0,B.combo.n-1)); B.lvl=lvl; B.curCard=c; B.cb={}; // nível de combo limitado a 6
   if(nz) B.charge[nz]++;
   d.play(c.up,target);
   if(fanOn("obcecado")&&nz==="F"&&!B.fanFlags.obcecado&&d.type!=="pow"&&foes().length){
     B.fanFlags.obcecado=1; B.cb={}; let t2=target; if(needsTarget(c)&&(!t2||t2.hp<=0)) t2=foes()[0]; d.play(c.up,t2); fanPing("obcecado"); }
   if(d.type==="atk"&&B.pw.show) foes().forEach(e=>burn(e,B.pw.show));
+  if(c.id!=="duplicar") B.lastPlayed={id:c.id,up:c.up,t:target?target.uid:null};
   B.curCard=null; B.lvl=0; B.cb={};
   for(const fo of R.fans){ const F=FANS[fo.id]; if(F.onPlay&&fanOn(fo.id)) F.onPlay(c,lvl,fo); }
   if(lvl>=3) ach("sequencia");
@@ -1036,6 +1083,14 @@ function playCard(uidc,target){
   if(c.id==="spam"){ R.stats.spam++; if(R.stats.spam>=3) ach("limpeza"); }
   B.cardsTurn++; R.stats.cards++; if(B.cardsTurn>=6) ach("combo");
   afterAction(); return true;
+}
+// Duplicar Cena: repete o efeito da última carta jogada no turno
+function replayLast(){
+  const L=B.lastPlayed; if(!L) { toast("Nenhuma carta para repetir neste turno."); return; }
+  const d=CARDS[L.id]; if(d.type==="pow"){ toast("Poderes não podem ser repetidos."); return; }
+  let t=L.t!=null?B.enemies.find(e=>e.uid===L.t):null; if(d.tgt==="one"&&(!t||t.hp<=0)) t=foes()[0];
+  if(d.tgt==="one"&&!t) return;
+  const prev=B.curCard; B.curCard={id:L.id,up:L.up}; B.cb={}; d.play(L.up,t); B.curCard=prev;
 }
 function afterAction(){
   renderHeader();
@@ -1066,14 +1121,14 @@ function flushSponsor(){
 async function endTurn(){
   if(!B||B.busy||B.over) return;
   B.busy=true; B.sel=null; B.selAb=null;
-  B.hand.forEach(c=>c.tax=0); B.combo={nz:null,n:0};
+  B.hand.forEach(c=>c.tax=0); if(!B.pw.keepCombo) B.combo={nz:null,n:0};
   R.floorTurns=(R.floorTurns||0)+1;
   if(fRule()==="aovivo"&&B.aud===0){ foes().forEach(e=>e.st.str+=1); toast("Ao vivo: a barra de Audiência estava vazia e os inimigos ganharam 1 de Força.",2500); }
   B.discard.push(...B.hand); B.hand=[];
   renderCombat();
   const b0=B;
   // queimaduras
-  for(const e of foes()) if(e.st.burn>0){ const n=e.st.burn; e.hp-=n; e.st.burn--; floatNum(e,`-${n}`,"#ff9a3d"); if(e.hp<=0) kill(e,"burn"); else checkPhase(e); }
+  for(const e of foes()) if(e.st.burn>0){ const n=e.st.burn; e.hp-=n; if(!B.pw.inferno) e.st.burn--; floatNum(e,`-${n}`,"#ff9a3d"); if(e.hp<=0) kill(e,"burn"); else checkPhase(e); }
   renderCombat(); await sleep(350); if(B!==b0) return;
   if(!foes().length){ winCombat(); return; }
   for(const e of foes()){
@@ -1085,7 +1140,8 @@ async function endTurn(){
     if(m.v){ for(let k=0;k<(m.x||1);k++){ let n=Math.round(m.v*sc)+e.st.str; if(e.st.weak>0) n=Math.floor(n*0.75); if(B.st.vuln>0) n=Math.floor(n*1.5);
         const ab=Math.min(B.block,n); B.block-=ab; R.hp-=n-ab; if(B.immortal&&R.hp<1) R.hp=1; cheatDeath();
         if(n-ab>0&&fRule()==="liquida"&&R.gold>0){ R.gold=Math.max(0,R.gold-3); }
-        flashPlayer(n-ab); } }
+        flashPlayer(n-ab);
+        if(B.thorns>0&&e.hp>0){ damageEnemy(e,B.thorns,false); if(e.hp<=0) break; } } }
     if(m.weak) B.st.weak+=m.weak; if(m.vuln) B.st.vuln+=m.vuln;
     if(m.summon&&foes().length<4){ const ne=mkEnemy(m.summon); ne.justSummoned=true; B.enemies.push(ne); toast(`${e.d.n} chamou: ${ne.d.n}!`,"stay"); }
     if(m.junk){ for(let k=0;k<m.junk;k++) B.discard.push({id:"spam",up:false,uid:++uid}); toast(`+${m.junk} Spam de Anúncio no seu descarte!`,"stay"); }
@@ -1150,11 +1206,11 @@ function renderCombat(){
   const spS=R.sponsor&&R.sponsor.active?SPONSORS[R.sponsor.id]:null;
   $("pbar").innerHTML=`<div class="orb">${B.energy}</div><div class="pinfo">
      <div class="bar ${B.block?"blk":""}"><i style="width:${R.hp/R.maxHp*100}%;background:linear-gradient(#5ee6a8,#1f9a63)"></i><span>${R.hp}/${R.maxHp}${B.block?` · escudo ${B.block}`:""}</span></div>
-     <div class="sts" style="justify-content:flex-start">${stsHTML(B.st,0)}${B.pw.academia?`<span class="st">Academia</span>`:""}${B.pw.show?`<span class="st">Show</span>`:""}${B.pw.energia?`<span class="st">+${B.pw.energia} energia</span>`:""}${B.pw.furia?`<span class="st">Fúria</span>`:""}${B.immortal?`<span class="st" style="color:var(--ok)">Imortal</span>`:""}</div>
+     <div class="sts" style="justify-content:flex-start">${stsHTML(B.st,0)}${B.pw.academia?`<span class="st">Academia</span>`:""}${B.pw.show?`<span class="st">Show</span>`:""}${B.pw.energia?`<span class="st">+${B.pw.energia} energia</span>`:""}${B.pw.furia?`<span class="st">Fúria</span>`:""}${B.pw.retain?`<span class="st">Couraça</span>`:""}${B.pw.keepCombo?`<span class="st">Combo fixo</span>`:""}${B.pw.estopim?`<span class="st">Estopim ${B.pw.estopim}</span>`:""}${B.pw.inferno?`<span class="st">Inferno</span>`:""}${B.thorns?`<span class="st" style="color:#ff9aa8">Revide ${B.thorns}</span>`:""}${B.nextDouble?`<span class="st" style="color:var(--acc)">Próximo ataque ×2</span>`:""}${B.bombs.length?`<span class="st" style="color:#ff8a3d">Bomba em ${Math.min(...B.bombs.map(b=>b.in))}</span>`:""}${B.immortal?`<span class="st" style="color:var(--ok)">Imortal</span>`:""}</div>
      <div class="aud">${ico("mic","#ff8de1",13)}AUDIÊNCIA<div class="ticks">${Array.from({length:th},(_,i)=>`<i class="${i<B.aud?"on":""}"></i>`).join("")}</div>${B.aud}/${th}</div>
      ${spS?`<div class="spreq" style="color:${spS.ok()?"var(--ok)":"var(--mut)"}">${ico(spS.ic,spS.col,11)} ${spS.n}: ${spS.prog()} ${spS.ok()?"✓":""}</div>`:""}</div>`;
   // combo e habilidades
-  const cz=B.combo.nz, clvl=Math.max(0,B.combo.n-1);
+  const cz=B.combo.nz, clvl=Math.min(6,Math.max(0,B.combo.n-1));
   $("abil").innerHTML=`<div class="combo ${B.combo.n>=1&&cz?"on":""}">${cz?`${ico(NZ[cz].ic,NZ[cz].col,12)} ${NZ[cz].n}<big>COMBO ${B.combo.n}</big>${clvl?`+${Math.round(comboPct()*100*clvl)}% dano`:"próxima igual: +"+Math.round(comboPct()*100)+"%"}`:`COMBO<br><span style="font-weight:700">jogue o mesmo naipe em sequência</span>`}</div>`+
     ABIL[R.cls].map((a,i)=>{const c=abCost(a);return `<button class="abil ${abReady(a)?"rdy":""} ${B.selAb===i?"sel":""}" data-ab="${i}"><b>${abReady(a)?"✦ ":""}${a.n}</b>${Object.keys(c).map(k=>`${ico(NZ[k].ic,NZ[k].col,11)}${Math.min(B.charge[k],c[k])}/${c[k]}`).join(" ")}</button>`}).join("");
   let pv="";
@@ -1195,7 +1251,7 @@ function winCombat(){
   setTimeout(()=>renderReward(loot),500*SPEED);
 }
 function randomRelic(){ const pool=Object.keys(RELICS).filter(k=>!R.relics.includes(k)); return pool.length?pick(pool):null; }
-function cardPool(rar){ return Object.keys(CARDS).filter(k=>{const d=CARDS[k];return (d.cls==="N"||d.cls===R.cls)&&d.rar===rar;}); }
+function cardPool(rar){ return Object.keys(CARDS).filter(k=>{const d=CARDS[k];return (d.cls==="N"||d.cls===R.cls)&&d.rar===rar&&(!d.pk||unl("pack1"));}); }
 function rewardCards(n=3,rareBoost=0){
   const out=[];
   let guard=0;
@@ -1323,7 +1379,7 @@ function showRules(){
   openOv(`<h2>Como jogar</h2>
   <p>Desça <b>12 andares</b>, divididos em 4 atos. Cada andar tem um tema, uma <b>regra especial</b> (toque nela no mapa) e um <b>chefe</b>. O mapa tem 4 fileiras de salas: siga as trilhas e planeje o caminho. A última fileira é sempre uma Zona Segura. A cada fim de ato (andares 3, 6 e 9) você se cura por completo e ganha um Fã. Os inimigos ficam mais fortes a cada andar.</p>
   <h3>Desabamento</h3><p>Cada andar aguenta ${COLLAPSE} turnos de luta. Passou disso, ele começa a desabar: todo inimigo começa as lutas com +2 de Força. Vencer rápido importa.</p>
-  <h3>Naipes e combos</h3><p>Toda carta tem um naipe: ${ico("sword","#e2475d",13)} Força, ${ico("shield","#3f8ee8",13)} Defesa, ${ico("flame","#ff8a3d",13)} Fogo ou ${ico("star","#ff8de1",13)} Espetáculo (aparece no rodapé da carta). Jogar cartas do <b>mesmo naipe em sequência</b> forma um <b>combo</b>: cada carta seguida ganha +15% de dano por nível, +2 de escudo, +1 de Queimadura e, se for Espetáculo, +1 de Audiência. Trocar de naipe zera o combo.</p>
+  <h3>Naipes e combos</h3><p>Toda carta tem um naipe: ${ico("sword","#e2475d",13)} Força, ${ico("shield","#3f8ee8",13)} Defesa, ${ico("flame","#ff8a3d",13)} Fogo ou ${ico("star","#ff8de1",13)} Espetáculo (aparece no rodapé da carta). Jogar cartas do <b>mesmo naipe em sequência</b> forma um <b>combo</b>: cada carta seguida ganha +15% de dano por nível, +2 de escudo, +1 de Queimadura e, se for Espetáculo, +1 de Audiência. Trocar de naipe zera o combo. O bônus para de crescer no nível 6. A carta <b>Coringa de Cena</b> conta como qualquer naipe e continua o combo atual.</p>
   <h3>Habilidades especiais</h3><p>Cada classe tem 2 habilidades, que aparecem acima da mão. Elas se <b>carregam com os naipes</b> das cartas que você joga e, quando ficam verdes, podem ser usadas sem gastar energia.</p>
   <h3>Fãs</h3><p>Fãs são efeitos permanentes da corrida (de 3 a 5 espaços). Eles se combinam: alguns fortalecem combos, outros crescem a cada elite derrotada, outros mudam suas cartas. Ganhe Fãs em elites, chefes, lojas e intervalos de ato. Toque no ícone redondo no topo para ver o que cada um faz.</p>
   <h3>Patrocinador da corrida</h3><p>No começo, assine com um patrocinador: ele dá um bônus permanente e paga cachê quando você cumpre a exigência dele numa luta. Duas falhas seguidas e ele rompe o contrato; cumprir zera as falhas.</p>
