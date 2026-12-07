@@ -32,13 +32,27 @@ h1,h2,h3{margin:0}
 .sub{color:var(--mut);font-size:13px;line-height:1.4}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 /* combate */
-#enemies{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:6px;padding:8px 6px 4px;background:radial-gradient(ellipse at 50% 85%,#2c1f45 0%,#120d1c 70%)}
+#arena{position:relative;flex:1;min-height:0;display:flex;overflow:hidden}
+#enemies{position:relative;z-index:1;flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:6px;padding:8px 6px 4px}
 .en{flex:1 1 0;max-width:150px;min-width:0;display:flex;flex-direction:column;align-items:center;position:relative;border-radius:14px;padding:4px 2px;border:2px solid transparent;transition:transform .15s}
 .en.tg{border-color:var(--bad);background:rgba(255,93,115,.08);animation:pulse .8s infinite alternate;cursor:pointer}
 @keyframes pulse{to{background:rgba(255,93,115,.2)}}
 .en.hit{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.en svg.fig{width:100%;max-width:96px;height:auto;aspect-ratio:1}
+.en svg.fig{width:100%;max-width:96px;height:auto;aspect-ratio:1;animation:bob 2.6s ease-in-out infinite;animation-delay:var(--d,0s);transform-origin:50% 100%}
+@keyframes bob{50%{transform:translateY(-3px) scaleY(1.03)}}
+.en.elite svg.fig{filter:drop-shadow(0 0 6px #ffcc4d)}
+.en.boss svg.fig{filter:drop-shadow(0 0 10px #ff5d73)}
+.affx{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;margin-top:2px}
+.affx span{font-size:9.5px;font-weight:900;border-radius:6px;padding:1px 5px;color:#120d1c}
+#scene{position:absolute;inset:0;pointer-events:none;opacity:.55}
+#scene svg{width:100%;height:100%}
+.title-card{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px;animation:tcIn .5s}
+@keyframes tcIn{from{opacity:0;transform:scale(1.06)}}
+.title-card .ep{font-family:ui-monospace,Menlo,monospace;letter-spacing:.3em;color:#ff8de1;font-weight:900;font-size:13px}
+.title-card h1{font-size:30px;margin:6px 0 4px;text-shadow:0 3px 14px #000}
+.title-card .tsc{width:min(92vw,520px);height:180px;border-radius:16px;overflow:hidden;border:2px solid #ffffff22;margin:10px 0;position:relative}
+.title-card .tsc svg{width:100%;height:100%}
 .en.dead{opacity:0;transform:scale(.6);transition:all .4s}
 .intent{display:flex;align-items:center;gap:3px;background:#0f0b18;border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-weight:900;font-size:13px;white-space:nowrap;margin-bottom:2px}
 .enm{font-size:11px;font-weight:800;text-align:center;line-height:1.15;margin-top:1px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -229,6 +243,19 @@ const IC={
  plus:c=>`<circle r="9" fill="${c}"/><path d="M0-5V5M-5 0H5" stroke="#120d1c" stroke-width="3"/>`,
  lock:c=>`<rect x="-7" y="-1" width="14" height="10" rx="2" fill="${c}"/><path d="M-4-1V-5Q-4-9 0-9Q4-9 4-5V-1" stroke="${c}" stroke-width="2.5" fill="none"/>`,
  user:c=>`<circle cy="-4" r="5" fill="${c}"/><path d="M-9 10Q-9 1 0 1Q9 1 9 10Z" fill="${c}"/>`,
+ fist:c=>`<rect x="-8" y="-6" width="16" height="12" rx="4" fill="${c}"/><path d="M-4-6v12M0-6v12M4-6v12" stroke="#00000033" stroke-width="1.2"/><rect x="-10" y="-2" width="5" height="9" rx="2.5" fill="${c}"/><rect x="-5" y="6" width="10" height="4" rx="1" fill="${c}"/>`,
+ chair:c=>`<path d="M-6-10V4M6-10V4M-6-6H6M-6-2H6M-8 4H8M-7 4L-8 10M7 4L8 10" stroke="${c}" stroke-width="2.4" stroke-linecap="round" fill="none"/>`,
+ bomb:c=>`<circle cx="-1" cy="2" r="7.5" fill="${c}"/><path d="M3-4L7-8" stroke="${c}" stroke-width="3"/><path d="M7-8Q9-11 8-10" stroke="#ffb52e" stroke-width="2"/><circle cx="9" cy="-10" r="2" fill="#ffcc4d"/><circle cx="-4" cy="-1" r="2" fill="#fff6"/>`,
+ camera:c=>`<rect x="-10" y="-5" width="15" height="11" rx="2" fill="${c}"/><path d="M5-2L10-5V6L5 3Z" fill="${c}"/><circle cx="-3" cy="0.5" r="3.2" fill="#fff"/><circle cx="-3" cy="0.5" r="1.6" fill="${c}"/><circle cx="-7" cy="-8" r="2.5" fill="none" stroke="${c}" stroke-width="1.5"/><circle cx="0" cy="-8" r="2.5" fill="none" stroke="${c}" stroke-width="1.5"/>`,
+ confetti:c=>`<path d="M-9 9L-3-5L5 3Z" fill="${c}"/><g stroke-width="2" stroke-linecap="round"><path d="M2-9l2 2" stroke="#ff8de1"/><path d="M7-5l3-1" stroke="#5ee6a8"/><path d="M5-1l3 2" stroke="#ffcc4d"/><path d="M-2-9l-1 3" stroke="#5aa8ff"/></g>`,
+ ticket:c=>`<path d="M-10-6H10V-2A2 2 0 0 0 10 2V6H-10V2A2 2 0 0 0-10-2Z" fill="${c}"/><path d="M-3-6V6" stroke="#fff8" stroke-dasharray="2 2"/><path d="M2-2h5M2 1h4" stroke="#fff" stroke-width="1.5"/>`,
+ bandage:c=>`<rect x="-11" y="-4" width="22" height="8" rx="4" fill="${c}" transform="rotate(-35)"/><rect x="-4" y="-4" width="8" height="8" fill="#fff" transform="rotate(-35)"/><circle cx="-1" cy="0" r="0.8" fill="${c}"/><circle cx="1" cy="1" r="0.8" fill="${c}"/>`,
+ rocket:c=>`<path d="M0-11Q6-5 5 4H-5Q-6-5 0-11Z" fill="${c}"/><circle cy="-3" r="2.2" fill="#fff"/><path d="M-5 0L-9 6H-5M5 0L9 6H5" fill="${c}"/><path d="M-3 5Q0 12 3 5Z" fill="#ffb52e"/>`,
+ saw:c=>`<circle r="6" fill="${c}"/><circle r="2" fill="#fff"/><path d="M0-10l2 4h-4ZM10 0l-4 2v-4ZM0 10l-2-4h4ZM-10 0l4-2v4ZM7-7l-1 4-3-3ZM7 7l-4-1 3-3ZM-7 7l1-4 3 3ZM-7-7l4 1-3 3Z" fill="${c}"/>`,
+ spark:c=>`<path d="M0-10L2-2L10 0L2 2L0 10L-2 2L-10 0L-2-2Z" fill="${c}"/><circle r="2" fill="#fff"/>`,
+ joker:c=>`<path d="M0-11L9 0L0 11L-9 0Z" fill="${c}"/><path d="M-4-2Q-2-6 0-2Q2-6 4-2" stroke="#fff" stroke-width="1.5" fill="none"/><path d="M-3 3Q0 6 3 3" stroke="#fff" stroke-width="1.5" fill="none"/>`,
+ syringe:c=>`<rect x="-3" y="-8" width="6" height="13" rx="1" fill="${c}" transform="rotate(35)"/><path d="M0 5V11" stroke="${c}" stroke-width="1.5" transform="rotate(35)"/><path d="M-4-10H4" stroke="${c}" stroke-width="2.5" transform="rotate(35)"/><path d="M-1-4h2M-1-1h2" stroke="#fff" transform="rotate(35)"/>`,
+ quest:c=>`<circle r="10" fill="${c}"/><path d="M-3.5-3Q-3.5-7 0-7Q4-7 4-3.5Q4-1 1 0.5V3" stroke="#120d1c" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cy="6.5" r="1.6" fill="#120d1c"/>`,
 };
 const ico=(k,c="#fff",sz=16)=>`<svg width="${sz}" height="${sz}" viewBox="-11 -11 22 22" style="vertical-align:middle;flex:none">${IC[k](c)}</svg>`;
 
@@ -328,10 +355,16 @@ const CARDS={
 };
 const costOf=c=>{const d=CARDS[c.id].cost;return (typeof d==="function"?d(c.up):d)+(c.tax||0)};
 const TYPE_N={atk:"Ataque",skl:"Habilidade",pow:"Poder",cur:"Lixo"};
-const ARTC={sword:"#c22b45",shield:"#2f6fbf",up:"#7a3fc2",skull:"#5a4a6a",flame:"#e0601a",star:"#d4a000",heart:"#d43f6a",cards:"#3a6a8a",eye:"#6a3a8a",fire:"#d9480f",coin:"#c98a00",bolt:"#d48a00",user:"#5a4a8a",mic:"#c04a9a"};
+// desenho específico de cada carta (o resto usa o desenho padrão da definição)
+const CARD_ART={duplo:"fist",ombrada:"fist",sequencia:"fist",murro:"fist",cadeira:"chair",arremesso:"chair",bomba:"bomb",barril:"bomb",
+ closeup:"camera",pose:"camera",holofote:"camera",confete:"confetti",fogos:"confetti",aquecer:"confetti",episodio:"confetti",bilheteria:"ticket",merch:"ticket",
+ bandagem:"bandage",remendo:"bandage",lanche:"bandage",foguete:"rocket",serra:"saw",faisca:"spark",fagulhas:"spark",estopim:"spark",coringa:"joker",
+ adrenalina:"syringe",salto:"syringe",couraca:"saw",corte:"sword",rapida:"fist",giro:"saw",acrobacia:"star",explosao:"bomb",quedalivre:"skull",
+ tropeco:"cards",ensaiorapido:"bolt",grito:"mic",encarada:"eye",aplausos:"mic",ovacao:"mic",cabo:"fist",risco:"fist"};
+const ARTC={fist:"#b8452f",chair:"#8a5a2a",bomb:"#3a2a40",camera:"#3a4a6a",confetti:"#d43fae",ticket:"#c98a00",bandage:"#d46a7a",rocket:"#d9480f",saw:"#6a7a8a",spark:"#e08a00",joker:"#7a3fc2",syringe:"#2f8a7a",quest:"#8ab4d6",sword:"#c22b45",shield:"#2f6fbf",up:"#7a3fc2",skull:"#5a4a6a",flame:"#e0601a",star:"#d4a000",heart:"#d43f6a",cards:"#3a6a8a",eye:"#6a3a8a",fire:"#d9480f",coin:"#c98a00",bolt:"#d48a00",user:"#5a4a8a",mic:"#c04a9a"};
 function cardHTML(c,cls=""){
   const d=CARDS[c.id];
-  return `<div class="cardv ${d.type} ${c.up?"up":""} ${d.rar==="l"?"rl":""} ${cls}" data-uid="${c.uid??""}">${d.rar==="l"?`<span class="lg">LENDÁRIA</span>`:""}<div class="cost">${costOf(c)}</div><div class="cn">${d.n}${c.up?"+":""}</div><div class="art">${ico(d.art,ARTC[d.art],cls.includes("big2")?44:30)}</div><div class="ct">${d.txt(c.up)}</div><div class="ty">${nzOf(c.id)?ico(NZ[nzOf(c.id)].ic,NZ[nzOf(c.id)].col,10)+" ":""}${TYPE_N[d.type]}</div>${c.tax?`<span class="tax">+1</span>`:""}</div>`;
+  return `<div class="cardv ${d.type} ${c.up?"up":""} ${d.rar==="l"?"rl":""} ${cls}" data-uid="${c.uid??""}">${d.rar==="l"?`<span class="lg">LENDÁRIA</span>`:""}<div class="cost">${costOf(c)}</div><div class="cn">${d.n}${c.up?"+":""}</div><div class="art" style="background:radial-gradient(circle,${nzOf(c.id)?NZ[nzOf(c.id)].col+"40":"#00000014"} 0%,transparent 68%)">${ico(CARD_ART[c.id]||d.art,ARTC[CARD_ART[c.id]||d.art],cls.includes("big2")?44:30)}</div><div class="ct">${d.txt(c.up)}</div><div class="ty">${nzOf(c.id)?ico(NZ[nzOf(c.id)].ic,NZ[nzOf(c.id)].col,10)+" ":""}${TYPE_N[d.type]}</div>${c.tax?`<span class="tax">+1</span>`:""}</div>`;
 }
 
 /* ============ NAIPES, COMBOS, HABILIDADES E FÃS ============ */
@@ -353,7 +386,7 @@ const ABIL={
     {n:"Pose de Fisiculturista",cost:{D:3,E:2},d:"Ganhe 12 de escudo e 2 de Força.",f:()=>{gainBlock(12);gainStr(2)}}],
  P:[{n:"Grande Final",cost:{G:3},d:"Aplique 8 de Queimadura a todos os inimigos.",f:()=>foes().forEach(e=>burn(e,8))},
     {n:"Cortina de Fumaça",cost:{D:2,E:1},d:"Ganhe 10 de escudo e aplique 2 de Fraco a todos.",f:()=>{gainBlock(10);foes().forEach(e=>applyEn(e,"weak",2))}}],
- D:[{n:"Cena de Ação",cost:{F:2,E:2},d:"Cause 12 de dano a todos e ganhe 3 de Audiência. Perca 3 de vida.",f:()=>{hitAll(12);aud(3);loseHp(3)}},
+ D:[{n:"Cena de Ação",cost:{F:2,E:2},d:"Cause 14 de dano a todos e ganhe 3 de Audiência. Perca 3 de vida.",f:()=>{hitAll(14);aud(3);loseHp(3)}},
     {n:"Dublê de Risco",cost:{D:3},d:"Ganhe 1 de Força e escudo igual à vida que você perdeu nesta luta (mín. 8, máx. 40).",f:()=>{gainStr(1);gainBlock(Math.min(40,Math.max(8,B.hpStart-R.hp)))}}],
 };
 const FANS={
@@ -518,6 +551,24 @@ const FRULES={
  nobre:{n:"Horário nobre",d:"Inimigos começam com 2 de Força, e você começa cada luta com 1 de Vulnerável."},
 };
 const fRule=()=>R?FLOORS[R.floor].rule:"none";
+// Traços especiais: elites têm a partir do andar 3 (2 a partir do 8); comuns podem ter a partir do andar 4.
+const AFFIX={
+ blindado:{n:"Blindado",col:"#5aa8ff",d:"Começa a luta com escudo igual a 25% da vida."},
+ furioso:{n:"Furioso",col:"#ff6b7f",d:"Ganha 1 de Força a cada turno."},
+ espinhoso:{n:"Espinhoso",col:"#c9a0ff",d:"Cada ataque que ele recebe te causa 2 de dano."},
+ regenerante:{n:"Regenerante",col:"#5ee6a8",d:"Recupera 4% da vida no começo de cada turno dele."},
+ gigante:{n:"Gigante",col:"#ffb52e",d:"Tem 35% a mais de vida, mas causa 20% a menos de dano."},
+ vampiro:{n:"Vampiresco",col:"#d43f6a",d:"Recupera metade do dano que causa em você."},
+ carismatico:{n:"Carismático",col:"#ff8de1",d:"Rouba 1 de Audiência por turno e ganha 2 de escudo por ponto roubado."},
+ viral:{n:"Viral",col:"#8fd14f",d:"Ao morrer, se divide em 2 cópias menores (30% da vida)."},
+};
+function rollAffixes(kind,i){
+  const f=R.floor; let n=0;
+  if(kind==="e") n=i===0?(f>=7?2:f>=2?1:0):0;
+  else if(kind==="n") n=f>=7?(Math.random()<0.3?1:0):f>=3?(Math.random()<0.15?1:0):0;
+  return shuffle(Object.keys(AFFIX)).slice(0,n);
+}
+const hasAff=(e,k)=>e.aff&&e.aff.includes(k);
 const NFLOORS=FLOORS.length;
 const HPM=[1.05,1.2,1.35,1.5,1.7,1.9,2.1,2.3,2.55,2.8,3.05,3.35];
 const DMGM=[1.1,1.15,1.2,1.25,1.33,1.41,1.5,1.58,1.67,1.76,1.86,1.97];
@@ -558,12 +609,57 @@ function enemySVG(look,c){
   return `<svg class="fig" viewBox="0 0 100 100">${F[look]}</svg>`;
 }
 
+/* ============ CENÁRIOS DOS ANDARES ============ */
+// Um cenário simples por andar (400×260), desenhado atrás dos inimigos e na vinheta de episódio.
+function sceneSVG(f){
+  const S=[
+   // 1 Porão de Estreia: tijolos, cano e lâmpada
+   ()=>{let b="";for(let y=0;y<200;y+=22)for(let x=(y/22)%2?-20:0;x<400;x+=44)b+=`<rect x="${x}" y="${y}" width="42" height="20" rx="2" fill="#3a2a4a"/>`;
+     return b+`<path d="M0 60H140V20" stroke="#5a4a6a" stroke-width="10" fill="none"/><path d="M300 0V40" stroke="#555" stroke-width="2"/><circle cx="300" cy="48" r="9" fill="#ffe08a"/><circle cx="300" cy="48" r="40" fill="#ffe08a" opacity=".15"/><rect y="210" width="400" height="50" fill="#1e1628"/>`},
+   // 2 Shopping Zumbi: prateleiras e faixa de liquidação
+   ()=>`<rect width="400" height="260" fill="#2a1f18"/>${[30,150,270].map(x=>`<rect x="${x}" y="40" width="100" height="150" fill="#3a2c20"/>${[60,100,140].map(y=>`<rect x="${x}" y="${y}" width="100" height="5" fill="#5a4630"/>${[0,1,2,3].map(i=>`<rect x="${x+6+i*24}" y="${y-18}" width="18" height="18" fill="${["#c9a227","#d9534f","#5aa8ff","#5ee6a8"][(i+y)%4]}" opacity=".7"/>`).join("")}`).join("")}`).join("")}<rect x="110" y="8" width="180" height="26" rx="4" fill="#d9534f"/><text x="200" y="27" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">LIQUIDAÇÃO</text><rect y="210" width="400" height="50" fill="#1e1610"/>`,
+   // 3 Estúdio: holofotes e placa NO AR
+   ()=>`<rect width="400" height="260" fill="#1a1428"/><path d="M60 0L10 230H150Z" fill="#fff6c9" opacity=".12"/><path d="M340 0L250 230H390Z" fill="#fff6c9" opacity=".12"/><rect x="40" y="0" width="40" height="18" fill="#444"/><rect x="320" y="0" width="40" height="18" fill="#444"/><rect x="150" y="16" width="100" height="30" rx="6" fill="#c22b45"/><text x="200" y="37" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">NO AR</text><rect x="20" y="150" width="40" height="28" rx="3" fill="#333"/><path d="M60 158l18-8v28l-18-8Z" fill="#333"/><path d="M40 178v40M30 218h20" stroke="#333" stroke-width="4"/><rect y="215" width="400" height="45" fill="#120d1c"/>`,
+   // 4 Esgoto Neon: arcos e listras de neon
+   ()=>`<rect width="400" height="260" fill="#0b1f1a"/>${[0,1,2].map(i=>`<path d="M${-40+i*150} 230V110Q${35+i*150} 30 ${110+i*150} 110V230" fill="none" stroke="#1f4a3e" stroke-width="14"/>`).join("")}<path d="M0 70H400" stroke="#2ee6a8" stroke-width="3" opacity=".7"/><path d="M0 84H400" stroke="#ff3bd0" stroke-width="3" opacity=".6"/><rect y="205" width="400" height="55" fill="#0f3a30"/><path d="M0 214Q50 206 100 214T200 214T300 214T400 214" stroke="#2ee6a8" stroke-width="2" fill="none" opacity=".6"/>`,
+   // 5 Parque Assombrado: roda-gigante e tenda
+   ()=>`<rect width="400" height="260" fill="#2a1428"/><circle cx="300" cy="90" r="70" fill="none" stroke="#5a3a5a" stroke-width="5"/>${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return `<path d="M300 90L${300+70*Math.cos(a)} ${90+70*Math.sin(a)}" stroke="#5a3a5a" stroke-width="3"/><rect x="${290+70*Math.cos(a)}" y="${84+70*Math.sin(a)}" width="20" height="14" rx="3" fill="#e07ab0" opacity=".6"/>`}).join("")}<path d="M300 90L270 210M300 90L330 210" stroke="#5a3a5a" stroke-width="5"/><path d="M20 210L80 100L140 210Z" fill="#c22b45" opacity=".7"/><path d="M50 210L80 100L110 210" fill="#fff" opacity=".25"/><rect y="210" width="400" height="50" fill="#1a0f1a"/>`,
+   // 6 Cassino: roleta e mesa verde
+   ()=>`<rect width="400" height="260" fill="#14261b"/><circle cx="320" cy="80" r="60" fill="#3a1a1a"/>${Array.from({length:12},(_,i)=>`<path d="M320 80L${320+58*Math.cos(i*Math.PI/6)} ${80+58*Math.sin(i*Math.PI/6)}L${320+58*Math.cos((i+1)*Math.PI/6)} ${80+58*Math.sin((i+1)*Math.PI/6)}Z" fill="${i%2?"#c22b45":"#111"}" opacity=".8"/>`).join("")}<circle cx="320" cy="80" r="14" fill="#c9a227"/>${[0,1,2,3].map(i=>`<rect x="${30+i*34}" y="${40+(i%2)*10}" width="30" height="42" rx="4" fill="#f3ecdc" transform="rotate(${-12+i*8} ${45+i*34} 60)"/>`).join("")}<rect y="190" width="400" height="70" fill="#1e5a36"/><path d="M0 190H400" stroke="#c9a227" stroke-width="4"/>`,
+   // 7 Floresta de Cabos: cabos pendurados com nós brilhantes
+   ()=>`<rect width="400" height="260" fill="#0c1a28"/>${Array.from({length:9},(_,i)=>`<path d="M${i*50} 0Q${i*50+30} ${120+(i%3)*30} ${i*50+10} 260" stroke="${["#4ad0ff","#2a5a7a","#7a6ae0"][i%3]}" stroke-width="${3+(i%2)*2}" fill="none" opacity=".7"/><circle cx="${i*50+22}" cy="${90+(i%4)*30}" r="5" fill="#4ad0ff"/>`).join("")}<rect y="215" width="400" height="45" fill="#0a1420"/>`,
+   // 8 Arena: arquibancadas e faixas de patrocínio
+   ()=>`<rect width="400" height="260" fill="#2a1810"/>${[0,1,2,3].map(i=>`<path d="M0 ${40+i*30}Q200 ${10+i*30} 400 ${40+i*30}V${62+i*30}Q200 ${32+i*30} 0 ${62+i*30}Z" fill="${i%2?"#4a2a1a":"#3a2216"}"/>`).join("")}${Array.from({length:30},(_,i)=>`<circle cx="${10+i*13.3}" cy="${52+(i%4)*30-Math.sin(i/30*Math.PI)*22}" r="4" fill="#8a5a3a"/>`).join("")}${[0,1,2].map(i=>`<rect x="${30+i*130}" y="160" width="90" height="22" fill="${["#c22b45","#c9a227","#2f6fbf"][i]}"/><text x="${75+i*130}" y="176" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">${["ZAP!","PIPOCA+","BRUTAL"][i]}</text>`).join("")}<rect y="190" width="400" height="70" fill="#c9a26a"/>`,
+   // 9 Hotel Infinito: corredor em perspectiva com portas
+   ()=>`<rect width="400" height="260" fill="#1a1630"/><path d="M0 0L160 100H240L400 0V260L240 160H160L0 260Z" fill="#2a2248"/><rect x="160" y="100" width="80" height="60" fill="#0e0a1c"/>${[0,1,2].map(i=>`<rect x="${20+i*45}" y="${40+i*20}" width="${30-i*7}" height="${120-i*28}" fill="#4a3a7a"/><rect x="${350-i*45-(30-i*7)}" y="${40+i*20}" width="${30-i*7}" height="${120-i*28}" fill="#4a3a7a"/>`).join("")}<path d="M160 160L0 260M240 160L400 260" stroke="#8e7cff" stroke-width="2" opacity=".5"/><text x="200" y="136" text-anchor="middle" font-size="14" font-weight="900" fill="#8e7cff">13</text>`,
+   // 10 Fábrica: engrenagens e esteira
+   ()=>`<rect width="400" height="260" fill="#231a10"/>${[[80,70,45],[160,40,28],[330,90,55]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#5a4630" stroke-width="12" stroke-dasharray="10 8"/><circle cx="${x}" cy="${y}" r="${r*0.35}" fill="#5a4630"/>`).join("")}<rect x="0" y="180" width="400" height="18" fill="#3a3a3a"/>${Array.from({length:14},(_,i)=>`<circle cx="${14+i*29}" cy="198" r="8" fill="#555"/>`).join("")}<rect y="206" width="400" height="54" fill="#1a1208"/><path d="M0 230H400" stroke="#e67e22" stroke-width="6" stroke-dasharray="20 14" opacity=".6"/>`,
+   // 11 Bastidores: cortinas, cordas e sacos de areia
+   ()=>`<rect width="400" height="260" fill="#16161f"/><path d="M0 0H90Q70 130 90 260H0Z" fill="#5a1a2a"/><path d="M400 0H310Q330 130 310 260H400Z" fill="#5a1a2a"/>${[20,45,70].map(x=>`<path d="M${x} 0V260" stroke="#3a0f1a" stroke-width="3"/><path d="M${400-x} 0V260" stroke="#3a0f1a" stroke-width="3"/>`).join("")}<path d="M150 0V120M250 0V90" stroke="#888" stroke-width="2"/><rect x="138" y="120" width="24" height="30" rx="6" fill="#7a6a4a"/><rect x="238" y="90" width="24" height="30" rx="6" fill="#7a6a4a"/><rect x="170" y="190" width="60" height="30" fill="#2a2a3a"/><text x="200" y="210" text-anchor="middle" font-size="10" font-weight="900" fill="#ffcc4d">SILÊNCIO</text>`,
+   // 12 Final ao Vivo: palco, telão e plateia
+   ()=>`<rect width="400" height="260" fill="#2a0f22"/><rect x="100" y="16" width="200" height="90" rx="6" fill="#120d1c" stroke="#f2c14e" stroke-width="3"/><text x="200" y="70" text-anchor="middle" font-size="26" font-weight="900" fill="#f2c14e">AO VIVO</text>${Array.from({length:7},(_,i)=>`<path d="M${30+i*57} 0L${10+i*57} 200H${50+i*57}Z" fill="${["#ff8de1","#ffcc4d","#5ee6a8"][i%3]}" opacity=".1"/>`).join("")}<rect y="185" width="400" height="20" fill="#f2c14e" opacity=".7"/>${Array.from({length:26},(_,i)=>`<circle cx="${8+i*15.5}" cy="${232+(i%2)*6}" r="9" fill="#120d1c"/>`).join("")}<rect y="240" width="400" height="20" fill="#120d1c"/>`,
+  ];
+  return `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice">${S[f]()}</svg>`;
+}
+// Vinheta de abertura de cada andar, como um episódio de TV
+function showTitleCard(done){
+  const FL=FLOORS[R.floor], RU=FRULES[FL.rule], B0=ENEMIES[FL.boss];
+  const el=document.createElement("div"); el.className="title-card";
+  el.style.background=`radial-gradient(ellipse at 50% 40%,${FL.col} 0%,#0a0712 80%)`;
+  el.innerHTML=`<div class="ep">ATO ${Math.floor(R.floor/3)+1} · EPISÓDIO ${R.floor+1}</div><h1>${FL.n}</h1><div class="sub" style="max-width:480px">${FL.tema}</div>
+    <div class="tsc">${sceneSVG(R.floor)}</div>
+    <div class="spcard" style="max-width:480px;text-align:left"><b>Regra do andar — ${RU.n}:</b> ${RU.d}<br><span class="sub">Chefe: <b style="color:#ff8da0">${B0.n}</b></span></div>
+    <button class="big pri" style="margin-top:12px;min-width:220px">Começar episódio</button>`;
+  document.body.appendChild(el);
+  el.querySelector("button").onclick=()=>{ el.remove(); if(done) done(); };
+}
+
 /* ============ CORRIDA ============ */
 let R=null, B=null, uid=0;
 const CLASSES={
  L:{n:"Brigão",hp:80,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","cabecada"],d:"Força bruta, escudo grosso e pancadas que a plateia adora. Cartas de Força crescem a cada turno.",col:"#e2475d"},
  P:{n:"Pirotécnico",hp:78,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","coquetel"],d:"Queimaduras que se acumulam e explodem, e muito espetáculo para os espectadores. Menos vida, mais fogo.",col:"#ff8a3d"},
- D:{n:"Dublê",hp:82,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","queda"],d:"Se machuca de propósito para ganhar energia, escudo e Força. Quanto pior a situação, mais forte ele fica.",col:"#5ee6a8",lock:"dub"},
+ D:{n:"Dublê",hp:86,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","queda"],d:"Se machuca de propósito para ganhar energia, escudo e Força. Quanto pior a situação, mais forte ele fica.",col:"#5ee6a8",lock:"dub"},
 };
 const CLS_IC={L:"sword",P:"flame",D:"user"};
 const SPONSORS={
@@ -618,6 +714,7 @@ const ROOM={
  elite:{n:"Elite",ic:"skull",col:"#ff5d73",d:"Bem mais perigoso. Ouro, carta e um equipamento."},
  shop:{n:"Loja do Patrocinador",ic:"coin",col:"#ffcc4d",d:"Compre cartas, poções e equipamentos. Remova cartas fracas."},
  chest:{n:"Caixa de Tesouro",ic:"box",col:"#5ee6a8",d:"Uma caixa de prêmio, sem luta."},
+ event:{n:"Evento",ic:"quest",col:"#8ab4d6",d:"Algo inesperado acontece. Escolhas com risco e recompensa."},
  rest:{n:"Zona Segura",ic:"fire",col:"#ff8a3d",d:"Descanse (+30% de vida) ou treine (melhore uma carta)."},
  start:{n:"Entrada",ic:"door",col:"#a497c2",d:""},
  boss:{n:"Chefe do Andar",ic:"crown",col:"#ff5d73",d:"Derrote-o para descer ao próximo andar."},
@@ -638,7 +735,7 @@ function newRun(cls,sponsor,relic,season,startFloor){
     for(let i=0;i<2*acts;i++){ const c=rewardCards(1,25)[0]; R.deck.push({id:c.id,up:i<acts,uid:++uid}); }
     for(let i=0;i<acts;i++){ const r=randomRelic(); if(r) R.relics.push(r); const fk=fanChoices(1)[0]; if(fk&&R.fans.length<fanSlots()) R.fans.push({id:fk,c:0}); }
   }
-  R.map=genFloorMap(); save(); renderMap();
+  R.map=genFloorMap(); save(); renderMap(); showTitleCard();
   sys(acts?`Elevador de serviço: você desce direto para o <b>${FLOORS[R.floor].n}</b> (andar ${R.floor+1}) com um pacote de reforço. A plateia odeia atalhos, mas adora sangue.`
     :`Bem-vindo, participante! Você foi selecionado aleatoriamente para o maior programa da galáxia. Sobreviva a <b>12 andares</b>. Ou não. A audiência gosta dos dois.`);
 }
@@ -648,9 +745,9 @@ function genFloorMap(){
   const rows=[], eW=fRule()==="arena"?30:15;
   for(let r=0;r<ROWS;r++){
     let types;
-    if(r===0) types=shuffle(["combat","combat",pick(["chest","shop"])]);
+    if(r===0) types=shuffle(["combat",pick(["combat","event"]),pick(["chest","shop","event"])]);
     else if(r===ROWS-1) types=["rest","rest","rest"];
-    else types=[0,1,2].map(()=>pickW({combat:45,elite:eW,shop:14,chest:12,rest:12}));
+    else types=[0,1,2].map(()=>pickW({combat:38,elite:eW,shop:12,chest:9,rest:10,event:18}));
     rows.push(types.map(t=>({t,next:[]})));
   }
   for(let r=0;r<ROWS-1;r++) for(let l=0;l<3;l++){
@@ -911,7 +1008,7 @@ function enterRoom(t){
   R.stats.rooms++;
   if(fanOn("juros")){ const j=Math.min(6,Math.floor(R.gold/10)); if(j){ R.gold+=j; fanPing("juros"); } }
   if(t==="combat") startCombat("n"); else if(t==="elite") startCombat("e"); else if(t==="boss") startCombat("b");
-  else if(t==="shop") renderShop(); else if(t==="chest") renderChest(); else if(t==="rest") renderRest();
+  else if(t==="shop") renderShop(); else if(t==="chest") renderChest(); else if(t==="rest") renderRest(); else if(t==="event") renderEvent();
 }
 function nextRoom(){
   if(R.step===ROWS){ // chefe derrotado
@@ -922,10 +1019,11 @@ function nextRoom(){
     if(R.floor%3===0){ // intervalo de ato
       R.hp=sea(4)?Math.max(R.hp,Math.round(R.maxHp*0.6)):R.maxHp;
       sys(`<b>Fim do Ato ${R.floor/3}!</b> Intervalo comercial: a produção te deixa novinho em folha. Próximo: <b>${FL.n}</b>. Regra: ${RU.d}`);
-      offerFans(fanChoices(3),`Intervalo do Ato ${R.floor/3}: escolha um Fã`,()=>renderMap()); return;
+      offerFans(fanChoices(3),`Intervalo do Ato ${R.floor/3}: escolha um Fã`,()=>{ renderMap(); showTitleCard(); }); return;
     }
     const heal=Math.ceil((R.maxHp-R.hp)*(sea(4)?0.3:0.6)); R.hp+=heal;
-    sys(`Andar ${R.floor+1}: <b>${FL.n}</b>. ${FL.tema} A produção remenda parte dos seus ferimentos (+${heal}). Regra do andar: ${RU.d}`);
+    sys(`Andar ${R.floor+1}: <b>${FL.n}</b>. A produção remenda parte dos seus ferimentos (+${heal}).`);
+    renderMap(); showTitleCard(); return;
   } else R.step++;
   renderMap();
 }
@@ -939,7 +1037,7 @@ function mkEnemy(id){
   if(fRule()==="fabrica") e.block=Math.round(hp*0.2);
   return e;
 }
-const dmgScale=e=>(e.d.boss?BDM[R.floor]:DMGM[R.floor])*(sea(2)?1.1:1);
+const dmgScale=e=>(e.d.boss?BDM[R.floor]:DMGM[R.floor])*(sea(2)?1.1:1)*(hasAff(e,"gigante")?0.8:1);
 function checkPhase(e){
   const p=e.d.phase2; if(!p||e.p2||e.hp<=0||e.hp>e.max/2) return;
   e.p2=true; e.moves=p.moves; e.opener=p.opener||null; e.mi=p.opener?0:0; e.intent=p.opener||e.moves[0]; e.st.str+=p.str; e.st.weak=0; e.st.vuln=0;
@@ -955,6 +1053,10 @@ function startCombat(kind){
      cardsTurn:0,killsTurn:0,sponsorQ:0,over:false,busy:false,audGain:0,burnApplied:0,maxHit:0,nextDraw:0,immortal:false,
      combo:{nz:null,n:0},lvl:0,curCard:null,cb:{},charge:{F:0,D:0,G:0,E:0},fanFlags:{},fanOff:null,selAb:null};
   const ens=(META.upg&&META.upg.ensaio)||0; for(let i=0;i<ens;i++) B.charge[pick(["F","D","G","E"])]++;
+  B.enemies.forEach((e,i)=>{ e.aff=rollAffixes(kind,i);
+    if(hasAff(e,"gigante")){ e.max=Math.round(e.max*1.35); e.hp=e.max; }
+    if(hasAff(e,"blindado")) e.block+=Math.round(e.max*0.25); });
+  if(R.bonusCharge) for(const k in R.bonusCharge) B.charge[k]+=R.bonusCharge[k];
   if(fRule()==="infest") B.discard.push({id:"spam",up:false,uid:++uid});
   if(fRule()==="greve"&&R.fans.length){ B.fanOff=pick(R.fans).id; toast(`Greve: <b>${FANS[B.fanOff].n}</b> não vai trabalhar nesta luta.`,"stay"); }
   if(fRule()==="nobre") B.st.vuln=1;
@@ -1045,6 +1147,7 @@ function damageEnemy(e,n,isAtk){
   e.hp-=rest; floatNum(e,rest?`-${rest}`:"bloqueou",rest?"#fff":"#9cc8ff");
   if(isAtk){ B.maxHit=Math.max(B.maxHit,n); R.stats.maxHit=Math.max(R.stats.maxHit,n); }
   if(isAtk&&rest>=25) ach("exagero");
+  if(isAtk&&hasAff(e,"espinhoso")&&!B.busy) loseHp(2);
   checkPhase(e);
   if(fRule()==="hotel"&&!e.d.boss&&!e.d.elite&&!e.halfed&&e.hp>0&&e.hp<=e.max/2&&foes().length<4){
     e.halfed=true; const id=pick(FLOORS[R.floor].enc.flat()); const ne=mkEnemy(id); ne.halfed=true; ne.justSummoned=true; B.enemies.push(ne);
@@ -1054,6 +1157,7 @@ function damageEnemy(e,n,isAtk){
 }
 function kill(e,how){
   e.hp=0; R.stats.kills++; B.killsTurn++;
+  if(hasAff(e,"viral")&&!e.isCopy){ for(let i=0;i<2&&foes().length<4;i++){ const c=mkEnemy(e.id); c.max=c.hp=Math.max(1,Math.round(e.max*0.3)); c.isCopy=true; c.aff=[]; c.justSummoned=true; B.enemies.push(c); } toast(`<b>${e.d.n}</b> era Viral e se dividiu em dois!`,"stay"); }
   ach("sangue"); if(how==="burn") ach("churrasco"); if(B.killsTurn>=3) ach("faxina");
   if(fRule()==="cassino"){ R.gold+=4; R.stats.gold+=4; }
   if(fRule()==="arena") gainStr(1);
@@ -1124,6 +1228,8 @@ async function endTurn(){
   B.hand.forEach(c=>c.tax=0); if(!B.pw.keepCombo) B.combo={nz:null,n:0};
   R.floorTurns=(R.floorTurns||0)+1;
   if(fRule()==="aovivo"&&B.aud===0){ foes().forEach(e=>e.st.str+=1); toast("Ao vivo: a barra de Audiência estava vazia e os inimigos ganharam 1 de Força.",2500); }
+  // lutas longas demais: a plateia se entedia e os inimigos ficam mais fortes (evita empates eternos)
+  if(B.turn>=15){ foes().forEach(e=>e.st.str+=2); if(B.turn===15) sys("A plateia está <b>entediada</b>. A partir de agora, todo inimigo ganha +2 de Força por turno. Termine logo com isso."); }
   B.discard.push(...B.hand); B.hand=[];
   renderCombat();
   const b0=B;
@@ -1134,11 +1240,15 @@ async function endTurn(){
   for(const e of foes()){
     e.block=0;
     if(e.stun>0){ e.stun--; floatNum(e,"ATORDOADO","#ffcc4d"); renderCombat(); await sleep(350); if(B!==b0) return; continue; }
+    if(hasAff(e,"furioso")) e.st.str+=1;
+    if(hasAff(e,"regenerante")) e.hp=Math.min(e.max,e.hp+Math.ceil(e.max*0.04));
+    if(hasAff(e,"carismatico")&&B.aud>0){ B.aud--; e.block+=2; }
     const m=e.intent, sc=dmgScale(e);
     if(m.b) e.block+=Math.round(m.b*sc);
     if(m.str) e.st.str+=m.str;
     if(m.v){ for(let k=0;k<(m.x||1);k++){ let n=Math.round(m.v*sc)+e.st.str; if(e.st.weak>0) n=Math.floor(n*0.75); if(B.st.vuln>0) n=Math.floor(n*1.5);
         const ab=Math.min(B.block,n); B.block-=ab; R.hp-=n-ab; if(B.immortal&&R.hp<1) R.hp=1; cheatDeath();
+        if(hasAff(e,"vampiro")&&n-ab>0) e.hp=Math.min(e.max,e.hp+Math.floor((n-ab)/2));
         if(n-ab>0&&fRule()==="liquida"&&R.gold>0){ R.gold=Math.max(0,R.gold-3); }
         flashPlayer(n-ab);
         if(B.thorns>0&&e.hp>0){ damageEnemy(e,B.thorns,false); if(e.hp<=0) break; } } }
@@ -1180,12 +1290,14 @@ function stsHTML(st,blk){
 function renderCombat(){
   if(!B) return;
   const sc=$("screen");
-  if(!$("enemies")){
-    sc.innerHTML=`<div id="enemies"></div><div id="pbar"></div><div id="abil"></div><div id="prev"></div><div id="hand"></div>
+  if(!$("enemies")||$("arena").dataset.f!==String(R.floor)){
+    const FLc=FLOORS[R.floor];
+    sc.innerHTML=`<div id="arena" data-f="${R.floor}" style="background:radial-gradient(ellipse at 50% 85%,${FLc.col} 0%,#120d1c 78%)"><div id="scene">${sceneSVG(R.floor)}</div><div id="enemies"></div></div><div id="pbar"></div><div id="abil"></div><div id="prev"></div><div id="hand"></div>
       <div id="cbar"><span class="pile" id="pDraw"></span><span class="pile" id="pDisc"></span><span class="sp"></span><button class="ab pri" id="bEnd">Encerrar turno</button></div>`;
     $("bEnd").onclick=endTurn;
     $("enemies").onclick=ev=>{ const el=ev.target.closest(".en"); if(!el) return; const e=B.enemies.find(x=>x.uid===+el.dataset.e);
-      if(B.selAb!=null){ useAbility(B.selAb,e); return; } if(B.sel) playCard(B.sel,e); };
+      if(B.selAb!=null){ useAbility(B.selAb,e); return; } if(B.sel){ playCard(B.sel,e); return; }
+      if(e&&e.hp>0) toast(`<b>${e.d.n}</b>${e.intent&&e.intent.nm?` — próxima ação: <i>${e.intent.nm}</i>`:""}<br>Vai: ${describeMove(e.intent,dmgScale(e))}${e.aff&&e.aff.length?"<br>"+e.aff.map(k=>`<b style="color:${AFFIX[k].col}">${AFFIX[k].n}:</b> ${AFFIX[k].d}`).join("<br>"):""}`,"stay"); };
     $("abil").onclick=ev=>{ const b=ev.target.closest("[data-ab]"); if(!b||B.busy) return; const i=+b.dataset.ab, a=ABIL[R.cls][i];
       if(!abReady(a)){ const c=abCost(a); toast(`<b>${a.n}</b>: ${a.d}<br>Carregue jogando cartas: ${Object.keys(c).map(k=>`${c[k]} de ${NZ[k].n}`).join(" + ")}.`); return; }
       if(B.selAb===i){ B.selAb=null; renderCombat(); return; }
@@ -1197,9 +1309,9 @@ function renderCombat(){
   }
   const selC=B.sel?B.hand.find(c=>c.uid===B.sel):null;
   const targeting=(selC&&needsTarget(selC)&&canPlay(selC)&&foes().length>1)||B.selAb!=null;
-  $("enemies").innerHTML=B.enemies.map(e=>`<div class="en ${e.hp<=0?"dead":""} ${targeting&&e.hp>0?"tg":""}" data-e="${e.uid}">
+  $("enemies").innerHTML=B.enemies.map((e,i)=>`<div class="en ${e.hp<=0?"dead":""} ${targeting&&e.hp>0?"tg":""} ${e.d.elite||(e.aff&&e.aff.length)?"elite":""} ${e.d.boss?"boss":""}" data-e="${e.uid}" style="--d:${i*0.4}s">
      ${e.hp>0?intentHTML(e):`<div class="intent" style="visibility:hidden">-</div>`}${enemySVG(e.d.look,e.d.col)}
-     <div class="enm">${e.d.n}</div>
+     <div class="enm">${e.isCopy?"Cópia: ":""}${e.d.n}</div>${e.aff&&e.aff.length?`<div class="affx">${e.aff.map(k=>`<span style="background:${AFFIX[k].col}">${AFFIX[k].n}</span>`).join("")}</div>`:""}
      <div class="bar ${e.block?"blk":""}"><i style="width:${Math.max(0,e.hp)/e.max*100}%"></i><span>${Math.max(0,e.hp)}/${e.max}</span></div>
      <div class="sts">${stsHTML(e.st,e.block)}</div></div>`).join("");
   const th=audTh();
@@ -1241,6 +1353,7 @@ function winCombat(){
     if(S.ok()){ g+=S.pay; R.sponsor.done++; R.sponsor.strikes=0; R.stats.spDone++; if(R.stats.spDone>=5) ach("fiel"); toast(`${S.n}: exigência cumprida! +${S.pay} de cachê`,"stay"); }
     else { R.sponsor.strikes++; if(R.sponsor.strikes>=2){ R.sponsor.active=false; sys(`<b>${S.n}</b> rompeu o contrato com você. "Não é pessoal, são as métricas."`); } else toast(`${S.n}: exigência não cumprida! Mais uma falha seguida e ele rompe.`,"stay"); } }
   if(fanOn("agiota")) g=Math.round(g*1.5);
+  g=Math.round(g*(B.goldMul||1));
   if(B.kind!=="n"&&R.fans.some(f=>f.id==="trofeus")) fanObj("trofeus").c=(fanObj("trofeus").c||0)+1;
   R.gold+=g; R.stats.gold+=g;
   const loot={gold:g,relic:null};
@@ -1283,6 +1396,84 @@ function openBox(tier){
   if(tier==="prata"){ const p=pick(Object.keys(POTIONS)); const ok=addPotion(p); R.gold+=30; return (ok?POTIONS[p].n+" e ":"")+"30 de ouro"; }
   if(Math.random()<0.5){ const p=pick(Object.keys(POTIONS)); if(addPotion(p)) return POTIONS[p].n; }
   R.gold+=25; return "25 de ouro";
+}
+
+/* ============ EVENTOS ============ */
+// Cada evento é montado na hora (make) para poder sortear prêmios. f(done) aplica o efeito e chama done(texto do resultado).
+const hurt=n=>{ R.hp=Math.max(1,R.hp-n); };
+const addCard=(id,up)=>R.deck.push({id,up:!!up,uid:++uid});
+const addSpam=n=>{ for(let i=0;i<n;i++) addCard("spam"); };
+function randCard(rar){ const p=cardPool(rar); return p.length?pick(p):pick(cardPool("u")); }
+function upgradeRandom(n){ const L=shuffle(R.deck.filter(c=>!c.up&&c.id!=="spam")).slice(0,n); L.forEach(c=>c.up=true); return L.map(c=>CARDS[c.id].n+"+").join(", ")||"nenhuma"; }
+function chooseUpgrade(n,done,prefix=""){ const L=R.deck.filter(c=>!c.up&&c.id!=="spam"); if(!L.length||n<=0){ done(prefix||"Nada para melhorar."); return; }
+  chooseCard(`Melhorar qual carta?${n>1?` (${n} restantes)`:""}`,L,c=>{ c.up=true; chooseUpgrade(n-1,done,prefix+`${CARDS[c.id].n}+ melhorada. `); }); }
+const EVENTS={
+ vendedor:()=>({n:"Vendedor Ambulante",ic:"coin",t:"Um goblin com crachá de <i>vendedor autorizado</i> oferece um sanduíche que brilha no escuro.",opts:[
+   {l:"Comprar (35 de ouro)",d:"+4 de vida máxima e cura 12.",req:()=>R.gold>=35,f:done=>{R.gold-=35;R.maxHp+=4;heal(12);done("Você comeu. O brilho passa em uns dias. Vida máxima +4.");}},
+   {l:"Roubar o sanduíche",d:"Cura 12, mas ele te enche de panfletos (1 Spam).",f:done=>{heal(12);addSpam(1);done("Você saiu correndo com o sanduíche. Os panfletos vieram junto.");}},
+   {l:"Recusar",f:done=>done("O goblin parece ofendido. Nada acontece.")}]}),
+ roleta:()=>({n:"Roleta da Sorte",ic:"star",t:"Uma roleta gigante com o seu rosto estampado. Girar custa um pouco de sangue.",opts:[
+   {l:"Girar (perde 6 de vida)",d:"Equipamento, ouro, um Fã... ou Spam.",f:done=>{hurt(6);const r=rnd(4);
+     if(r===0){const k=randomRelic();if(k){R.relics.push(k);done(`Jackpot! Você ganhou <b>${RELICS[k].n}</b>.`);}else{R.gold+=80;done("Jackpot! +80 de ouro.");}}
+     else if(r===1){R.gold+=80;done("Caiu no dourado: +80 de ouro.");}
+     else if(r===2){offerFans(fanChoices(2),"A roleta parou num Fã!",()=>done("Seu fã-clube cresceu."));}
+     else{addSpam(2);done("Caiu em <b>PROPAGANDA</b>. 2 Spams entram no seu baralho. A plateia ri.");}}},
+   {l:"Ir embora",f:done=>done("A roleta continua girando sozinha atrás de você.")}]}),
+ ferido:()=>({n:"Participante Ferido",ic:"heart",t:"Outro participante, sangrando, pede ajuda. A câmera dá zoom esperando sua decisão.",opts:[
+   {l:"Ajudar (perde 8 de vida)",d:"Ganha uma carta rara.",f:done=>{hurt(8);const k=randCard("r");addCard(k);done(`Ele te entrega a carta da sorte dele: <b>${CARDS[k].n}</b>.`);}},
+   {l:"Roubar a mochila",d:"+60 de ouro e 1 Spam (fama de vilão).",f:done=>{R.gold+=60;addSpam(1);done("A plateia vaiou. Mas o ouro é ouro.");}},
+   {l:"Seguir em frente",f:done=>done("Você finge que não viu. O diretor corta a cena.")}]}),
+ confessionario:()=>({n:"Confessionário",ic:"camera",t:"Uma cabine com uma câmera e um cartaz: <b>CONTE TUDO</b>.",opts:[
+   {l:"Desabafar",d:"Remova uma carta do baralho.",f:done=>chooseCard("Remover qual carta?",R.deck,c=>{R.deck=R.deck.filter(x=>x!==c);done(`${CARDS[c.id].n} saiu do seu baralho. Que alívio.`);})},
+   {l:"Fazer drama (perde 5 de vida)",d:"Escolha 1 de 2 Fãs.",f:done=>{hurt(5);offerFans(fanChoices(2),"O drama viralizou!",()=>done("A plateia amou o drama."));}},
+   {l:"Sair em silêncio",f:done=>done("A câmera continua gravando o nada.")}]}),
+ maquina:()=>({n:"Máquina de Café Otimizadora",ic:"bolt",t:"Uma máquina promete <i>otimizar</i> qualquer coisa que você enfiar nela.",opts:[
+   {l:"Enfiar cartas (perde 6 de vida)",d:"Melhora 2 cartas aleatórias.",f:done=>{hurt(6);done(`Cartas otimizadas: ${upgradeRandom(2)}.`);}},
+   {l:"Chutar a máquina",d:"50%: +45 de ouro. 50%: perde 8 de vida.",f:done=>{if(Math.random()<0.5){R.gold+=45;done("Caíram moedas! +45 de ouro.");}else{hurt(8);done("A máquina chutou de volta. −8 de vida.");}}},
+   {l:"Ignorar",f:done=>done("Você nem gosta de café.")}]}),
+ bastidor:()=>({n:"Somente Funcionários",ic:"door",t:"Atrás da porta, um segurança cochila em cima de um baú cheio de dinheiro do programa.",opts:[
+   {l:"Entrar e encarar (luta de elite)",d:"Luta difícil, mas o ouro vem dobrado e há um Fã no final.",f:()=>{startCombat("e");B.goldMul=2;}},
+   {l:"Pegar o crachá e sair",d:"+40 de ouro.",f:done=>{R.gold+=40;done("Com o crachá, a lanchonete dos funcionários te deu troco.");}}]}),
+ camera:()=>({n:"Câmera Escondida",ic:"camera",t:"Você encontra a câmera escondida que te filma desde o primeiro andar.",opts:[
+   {l:"Fazer pose",d:"Ganhe Pose para a Câmera+ (melhorada).",f:done=>{addCard("pose",true);done("Close perfeito. <b>Pose para a Câmera+</b> entrou no baralho.");}},
+   {l:"Quebrar a câmera",d:"Remove até 2 Spams. Multa de 20 de ouro.",f:done=>{let n=0;R.deck=R.deck.filter(c=>{if(c.id==="spam"&&n<2){n++;return false;}return true;});R.gold=Math.max(0,R.gold-20);done(`Você quebrou a câmera${n?` e se livrou de ${n} Spam${n>1?"s":""}`:""}. A produção mandou a multa.`);}}]}),
+ envelope:()=>({n:"Patrocinador Misterioso",ic:"coin",t:"Um envelope dourado com um contrato de três mil páginas e um único campo: <b>ASSINE AQUI</b>.",opts:[
+   {l:"Assinar",d:"Ganhe um equipamento, mas 2 Spams entram no baralho.",f:done=>{const k=randomRelic();if(k)R.relics.push(k);addSpam(2);done(k?`Você recebeu <b>${RELICS[k].n}</b>. E as letrinhas miúdas: 2 Spams.`:"Não havia mais equipamentos. Só os Spams.");}},
+   {l:"Negociar",d:"+55 de ouro.",f:done=>{R.gold+=55;done("Você saiu com um adiantamento. +55 de ouro.");}},
+   {l:"Rasgar",d:"Cura 10.",f:done=>{heal(10);done("A sensação de liberdade cura 10 de vida.");}}]}),
+ fonte:()=>({n:"Fonte dos Desejos",ic:"star",t:"Uma fonte cheia de moedas e um aviso: <i>desejos sujeitos a disponibilidade</i>.",opts:[
+   {l:"Jogar 30 de ouro",d:"50%: escolha 1 de 3 Fãs.",req:()=>R.gold>=30,f:done=>{R.gold-=30;if(Math.random()<0.5)offerFans(fanChoices(3),"Desejo atendido!",()=>done("A fonte brilhou."));else done("Nada. A fonte agradece a doação.");}},
+   {l:"Beber a água",d:"Cura 20, mas tem gosto de propaganda (1 Spam).",f:done=>{heal(20);addSpam(1);done("+20 de vida. Você não para de cantarolar um jingle.");}},
+   {l:"Sair",f:done=>done("Você guarda suas moedas.")}]}),
+ treinador:()=>({n:"Treinador de Celebridades",ic:"up",t:"Um treinador de óculos escuros promete te transformar numa estrela. Em cinco minutos.",opts:[
+   {l:"Treino leve",d:"Melhore 1 carta à sua escolha.",f:done=>chooseUpgrade(1,done)},
+   {l:"Treino pesado (perde 10 de vida)",d:"Melhore 2 cartas à sua escolha.",f:done=>{hurt(10);chooseUpgrade(2,done);}}]}),
+ copiadora:()=>({n:"Fotocopiadora Possuída",ic:"cards",t:"Uma copiadora ronrona no escuro. Ela aceita uma folha... ou uma carta.",opts:[
+   {l:"Copiar uma carta (perde 5 de vida)",d:"Escolha uma carta para duplicar.",f:done=>{hurt(5);chooseCard("Copiar qual carta?",R.deck.filter(c=>c.id!=="spam"),c=>{addCard(c.id,c.up);done(`Agora você tem duas <b>${CARDS[c.id].n}${c.up?"+":""}</b>.`);});}},
+   {l:"Sair",f:done=>done("A copiadora ronrona, decepcionada.")}]}),
+ quiz:()=>({n:"Quiz Relâmpago",ic:"quest",t:"<i>\"Pergunta valendo ouro: quantos andares tem esta masmorra?\"</i> A buzina toca antes de você pensar.",opts:[
+   {l:"Arriscar a resposta",d:"60%: +75 de ouro. 40%: perde 10 de vida.",f:done=>{if(Math.random()<0.6){R.gold+=75;done("\"Doze!\" Correto! +75 de ouro.");}else{hurt(10);done("Errou. O piso abriu e você caiu de costas. −10 de vida.");}}},
+   {l:"Pedir ajuda à plateia",d:"+30 de ouro garantido.",f:done=>{R.gold+=30;done("A plateia acertou por você. +30 de ouro.");}}]}),
+ camarim:()=>({n:"Camarim Abandonado",ic:"box",t:"Um espelho com lâmpadas, um sofá rasgado e uma bolsa esquecida.",opts:[
+   {l:"Cochilar no sofá",d:"Cura 25% da vida.",f:done=>{heal(Math.ceil(R.maxHp*0.25));done("Você acorda com marcas do sofá no rosto, mas descansado.");}},
+   {l:"Vasculhar a bolsa",d:"Uma poção e 20 de ouro.",f:done=>{const p=pick(Object.keys(POTIONS));const ok=addPotion(p);R.gold+=20;done(`Você achou ${ok?`<b>${POTIONS[p].n}</b> e `:""}20 de ouro.`);}}]}),
+ ensaio:()=>({n:"Ensaio Aberto",ic:"bolt",t:"Um palco vazio e um diretor bocejando: <i>\"Mostra aí o seu golpe especial.\"</i>",opts:["F","D","G","E"].map(k=>(
+   {l:`Ensaiar ${NZ[k].n}`,d:`Pelo resto da corrida, comece cada luta com +1 carga de ${NZ[k].n}.`,f:done=>{R.bonusCharge=R.bonusCharge||{};R.bonusCharge[k]=(R.bonusCharge[k]||0)+1;done(`Ensaiado! Cada luta começa com +1 carga de ${NZ[k].n}.`);}}))}),
+ leilao:()=>{ const fs=fanChoices(2), pr=[70+rnd(20),100+rnd(25)];
+   return {n:"Leilão Relâmpago",ic:"coin",t:"Um leiloeiro fala rápido demais. Dois Fãs estão à venda para quem tiver ouro na mão.",opts:[
+   ...fs.map((k,i)=>({l:`Comprar ${FANS[k].n} (${pr[i]})`,d:FANS[k].d(null),req:()=>R.gold>=pr[i],f:done=>{R.gold-=pr[i];addFan(k,()=>done(`<b>${FANS[k].n}</b> é seu. Dou-lhe uma, dou-lhe duas...`));}})),
+   {l:"Só olhar",f:done=>done("O leiloeiro bate o martelo sem você.")}]};},
+};
+function renderEvent(){
+  renderHeader();
+  R.seenEv=R.seenEv||[]; let pool=Object.keys(EVENTS).filter(k=>!R.seenEv.includes(k)); if(!pool.length){ R.seenEv=[]; pool=Object.keys(EVENTS); }
+  const k=pick(pool); R.seenEv.push(k); const ev=EVENTS[k]();
+  const done=txt=>{ renderHeader(); $("screen").innerHTML=`<div class="scroll"><h2>${ev.n}</h2><div class="tsc" style="height:120px;border-radius:14px;overflow:hidden;margin:10px 0;opacity:.8">${sceneSVG(R.floor)}</div><p style="font-size:15px;line-height:1.5">${txt}</p><button class="big pri" id="evGo" style="width:100%;margin-top:10px">Continuar</button></div>`; $("evGo").onclick=nextRoom; };
+  $("screen").innerHTML=`<div class="scroll"><div class="row" style="align-items:center;gap:10px">${ico(ev.ic,"#8ab4d6",34)}<h2>${ev.n}</h2></div>
+   <div style="position:relative;height:130px;border-radius:14px;overflow:hidden;margin:10px 0;border:1px solid var(--line)">${sceneSVG(R.floor)}<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">${ico(ev.ic,"#ffffffcc",70)}</div></div>
+   <p style="font-size:15px;line-height:1.5">${ev.t}</p>
+   ${ev.opts.map((o,i)=>{const ok=!o.req||o.req();return `<button class="spcard" data-evo="${i}" ${ok?"":"disabled"} style="${ok?"":"opacity:.45"}"><b>${o.l}</b>${o.d?`<br><span class="sub">${o.d}</span>`:""}${ok?"":`<br><span style="color:var(--bad);font-size:12px">Você não pode pagar.</span>`}</button>`}).join("")}</div>`;
+  $("screen").querySelectorAll("[data-evo]").forEach(b=>b.onclick=()=>{ const o=ev.opts[+b.dataset.evo]; if(o.req&&!o.req()) return; o.f(done); });
 }
 
 /* ============ LOJA, DESCANSO, TESOURO ============ */
@@ -1378,7 +1569,7 @@ function endRun(win){
 function showRules(){
   openOv(`<h2>Como jogar</h2>
   <p>Desça <b>12 andares</b>, divididos em 4 atos. Cada andar tem um tema, uma <b>regra especial</b> (toque nela no mapa) e um <b>chefe</b>. O mapa tem 4 fileiras de salas: siga as trilhas e planeje o caminho. A última fileira é sempre uma Zona Segura. A cada fim de ato (andares 3, 6 e 9) você se cura por completo e ganha um Fã. Os inimigos ficam mais fortes a cada andar.</p>
-  <h3>Desabamento</h3><p>Cada andar aguenta ${COLLAPSE} turnos de luta. Passou disso, ele começa a desabar: todo inimigo começa as lutas com +2 de Força. Vencer rápido importa.</p>
+  <h3>Desabamento e tédio</h3><p>Uma luta que passa de 15 turnos entedia a plateia: todo inimigo ganha +2 de Força por turno. Além disso, cada andar aguenta ${COLLAPSE} turnos de luta. Passou disso, ele começa a desabar: todo inimigo começa as lutas com +2 de Força. Vencer rápido importa.</p>
   <h3>Naipes e combos</h3><p>Toda carta tem um naipe: ${ico("sword","#e2475d",13)} Força, ${ico("shield","#3f8ee8",13)} Defesa, ${ico("flame","#ff8a3d",13)} Fogo ou ${ico("star","#ff8de1",13)} Espetáculo (aparece no rodapé da carta). Jogar cartas do <b>mesmo naipe em sequência</b> forma um <b>combo</b>: cada carta seguida ganha +15% de dano por nível, +2 de escudo, +1 de Queimadura e, se for Espetáculo, +1 de Audiência. Trocar de naipe zera o combo. O bônus para de crescer no nível 6. A carta <b>Coringa de Cena</b> conta como qualquer naipe e continua o combo atual.</p>
   <h3>Habilidades especiais</h3><p>Cada classe tem 2 habilidades, que aparecem acima da mão. Elas se <b>carregam com os naipes</b> das cartas que você joga e, quando ficam verdes, podem ser usadas sem gastar energia.</p>
   <h3>Fãs</h3><p>Fãs são efeitos permanentes da corrida (de 3 a 5 espaços). Eles se combinam: alguns fortalecem combos, outros crescem a cada elite derrotada, outros mudam suas cartas. Ganhe Fãs em elites, chefes, lojas e intervalos de ato. Toque no ícone redondo no topo para ver o que cada um faz.</p>
@@ -1397,6 +1588,7 @@ function showRules(){
   <h3>Entre as lutas</h3>
   <p>Depois de cada vitória, escolha 1 de 3 cartas novas (ou pule: baralho enxuto também é estratégia). <b>Loja</b>: compre cartas, poções e equipamento, ou remova uma carta. <b>Zona Segura</b>: cure ou melhore uma carta. <b>Elites</b> e <b>chefes</b> dão equipamento. Toque nos ícones de poção e de equipamento no topo para ver o que fazem.</p>
   <h3>${ico("star","#ffcc4d",15)} Fama, Estúdio e Temporadas</h3><p>Toda corrida, vencida ou não, dá <b>Fama</b>. No <b>Estúdio</b> você troca Fama por melhorias permanentes com níveis (mais vida, ouro, espaços de Fã, cargas iniciais e cartas melhoradas) e por desbloqueios (Fã inicial, Elevador para começar nos andares 4, 7 ou 10, mais poções, equipamento inicial, cartas lendárias e a classe Dublê). Cada corrida deixa a próxima mais forte. Vencer libera <b>Temporadas</b>, mais difíceis e com mais Fama.</p>
+  <h3>Eventos e traços</h3><p>Salas <b>?</b> trazem eventos com escolhas de risco e recompensa. A partir do andar 3, elites (e, mais fundo, alguns inimigos comuns) têm <b>traços</b> como Blindado, Furioso, Espinhoso, Viral ou Vampiresco: toque num inimigo para ver o que ele faz.</p>
   <h3>Inimigos especiais</h3><p>Alguns inimigos ${ico("plus","#5ee6a8",13)} chamam reforços, ${ico("cards","#a0a0a0",13)} colocam <b>Spam</b> (cartas inúteis) no seu baralho ou ${ico("micx","#ff8de1",13)} roubam sua Audiência. Os chefes mudam de comportamento com metade da vida (<b>fase 2</b>).</p>
   <div class="row" style="margin-top:12px"><button class="big pri" id="rX" style="flex:1">Entendi</button></div>`);
   $("rX").onclick=closeOv;

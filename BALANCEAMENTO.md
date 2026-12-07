@@ -44,3 +44,10 @@ Nenhuma carta nova aparece como obrigatória: as corridas que pegam cada uma ven
 
 ¹ Medidos antes deste pacote (não foram rodados de novo nesta comparação).
 Precaução: o nível de combo foi limitado a 6, porque o Lutador Profissional mantém o combo entre turnos e ele poderia crescer sem limite.
+
+## Diversificação (eventos, traços de inimigos, cenários)
+
+Entraram 15 salas de evento, 8 traços de inimigo (elites a partir do andar 3, comuns a partir do 4), cenários por andar e vinhetas de episódio.
+- Primeira versão: os traços apareciam já no andar 1 e a vitória (sem melhorias, com o pacote de cartas) caiu de 20% para 8%; muitas mortes cedo contra elites com traços. Traços passaram a começar no andar 3 e ficaram mais suaves.
+- Foi encontrado um **empate eterno**: inimigos que se regeneram ou se dividem contra um Dublê que defende tudo, e a luta nunca acabava. Correção: a partir do turno 15 a plateia se entedia e todo inimigo ganha +2 de Força por turno. Luta mais longa medida depois: 22 turnos.
+- Resultado final (sem melhorias, com o pacote): Brigão 24%, Pirotécnico 20%, Dublê 12% (19% no geral, igual ao de antes da diversificação).
