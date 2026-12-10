@@ -33,13 +33,18 @@ h1,h2,h3{margin:0}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 /* combate */
 #arena{position:relative;flex:1;min-height:0;display:flex;overflow:hidden}
-#enemies{position:relative;z-index:1;flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:6px;padding:8px 6px 4px}
-.en{flex:1 1 0;max-width:150px;min-width:0;display:flex;flex-direction:column;align-items:center;position:relative;border-radius:14px;padding:4px 2px;border:2px solid transparent;transition:transform .15s}
+#enemies{position:relative;z-index:1;flex:1;min-height:0;display:grid;grid-auto-flow:column;align-items:end;justify-content:center;gap:6px;padding:8px 6px 4px}
+#enemies.crowd{gap:3px;padding:6px 3px 4px}
+#enemies.crowd .intent{font-size:11px;padding:2px 5px}
+#enemies.crowd .enm{font-size:9.5px}
+#enemies.crowd .bar span{font-size:9px}
+#enemies.crowd .st,#enemies.crowd .affx span{font-size:8.5px;padding:1px 3px}
+.en{width:100%;max-width:150px;min-width:0;display:flex;flex-direction:column;align-items:center;position:relative;border-radius:14px;padding:4px 2px;border:2px solid transparent;transition:transform .15s}
 .en.tg{border-color:var(--bad);background:rgba(255,93,115,.08);animation:pulse .8s infinite alternate;cursor:pointer}
 @keyframes pulse{to{background:rgba(255,93,115,.2)}}
 .en.hit{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.en svg.fig{width:100%;max-width:96px;height:auto;aspect-ratio:1;animation:bob 2.6s ease-in-out infinite;animation-delay:var(--d,0s);transform-origin:50% 100%}
+.en svg.fig{display:block;width:100%;max-width:96px;min-width:0;height:auto;aspect-ratio:1;animation:bob 2.6s ease-in-out infinite;animation-delay:var(--d,0s);transform-origin:50% 100%}
 @keyframes bob{50%{transform:translateY(-3px) scaleY(1.03)}}
 .en.elite svg.fig{filter:drop-shadow(0 0 6px #ffcc4d)}
 .en.boss svg.fig{filter:drop-shadow(0 0 10px #ff5d73)}
@@ -351,9 +356,41 @@ const CARDS={
  quedalivre:{n:"Queda Livre",cls:"D",type:"atk",rar:"r",pk:1,cost:2,tgt:"all",art:"skull",txt:u=>`Cause a todos dano igual a <b>${u?3:2}×</b> a vida que você perdeu neste turno (mín. 6).`,play:u=>hitAll(Math.max(6,B.lostTurn*(u?3:2)))},
  adrenalina:{n:"Adrenalina",cls:"D",type:"skl",rar:"c",cost:0,art:"bolt",txt:u=>`Perca <b>${u?2:4}</b> de vida. Ganhe 1 de energia e 1 de Força.`,play:u=>{loseHp(u?2:4);B.energy++;gainStr(1)}},
  bilheteria:{n:"Bilheteria Recorde",cls:"D",type:"skl",rar:"l",pk:1,cost:1,art:"coin",ex:()=>true,txt:u=>`Para cada 10 de vida perdida nesta luta (máx. ${u?4:3}): ganhe 1 de energia e compre 2 cartas. Exaure.`,play:u=>{const k=Math.min(u?4:3,Math.floor(Math.max(0,B.hpStart-R.hp)/10));B.energy+=k;drawN(2*k)}},
+ // ---- Influenciadora: acumula Audiência e gasta em efeitos ----
+ live:{n:"Live Patrocinada",cls:"I",type:"atk",rar:"s",cost:1,tgt:"one",art:"mic",txt:u=>`Cause <b>${u?9:7}</b> de dano. +3 Audiência.`,play:(u,t)=>{hit(t,u?9:7);aud(3)}},
+ selfie:{n:"Selfie com o Inimigo",cls:"I",type:"atk",rar:"c",cost:1,tgt:"one",art:"camera",txt:u=>`Cause <b>${u?8:6}</b> de dano + metade da sua Audiência.`,play:(u,t)=>hit(t,(u?8:6)+Math.floor(B.aud/2))},
+ cancelamento:{n:"Cancelamento",cls:"I",type:"skl",rar:"u",cost:1,tgt:"one",art:"skull",txt:u=>`Gaste toda a Audiência: aplique Fraco e Vulnerável iguais à metade do que gastou (mín. ${u?2:1}).`,play:(u,t)=>{const g=spendAud(B.aud);const n=Math.max(u?2:1,Math.floor(g/2));applyEn(t,"weak",n);applyEn(t,"vuln",n)}},
+ unboxing:{n:"Unboxing",cls:"I",type:"skl",rar:"c",cost:1,art:"box",txt:u=>`+<b>${u?5:4}</b> Audiência. Compre 1 carta.`,play:u=>{aud(u?5:4);drawN(1)}},
+ viralizar:{n:"Viralizar",cls:"I",type:"atk",rar:"u",cost:2,tgt:"all",art:"confetti",txt:u=>`Cause a todos dano igual a <b>${u?3:2}×</b> sua Audiência atual (máx. 30).`,play:u=>hitAll(Math.min(30,B.aud*(u?3:2)))},
+ barraco:{n:"Barraco ao Vivo",cls:"I",type:"atk",rar:"c",cost:1,tgt:"one",art:"fist",txt:u=>`Cause <b>${u?11:8}</b> de dano. +1 Audiência por inimigo vivo.`,play:(u,t)=>{hit(t,u?11:8);aud(foes().length)}},
+ fasleais:{n:"Fãs Leais",cls:"I",type:"skl",rar:"c",cost:1,art:"shield",txt:u=>`Ganhe <b>${u?9:6}</b> de escudo + sua Audiência atual.`,play:u=>gainBlock((u?9:6)+B.aud)},
+ publi:{n:"Publi Disfarçada",cls:"I",type:"skl",rar:"u",cost:0,art:"coin",txt:u=>`Gaste <b>${u?2:3}</b> de Audiência: ganhe 2 de energia.`,play:u=>{if(spendAud(u?2:3)>=(u?2:3))B.energy+=2}},
+ engajamento:{n:"Engajamento",cls:"I",type:"pow",rar:"r",cost:u=>u?0:1,art:"mic",txt:u=>`Poder: no começo de cada turno, +2 de Audiência.`,play:u=>{B.pw.engaj+=2}},
+ trend:{n:"Trend do Momento",cls:"I",type:"skl",rar:"u",cost:1,art:"cards",txt:u=>`Compre <b>${u?3:2}</b> cartas de Espetáculo do monte de compra.`,play:u=>drawSuit("E",u?3:2)},
+ lacrar:{n:"Lacrar",cls:"I",type:"atk",rar:"r",cost:2,tgt:"one",art:"star",txt:u=>`Gaste toda a Audiência: cause <b>${u?4:3}×</b> esse valor de dano.`,play:(u,t)=>{const g=spendAud(B.aud);hit(t,g*(u?4:3))}},
+ collab:{n:"Collab",cls:"I",type:"skl",rar:"c",cost:1,art:"user",txt:u=>`Ganhe <b>${u?11:8}</b> de escudo. +1 Audiência.`,play:u=>{gainBlock(u?11:8);aud(1)}},
+ assessoria:{n:"Assessoria de Imprensa",cls:"I",type:"skl",rar:"u",cost:1,art:"shield",txt:u=>`Ganhe <b>${u?13:10}</b> de escudo + 2 para cada 5 de Audiência.`,play:u=>gainBlock((u?13:10)+2*Math.floor(B.aud/5))},
+ hater:{n:"Bloquear Hater",cls:"I",type:"skl",rar:"c",cost:1,art:"shield",txt:u=>`Ganhe <b>${u?10:7}</b> de escudo e aplique 2 de Fraco a todos os inimigos.`,play:u=>{gainBlock(u?10:7);foes().forEach(e=>applyEn(e,"weak",2))}},
+ superstar:{n:"Superestrela",cls:"I",type:"pow",rar:"l",cost:u=>u?1:2,art:"crown",txt:u=>`Poder: toda vez que você ganhar Audiência, ganhe 1 a mais.`,play:u=>{B.pw.star++}},
+ // ---- Hacker: Vírus e manipulação ----
+ injecao:{n:"Injeção de Código",cls:"H",type:"atk",rar:"s",cost:1,tgt:"one",art:"syringe",txt:u=>`Cause <b>${u?7:5}</b> de dano e aplique <b>${u?4:3}</b> de Vírus.`,play:(u,t)=>{hit(t,u?7:5);virus(t,u?4:3)}},
+ ping:{n:"Ping",cls:"H",type:"atk",rar:"c",cost:0,tgt:"one",art:"spark",txt:u=>`Cause <b>${u?5:3}</b> de dano e aplique 2 de Vírus.`,play:(u,t)=>{hit(t,u?5:3);virus(t,2)}},
+ firewall:{n:"Firewall",cls:"H",type:"skl",rar:"c",cost:1,art:"shield",txt:u=>`Ganhe <b>${u?11:8}</b> de escudo. Se algum inimigo tiver Vírus, ganhe mais 5.`,play:u=>gainBlock((u?11:8)+(foes().some(e=>e.st.virus>0)?5:0))},
+ worm:{n:"Worm",cls:"H",type:"skl",rar:"u",cost:1,art:"saw",txt:u=>`Aplique <b>${u?4:3}</b> de Vírus a todos os inimigos.`,play:u=>foes().forEach(e=>virus(e,u?4:3))},
+ ransomware:{n:"Ransomware",cls:"H",type:"skl",rar:"r",cost:u=>u?1:2,tgt:"one",art:"skull",ex:()=>true,txt:u=>`<b>Dobre</b> o Vírus do alvo. Exaure.`,play:(u,t)=>{t.st.virus*=2}},
+ overclock:{n:"Overclock",cls:"H",type:"skl",rar:"u",cost:0,art:"bolt",txt:u=>`Ganhe <b>${u?3:2}</b> de energia. Um Spam vai para o seu descarte.`,play:u=>{B.energy+=u?3:2;B.discard.push({id:"spam",up:false,uid:++uid})}},
+ ctrlz:{n:"Ctrl+Z",cls:"H",type:"skl",rar:"c",cost:1,art:"cards",txt:u=>`Compre <b>${u?3:2}</b> cartas. A carta mais cara da sua mão custa 1 a menos neste turno.`,play:u=>{drawN(u?3:2);const c=B.hand.filter(x=>costOf(x)>0).sort((a,b)=>costOf(b)-costOf(a))[0];if(c)c.tax=(c.tax||0)-1}},
+ ddos:{n:"DDoS",cls:"H",type:"atk",rar:"c",cost:1,art:"spark",txt:u=>`Cause <b>${u?3:2}</b> de dano a inimigos aleatórios, 4 vezes.`,play:u=>{for(let i=0;i<4;i++){const f=foes();if(f.length)hit(pick(f),u?3:2)}}},
+ backdoor:{n:"Backdoor",cls:"H",type:"atk",rar:"u",cost:1,tgt:"one",art:"door",txt:u=>`Cause dano igual a <b>${u?3:2}×</b> o Vírus do alvo.`,play:(u,t)=>hit(t,t.st.virus*(u?3:2))},
+ botnet:{n:"Botnet",cls:"H",type:"pow",rar:"r",cost:u=>u?1:2,art:"cards",txt:u=>`Poder: no começo de cada turno, aplique 1 de Vírus a todos os inimigos.`,play:u=>{B.pw.botnet++}},
+ limpacache:{n:"Limpar Cache",cls:"H",type:"skl",rar:"c",cost:1,art:"shield",txt:u=>`Exaure todos os Spams da sua mão. Ganhe <b>${u?9:6}</b> de escudo + 3 por Spam removido.`,play:u=>{const sp=B.hand.filter(c=>c.id==="spam");B.hand=B.hand.filter(c=>c.id!=="spam");B.exhaust.push(...sp);gainBlock((u?9:6)+3*sp.length)}},
+ bruta:{n:"Força Bruta",cls:"H",type:"atk",rar:"c",cost:2,tgt:"one",art:"fist",txt:u=>`Cause <b>${u?17:13}</b> de dano.`,play:(u,t)=>hit(t,u?17:13)},
+ antivirus:{n:"Antivírus Pirata",cls:"H",type:"skl",rar:"u",cost:1,art:"shield",txt:u=>`Ganhe <b>${u?16:12}</b> de escudo. Compre 1 carta.`,play:u=>{gainBlock(u?16:12);drawN(1)}},
+ honeypot:{n:"Honeypot",cls:"H",type:"skl",rar:"c",cost:1,art:"box",txt:u=>`Ganhe <b>${u?11:8}</b> de escudo. Até o seu próximo turno, quem te atacar recebe <b>${u?3:2}</b> de Vírus.`,play:u=>{gainBlock(u?11:8);B.honey+=u?3:2}},
+ zeroday:{n:"Zero-Day",cls:"H",type:"skl",rar:"l",cost:1,art:"joker",ex:()=>true,txt:u=>`Todo inimigo passa a ter o Vírus igual ao <b>maior</b> Vírus em campo${u?" +2":""}. Exaure.`,play:u=>{const m=Math.max(0,...foes().map(e=>e.st.virus))+(u?2:0);foes().forEach(e=>{e.st.virus=Math.max(e.st.virus,m)})}},
  imortal:{n:"Imortal por um Dia",cls:"D",type:"skl",rar:"l",cost:2,art:"heart",ex:()=>true,txt:u=>`Ganhe <b>${u?20:15}</b> de escudo. Até o seu próximo turno, sua vida não cai abaixo de 1. Exaure.`,play:u=>{gainBlock(u?20:15);B.immortal=true}},
 };
-const costOf=c=>{const d=CARDS[c.id].cost;return (typeof d==="function"?d(c.up):d)+(c.tax||0)};
+const costOf=c=>{const d=CARDS[c.id].cost;return Math.max(0,(typeof d==="function"?d(c.up):d)+(c.tax||0))};
 const TYPE_N={atk:"Ataque",skl:"Habilidade",pow:"Poder",cur:"Lixo"};
 // desenho específico de cada carta (o resto usa o desenho padrão da definição)
 const CARD_ART={duplo:"fist",ombrada:"fist",sequencia:"fist",murro:"fist",cadeira:"chair",arremesso:"chair",bomba:"bomb",barril:"bomb",
@@ -372,7 +409,9 @@ function cardHTML(c,cls=""){
 // cada carta seguida ganha +15% de dano por nível, +2 de escudo, +1 de Queimadura e (Espetáculo) +1 de Audiência.
 // Os naipes jogados também carregam as habilidades especiais da classe.
 const NZ={"*":{n:"Curinga",col:"#9a7ad6",ic:"star"},F:{n:"Força",col:"#e2475d",ic:"sword"},D:{n:"Defesa",col:"#3f8ee8",ic:"shield"},G:{n:"Fogo",col:"#ff8a3d",ic:"flame"},E:{n:"Espetáculo",col:"#ff8de1",ic:"star"}};
-const NZ_OF={coringa:"*",ensaiorapido:"E",closeup:"E",aquecer:"E",duplicar:"E",corte:"F",
+const NZ_OF={assessoria:"D",hater:"D",antivirus:"D",honeypot:"D",live:"E",selfie:"F",cancelamento:"E",unboxing:"E",viralizar:"E",barraco:"F",fasleais:"D",publi:"E",engajamento:"E",trend:"E",lacrar:"E",collab:"D",superstar:"E",
+ injecao:"G",ping:"G",firewall:"D",worm:"G",ransomware:"G",overclock:"F",ctrlz:"E",ddos:"F",backdoor:"G",botnet:"G",limpacache:"D",bruta:"F",zeroday:"G",
+ coringa:"*",ensaiorapido:"E",closeup:"E",aquecer:"E",duplicar:"E",corte:"F",
  revide:"D",couraca:"D",ombrada:"F",sequencia:"F",aquecimento:"F",murro:"F",guarda:"D",profissional:"F",
  faisca:"G",ondas:"G",estopim:"G",bomba:"G",termico:"D",fagulhas:"G",combustao:"G",inferno:"G",
  tropeco:"E",airbag:"D",cabo:"F",remendo:"D",ovacao:"E",quedalivre:"F",adrenalina:"F",bilheteria:"E",
@@ -386,8 +425,12 @@ const ABIL={
     {n:"Pose de Fisiculturista",cost:{D:3,E:2},d:"Ganhe 12 de escudo e 2 de Força.",f:()=>{gainBlock(12);gainStr(2)}}],
  P:[{n:"Grande Final",cost:{G:3},d:"Aplique 8 de Queimadura a todos os inimigos.",f:()=>foes().forEach(e=>burn(e,8))},
     {n:"Cortina de Fumaça",cost:{D:2,E:1},d:"Ganhe 10 de escudo e aplique 2 de Fraco a todos.",f:()=>{gainBlock(10);foes().forEach(e=>applyEn(e,"weak",2))}}],
+ I:[{n:"Live Bombando",cost:{E:2},d:"Ganhe 4 de Audiência e compre 2 cartas.",f:()=>{aud(4);drawN(2)}},
+    {n:"Exposed",cost:{E:2,F:2},tgt:"one",d:"Cause dano igual ao dobro da sua Audiência (mín. 8, máx. 40).",f:t=>hit(t,Math.max(8,Math.min(40,2*B.aud)))}],
+ H:[{n:"Exploit",cost:{G:3},d:"Aplique 6 de Vírus a todos os inimigos.",f:()=>foes().forEach(e=>virus(e,6))},
+    {n:"Reboot",cost:{D:3,F:1},d:"Ganhe 13 de escudo e 1 de energia.",f:()=>{gainBlock(13);B.energy++}}],
  D:[{n:"Cena de Ação",cost:{F:2,E:2},d:"Cause 14 de dano a todos e ganhe 3 de Audiência. Perca 3 de vida.",f:()=>{hitAll(14);aud(3);loseHp(3)}},
-    {n:"Dublê de Risco",cost:{D:3},d:"Ganhe 1 de Força e escudo igual à vida que você perdeu nesta luta (mín. 8, máx. 40).",f:()=>{gainStr(1);gainBlock(Math.min(40,Math.max(8,B.hpStart-R.hp)))}}],
+    {n:"Dublê de Risco",cost:{D:3},d:"Ganhe 1 de Força e escudo igual à vida que você perdeu nesta luta (mín. 12, máx. 45).",f:()=>{gainStr(1);gainBlock(Math.min(45,Math.max(12,B.hpStart-R.hp)))}}],
 };
 const FANS={
  carteirinha:{n:"Fã de Carteirinha",rar:"c",ic:"star",col:"#ffcc4d",d:()=>`Ataques causam +1 de dano para cada Fã que você tem${R?` (agora +${R.fans.length})`:""}.`},
@@ -479,6 +522,20 @@ const ENEMIES={
  mensageiro:{n:"Mensageiro Fantasma",hp:[24,28],look:"bell",col:"#8e7cff",moves:[{v:7,x:2},{weak:2,nm:"Recado sinistro"},{b:10}]},
  robo:{n:"Robô de Linha de Montagem",hp:[32,36],look:"bot",col:"#e67e22",moves:[{b:12},{v:13},{v:6,x:2}]},
  contrarregra:{n:"Contrarregra",hp:[30,34],look:"stage",col:"#7f8c8d",moves:[{junk:2,nm:"Bagunçar o cenário"},{v:12},{steal:3,nm:"Apagar a luz"}]},
+ // ---- exclusivos de cada andar ----
+ seguranca_z:{n:"Segurança Zumbi",hp:[24,28],look:"zombie",col:"#7fae6a",moves:[{v:9},{b:9,nm:"Apito"},{v:5,x:2}]},
+ holofote:{n:"Holofote Vivo",hp:[16,19],look:"lamp",col:"#ffe08a",moves:[{vuln:2,weak:1,nm:"Ofuscar"},{v:7},{v:4,x:2}]},
+ enguia:{n:"Enguia Neon",hp:[18,22],look:"eel",col:"#3ad0ff",moves:[{v:4,x:3},{weak:2,nm:"Choque"},{v:10}]},
+ algodao:{n:"Algodão-Doce Carnívoro",hp:[22,26],look:"cotton",col:"#ff9ad5",moves:[{b:8,str:1,nm:"Fofura"},{v:10},{v:5,x:2}]},
+ niquel:{n:"Caça-Níquel Faminto",hp:[26,30],look:"slot",col:"#c9a227",moves:[{steal:3,b:6,nm:"Aposta"},{v:6,x:2},{v:13,nm:"Jackpot"}]},
+ vespa:{n:"Drone-Vespa",hp:[12,15],look:"wasp",col:"#ffcc4d",moves:[{v:3,x:3},{vuln:1,nm:"Mira"},{v:3,x:3}]},
+ torcedor:{n:"Torcedor Fanático",hp:[20,24],look:"fanatic",col:"#d94a4a",moves:[{str:2,nm:"Grito de guerra"},{v:8},{v:4,x:3}]},
+ mala:{n:"Mala Mimética",hp:[26,30],look:"suitcase",col:"#a0703f",moves:[{b:12},{v:14,nm:"Bote"},{junk:1,nm:"Bagagem extra"}]},
+ camareira:{n:"Camareira Espectral",hp:[22,26],look:"maid",col:"#b8b0ff",moves:[{weak:2,nm:"Lençol frio"},{v:8,x:2},{b:10}]},
+ prensa:{n:"Prensa Hidráulica",hp:[36,40],look:"press",col:"#8a9aaa",moves:[{b:10,nm:"Pressurizar"},{v:20,nm:"Esmagar"},{b:6}]},
+ teleprompter:{n:"Teleprompter Possuído",hp:[24,28],look:"prompter",col:"#4ad0ff",moves:[{junk:2,nm:"Texto errado"},{weak:2,vuln:2,nm:"Leia isto"},{v:12}]},
+ maquiadora:{n:"Maquiadora Sinistra",hp:[22,26],look:"makeup",col:"#ff6b9a",moves:[{b:10,str:1,nm:"Retoque"},{v:9},{weak:2,nm:"Pó no olho"}]},
+ guindaste:{n:"Câmera-Guindaste",hp:[34,38],look:"crane",col:"#f2c14e",moves:[{vuln:2,v:8,nm:"Plano aéreo"},{v:6,x:3},{b:14}]},
  produtor:{n:"Produtor de Elenco",elite:1,hp:[56,60],look:"producer",col:"#4aa3d9",moves:[{summon:"rato",b:8,nm:"Teste de elenco"},{v:12},{v:5,x:3}]},
  ogro:{n:"Ogro Segurança de Boate",elite:1,hp:[58,62],look:"ogre",col:"#7a9a5a",moves:[{v:15},{b:12,str:2},{v:6,x:2}]},
  cult:{n:"Cultista do Like",elite:1,hp:[17,19],look:"cult",col:"#c04a8a",opener:{str:3,nm:"Ritual"},moves:[{v:6}]},
@@ -524,17 +581,17 @@ const ENEMIES={
 // 12 andares em 4 atos. Cada andar: tema, regra especial, encontros comuns, elites e chefe.
 const FLOORS=[
  {n:"Porão de Estreia",tema:"O episódio piloto. Ratos, gosmas e estagiários mal pagos.",col:"#2c1f45",rule:"none",enc:[["rato","rato"],["goblin"],["gosma"],["esqueleto"],["aranha","rato"]],el:["ogro","golem"],boss:"gerente"},
- {n:"Shopping Zumbi",tema:"Um shopping abandonado onde as promoções nunca acabam.",col:"#3a2a1f",rule:"liquida",enc:[["manequim","carrinho"],["mimico"],["carrinho","carrinho","rato"],["goblin","manequim"],["manequim","manequim"]],el:["golem","ogro"],boss:"liquidante"},
- {n:"Estúdio de Gravação",tema:"Luzes, câmeras e figurantes que mordem.",col:"#2a1f3f",rule:"aovivo",enc:[["aranha","assistente"],["critico","goblin"],["assistente","assistente"],["critico","aranha","rato"],["mimico","aranha"]],el:["produtor","cult"],boss:"diretora"},
- {n:"Esgoto Neon",tema:"Uma galeria de esgoto iluminada como balada.",col:"#12302a",rule:"infest",enc:[["jacare"],["hacker","rato","rato"],["gosma","hacker"],["jacare","rato"],["hacker","critico"]],el:["golem","produtor"],boss:"rainha"},
- {n:"Parque Assombrado",tema:"Brinquedos quebrados que ainda querem brincar.",col:"#3a1f33",rule:"quebrado",enc:[["animatronico"],["palhaco","palhaco"],["animatronico","rato"],["palhaco","manequim"],["animatronico","carrinho"]],el:["ogro","cult"],boss:"pelucio"},
- {n:"Cassino Subterrâneo",tema:"A casa sempre ganha. A casa também morde.",col:"#1f3324",rule:"cassino",enc:[["ficha","ficha","ficha"],["crupie","ficha"],["mimico","ficha"],["crupie","critico"],["crupie","crupie"]],el:["golem","cult"],boss:"crupiemor"},
- {n:"Floresta de Cabos",tema:"Uma mata de fibra óptica onde tudo está sendo filmado.",col:"#16283a",rule:"sinal",enc:[["cipo","aranha"],["cipo","cipo"],["hacker","cipo"],["aranha","aranha","aranha"],["cipo","critico"]],el:["produtor","golem"],boss:"aranhamae"},
- {n:"Arena dos Patrocinadores",tema:"Lutas de gladiadores com logotipo em tudo.",col:"#3a2418",rule:"arena",enc:[["gladiador"],["gladiador","rato"],["esqueleto","gladiador"],["gladiador","goblin"],["gladiador","carrinho"]],el:["ogro","cult"],boss:"campeao"},
- {n:"Hotel Infinito",tema:"Corredores que se repetem e hóspedes que nunca fazem check-out.",col:"#241f3a",rule:"hotel",enc:[["mensageiro","manequim"],["mensageiro","mensageiro"],["mimico","mensageiro"],["critico","mensageiro"],["animatronico","mensageiro"]],el:["produtor","golem"],boss:"concierge"},
- {n:"Fábrica de Monstros",tema:"Onde os monstros da temporada são montados.",col:"#33281a",rule:"fabrica",enc:[["robo"],["robo","rato"],["robo","hacker"],["jacare","robo"],["robo","carrinho"]],el:["golem","ogro"],boss:"supervisor"},
- {n:"Bastidores",tema:"A parte do programa que ninguém deveria ver.",col:"#1f1f2a",rule:"greve",enc:[["contrarregra","assistente"],["contrarregra","critico"],["crupie","contrarregra"],["gladiador","assistente"],["contrarregra","contrarregra"]],el:["produtor","cult"],boss:"diretor"},
- {n:"Final ao Vivo",tema:"Horário nobre. A galáxia inteira está assistindo.",col:"#3a1630",rule:"nobre",enc:[["gladiador","robo"],["crupie","animatronico"],["contrarregra","jacare"],["robo","robo"],["gladiador","cipo","mensageiro"]],el:["golem","produtor","ogro"],boss:"apresentador"},
+ {n:"Shopping Zumbi",tema:"Um shopping abandonado onde as promoções nunca acabam.",col:"#3a2a1f",rule:"liquida",enc:[["manequim","carrinho"],["seguranca_z"],["carrinho","carrinho","rato"],["seguranca_z","manequim"],["manequim","manequim"],["mimico"]],el:["golem","ogro"],boss:"liquidante"},
+ {n:"Estúdio de Gravação",tema:"Luzes, câmeras e figurantes que mordem.",col:"#2a1f3f",rule:"aovivo",enc:[["holofote","assistente"],["critico","holofote"],["assistente","assistente"],["holofote","holofote","aranha"],["critico","assistente"]],el:["produtor","cult"],boss:"diretora"},
+ {n:"Esgoto Neon",tema:"Uma galeria de esgoto iluminada como balada.",col:"#12302a",rule:"infest",enc:[["jacare"],["enguia","enguia"],["hacker","enguia"],["jacare","rato"],["enguia","rato","rato"]],el:["golem","produtor"],boss:"rainha"},
+ {n:"Parque Assombrado",tema:"Brinquedos quebrados que ainda querem brincar.",col:"#3a1f33",rule:"quebrado",enc:[["animatronico"],["palhaco","algodao"],["algodao","algodao"],["palhaco","palhaco"],["animatronico","algodao"]],el:["ogro","cult"],boss:"pelucio"},
+ {n:"Cassino Subterrâneo",tema:"A casa sempre ganha. A casa também morde.",col:"#1f3324",rule:"cassino",enc:[["ficha","ficha","ficha"],["crupie","niquel"],["niquel","ficha"],["crupie","ficha"],["niquel","niquel"]],el:["golem","cult"],boss:"crupiemor"},
+ {n:"Floresta de Cabos",tema:"Uma mata de fibra óptica onde tudo está sendo filmado.",col:"#16283a",rule:"sinal",enc:[["cipo","vespa","vespa"],["vespa","vespa","vespa"],["cipo","cipo"],["hacker","vespa","vespa"],["cipo","aranha"]],el:["produtor","golem"],boss:"aranhamae"},
+ {n:"Arena dos Patrocinadores",tema:"Lutas de gladiadores com logotipo em tudo.",col:"#3a2418",rule:"arena",enc:[["gladiador"],["torcedor","torcedor"],["gladiador","torcedor"],["torcedor","torcedor","torcedor"],["gladiador","rato"]],el:["ogro","cult"],boss:"campeao"},
+ {n:"Hotel Infinito",tema:"Corredores que se repetem e hóspedes que nunca fazem check-out.",col:"#241f3a",rule:"hotel",enc:[["mensageiro","camareira"],["mala"],["camareira","camareira"],["mala","mensageiro"],["mensageiro","mensageiro"]],el:["produtor","golem"],boss:"concierge"},
+ {n:"Fábrica de Monstros",tema:"Onde os monstros da temporada são montados.",col:"#33281a",rule:"fabrica",enc:[["robo"],["prensa"],["robo","robo"],["prensa","rato"],["robo","carrinho"]],el:["golem","ogro"],boss:"supervisor"},
+ {n:"Bastidores",tema:"A parte do programa que ninguém deveria ver.",col:"#1f1f2a",rule:"greve",enc:[["contrarregra","teleprompter"],["maquiadora","teleprompter"],["contrarregra","maquiadora"],["teleprompter","teleprompter"],["assistente","maquiadora"]],el:["produtor","cult"],boss:"diretor"},
+ {n:"Final ao Vivo",tema:"Horário nobre. A galáxia inteira está assistindo.",col:"#3a1630",rule:"nobre",enc:[["guindaste","gladiador"],["guindaste","robo"],["contrarregra","prensa"],["guindaste","guindaste"],["torcedor","torcedor","guindaste"]],el:["golem","produtor","ogro"],boss:"apresentador"},
 ];
 const FRULES={
  none:{n:"Episódio piloto",d:"Nenhuma regra especial. Aproveite para aprender."},
@@ -604,6 +661,19 @@ function enemySVG(look,c){
    bell:`<rect x="30" y="44" width="40" height="48" rx="6" fill="${c}" opacity=".85"/><path d="M38 44h24v6H38z" fill="#ffcc4d"/><circle cx="50" cy="30" r="15" fill="#e8e4ff" opacity=".9"/><rect x="38" y="10" width="24" height="10" rx="2" fill="${c}"/>${eyes(30,6,3,"#111")}<path d="M44 38Q50 42 56 38" stroke="#555" stroke-width="2" fill="none"/><path d="M30 92Q36 84 42 92Q48 84 54 92Q60 84 66 92Q70 86 70 92" fill="${c}" opacity=".85"/><rect x="70" y="58" width="16" height="12" rx="2" fill="#c9a227"/>`,
    bot:`<rect x="26" y="34" width="48" height="44" rx="6" fill="${c}"/><rect x="34" y="14" width="32" height="22" rx="4" fill="#5a6b7d"/><rect x="38" y="20" width="24" height="8" rx="2" fill="#111"/><circle cx="44" cy="24" r="2.5" fill="#ff3b3b"/><circle cx="56" cy="24" r="2.5" fill="#ff3b3b"/><path d="M26 46L12 58L18 64M74 46L88 58L82 64" stroke="#5a6b7d" stroke-width="6" fill="none"/><rect x="34" y="78" width="10" height="14" fill="#5a6b7d"/><rect x="56" y="78" width="10" height="14" fill="#5a6b7d"/><path d="M34 48h32M34 56h32" stroke="#00000044" stroke-width="3"/>`,
    stage:`<rect x="30" y="44" width="40" height="48" rx="6" fill="#222"/><circle cx="50" cy="30" r="15" fill="#d9c0a0"/><path d="M34 26Q34 12 50 12Q66 12 66 26" stroke="#111" stroke-width="5" fill="none"/>${eyes(30,6,2.5,"#1a1020")}<path d="M44 38h12" stroke="#5a2a2a" stroke-width="2"/><rect x="18" y="52" width="14" height="30" rx="2" fill="${c}"/><path d="M70 50L86 36" stroke="#888" stroke-width="4"/><rect x="82" y="30" width="10" height="10" fill="#ffcc4d"/><text x="50" y="70" text-anchor="middle" font-size="8" font-weight="900" fill="#ffcc4d">STAFF</text>`,
+   zombie:`<rect x="30" y="44" width="40" height="46" rx="6" fill="#2f4a7a"/><rect x="34" y="52" width="32" height="8" fill="#ffcc4d"/><text x="50" y="58" text-anchor="middle" font-size="6" font-weight="900" fill="#2f4a7a">SEGURANÇA</text><circle cx="50" cy="30" r="15" fill="${c}"/><rect x="34" y="14" width="32" height="8" rx="2" fill="#1f2a4a"/><rect x="32" y="20" width="36" height="3" fill="#1f2a4a"/><circle cx="44" cy="30" r="3" fill="#fff"/><circle cx="57" cy="31" r="2" fill="#fff"/><path d="M44 40h12" stroke="#3a2a1a" stroke-width="2"/><path d="M30 50L12 54M70 50L90 52" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M40 90v6M60 90v6" stroke="#1f2a4a" stroke-width="6"/>`,
+   lamp:`<path d="M46 56L30 92M54 56L70 92M50 56V92" stroke="#555" stroke-width="3"/><rect x="28" y="22" width="44" height="34" rx="8" fill="#333"/><circle cx="50" cy="39" r="14" fill="${c}"/><circle cx="45" cy="37" r="3" fill="#111"/><circle cx="56" cy="37" r="3" fill="#111"/><path d="M44 46Q50 50 56 46" stroke="#111" stroke-width="2" fill="none"/><path d="M64 30L96 14V64L64 48Z" fill="${c}" opacity=".35"/><rect x="40" y="12" width="20" height="10" rx="2" fill="#333"/>`,
+   eel:`<path d="M10 80Q25 50 40 70T70 60T88 30" stroke="${c}" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M10 80Q25 50 40 70T70 60T88 30" stroke="#ff3bd0" stroke-width="3" fill="none" stroke-dasharray="6 6"/><circle cx="86" cy="28" r="11" fill="${c}"/><circle cx="89" cy="25" r="3" fill="#111"/><path d="M80 34l-4 6M86 36v6" stroke="#ffe14d" stroke-width="2"/><path d="M60 20l-6 10 8-2-6 10" stroke="#ffe14d" stroke-width="2" fill="none"/>`,
+   cotton:`<path d="M50 60V94" stroke="#e8d8b0" stroke-width="5"/><circle cx="50" cy="40" r="22" fill="${c}"/><circle cx="32" cy="44" r="13" fill="${c}"/><circle cx="68" cy="44" r="13" fill="${c}"/><circle cx="50" cy="22" r="12" fill="${c}"/>${eyes(36,8,3.5,"#3a0a2a")}<path d="M38 48H62L58 56H42Z" fill="#3a0a2a"/><path d="M40 48l3 5 3-5 3 5 3-5 3 5 3-5" fill="#fff"/>`,
+   slot:`<rect x="24" y="16" width="52" height="76" rx="8" fill="${c}"/><rect x="30" y="26" width="40" height="22" rx="3" fill="#120d1c"/><g font-size="13" font-weight="900" text-anchor="middle"><text x="37" y="42" fill="#ff3b5b">7</text><text x="50" y="42" fill="#5ee6a8">$</text><text x="63" y="42" fill="#ff3b5b">7</text></g><path d="M76 30H86V54" stroke="#888" stroke-width="3" fill="none"/><circle cx="86" cy="28" r="5" fill="#d43f3f"/><path d="M32 60H68L64 74H36Z" fill="#120d1c"/><path d="M36 60l4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6" fill="#fff"/><rect x="34" y="80" width="32" height="5" fill="#120d1c"/>`,
+   wasp:`<ellipse cx="50" cy="56" rx="20" ry="13" fill="${c}"/><path d="M38 46V66M48 44V68M58 44V68" stroke="#111" stroke-width="4"/><ellipse cx="38" cy="36" rx="14" ry="7" fill="#cfe8ff" opacity=".7"/><ellipse cx="62" cy="36" rx="14" ry="7" fill="#cfe8ff" opacity=".7"/><circle cx="72" cy="56" r="8" fill="#333"/><circle cx="75" cy="54" r="3" fill="#ff3b3b"/><path d="M28 56L16 60L28 62" fill="#111"/><path d="M42 70l-4 10M58 70l4 10" stroke="#333" stroke-width="2"/>`,
+   fanatic:`<rect x="30" y="46" width="40" height="46" rx="6" fill="${c}"/><path d="M30 50H70" stroke="#fff" stroke-width="5"/><circle cx="50" cy="30" r="15" fill="#e8c9a0"/><path d="M36 24H64" stroke="${c}" stroke-width="5"/><path d="M36 32H64" stroke="#fff" stroke-width="4"/>${eyes(28,6,2,"#111")}<path d="M42 38Q50 46 58 38" fill="#5a1a1a"/><path d="M70 52L84 30" stroke="#e8c9a0" stroke-width="6" stroke-linecap="round"/><path d="M76 34l14-22 6 4-12 22Z" fill="#ffcc4d"/><text x="86" y="22" font-size="7" font-weight="900" fill="#c22b45">1</text>`,
+   suitcase:`<rect x="18" y="34" width="64" height="50" rx="8" fill="${c}"/><path d="M38 34V24H62V34" stroke="#5a3a1a" stroke-width="5" fill="none"/><rect x="18" y="54" width="64" height="5" fill="#5a3a1a"/><path d="M24 59l4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6" fill="#fff" stroke="#c22b45" stroke-width="1"/>${eyes(46,12,4,"#ffcc4d")}<rect x="24" y="72" width="12" height="8" fill="#e8e2d0" transform="rotate(-10 30 76)"/>`,
+   maid:`<path d="M50 20Q70 22 72 50L80 92Q65 84 50 92Q35 84 20 92L28 50Q30 22 50 20Z" fill="${c}" opacity=".85"/><path d="M38 56H62L60 84H40Z" fill="#fff" opacity=".8"/><circle cx="50" cy="32" r="12" fill="#efeaff"/>${eyes(32,5,2.5,"#3a2a6a")}<path d="M38 20Q50 12 62 20" stroke="#fff" stroke-width="4" fill="none"/><path d="M72 46L90 28" stroke="#8a6a3a" stroke-width="3"/><path d="M86 26l8-8M88 30l8-4M84 24l2-9" stroke="#e8e2d0" stroke-width="2"/>`,
+   press:`<rect x="20" y="8" width="60" height="14" fill="#555"/><rect x="44" y="22" width="12" height="20" fill="#888"/><rect x="18" y="42" width="64" height="30" rx="4" fill="${c}"/>${eyes(56,12,4,"#ff3b3b")}<path d="M36 64H64" stroke="#333" stroke-width="3"/><rect x="14" y="80" width="72" height="12" fill="#444"/><path d="M14 80L86 80" stroke="#ffcc4d" stroke-width="3" stroke-dasharray="8 6"/>`,
+   prompter:`<path d="M50 70V92M38 92H62" stroke="#555" stroke-width="4"/><rect x="18" y="20" width="64" height="50" rx="4" fill="#222"/><rect x="22" y="24" width="56" height="42" fill="#0a1a2a"/><g stroke="${c}" stroke-width="2"><path d="M28 34H66M28 42H58M28 58H64"/></g><circle cx="40" cy="49" r="4" fill="#ff3b5b"/><circle cx="60" cy="49" r="4" fill="#ff3b5b"/>`,
+   makeup:`<rect x="30" y="46" width="40" height="46" rx="8" fill="#2a1a2a"/><circle cx="50" cy="30" r="15" fill="#f2d2b8"/><path d="M34 26Q36 10 50 12Q64 10 66 26Q58 18 50 20Q42 18 34 26Z" fill="${c}"/>${eyes(30,6,2.5,"#1a1020")}<path d="M44 38Q50 42 56 38" stroke="#c22b45" stroke-width="3" fill="none"/><path d="M70 54L88 30" stroke="#8a6a3a" stroke-width="4"/><path d="M84 30Q90 18 96 24Q92 34 86 34Z" fill="${c}"/><circle cx="20" cy="60" r="8" fill="#f2d2b8" opacity=".6"/>`,
+   crane:`<rect x="40" y="76" width="20" height="18" fill="#333"/><path d="M50 76L30 30" stroke="#555" stroke-width="6"/><path d="M30 30L80 18" stroke="#777" stroke-width="5"/><rect x="66" y="10" width="26" height="18" rx="3" fill="${c}"/><circle cx="72" cy="19" r="6" fill="#111"/><circle cx="72" cy="19" r="3" fill="#ff3b5b"/><rect x="84" y="13" width="10" height="12" fill="#333"/><circle cx="24" cy="32" r="8" fill="#444"/><circle cx="40" cy="94" r="4" fill="#111"/><circle cx="60" cy="94" r="4" fill="#111"/>`,
    host:`<rect x="28" y="46" width="44" height="48" rx="8" fill="#2a2142"/><path d="M50 48L42 56L50 60L58 56Z" fill="#c22b45"/><circle cx="50" cy="30" r="17" fill="#f2d2a8"/><path d="M33 26Q36 8 50 10Q66 8 67 26Q60 16 50 18Q40 16 33 26Z" fill="${c}"/><path d="M40 36Q50 46 60 36Z" fill="#fff" stroke="#7a2a2a" stroke-width="1.5"/>${eyes(28,7,2.5,"#1a1020")}<rect x="72" y="50" width="7" height="14" rx="3.5" fill="#888"/><path d="M75 64V80" stroke="#888" stroke-width="3"/><path d="M28 60L14 70M72 60L76 64" stroke="#2a2142" stroke-width="6"/>`,
   };
   return `<svg class="fig" viewBox="0 0 100 100">${F[look]}</svg>`;
@@ -659,9 +729,11 @@ let R=null, B=null, uid=0;
 const CLASSES={
  L:{n:"Brigão",hp:80,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","cabecada"],d:"Força bruta, escudo grosso e pancadas que a plateia adora. Cartas de Força crescem a cada turno.",col:"#e2475d"},
  P:{n:"Pirotécnico",hp:78,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","coquetel"],d:"Queimaduras que se acumulam e explodem, e muito espetáculo para os espectadores. Menos vida, mais fogo.",col:"#ff8a3d"},
- D:{n:"Dublê",hp:86,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","queda"],d:"Se machuca de propósito para ganhar energia, escudo e Força. Quanto pior a situação, mais forte ele fica.",col:"#5ee6a8",lock:"dub"},
+ I:{n:"Influenciadora",hp:78,deck:["golpe","golpe","golpe","golpe","defender","defender","defender","defender","live","unboxing"],d:"Junta Audiência e depois gasta em golpes enormes, escudos e energia. Fama é força: cada 4 de Audiência dá +1 de dano nos ataques.",col:"#ff8de1",lock:"inf"},
+ H:{n:"Hacker",hp:84,deck:["golpe","golpe","golpe","golpe","defender","defender","defender","defender","injecao","ping"],d:"Infecta os inimigos com Vírus, que causa dano toda vez que eles agem e se replica (cresce 1 a cada vez). Todo golpe infecta: cada acerto aplica +1 de Vírus. Mexe no custo e na compra das cartas.",col:"#3fbf9f",lock:"hack"},
+ D:{n:"Dublê",hp:92,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","queda"],d:"Se machuca de propósito para ganhar energia, escudo e Força. Quanto pior a situação, mais forte ele fica.",col:"#5ee6a8",lock:"dub"},
 };
-const CLS_IC={L:"sword",P:"flame",D:"user"};
+const CLS_IC={L:"sword",P:"flame",D:"user",I:"mic",H:"bolt"};
 const SPONSORS={
  zap:{n:"Zap! Energéticos",col:"#ffcc4d",ic:"bolt",bonus:"+1 de energia no primeiro turno de cada luta.",req:"Juntar 2 de Audiência na luta.",prog:()=>`${B.audGain}/2 de Audiência`,ok:()=>B.audGain>=2,pay:10},
  seguro:{n:"Seguradora Tranquilidade",col:"#5aa8ff",ic:"shield",bonus:"Começa cada luta com 5 de escudo.",req:"Perder no máximo 18 de vida na luta.",prog:()=>`perdeu ${Math.max(0,B.hpStart-R.hp)}/18`,ok:()=>B.hpStart-R.hp<=18,pay:8},
@@ -685,6 +757,8 @@ const UNLOCKS={
  rel:{n:"Kit de Estreia",cost:140,ic:"box",col:"#5ee6a8",d:"No início de cada corrida, escolha 1 de 3 equipamentos."},
  lend:{n:"Cartas Lendárias",cost:180,ic:"star",col:"#ffcc4d",d:"Cartas lendárias passam a aparecer nas recompensas e lojas."},
  pack1:{n:"Roteiros da Nova Temporada",cost:110,ic:"cards",col:"#8ab4d6",d:"Libera 18 cartas novas (incomuns, raras e lendárias) nas recompensas e lojas, incluindo o Coringa de Cena, que continua qualquer combo."},
+ inf:{n:"Classe: Influenciadora",cost:160,ic:"mic",col:"#ff8de1",d:"Libera a classe que junta Audiência e gasta em golpes, escudos e energia."},
+ hack:{n:"Classe: Hacker",cost:190,ic:"bolt",col:"#3fbf9f",d:"Libera a classe do Vírus: dano toda vez que o inimigo age, e o Vírus cresce a cada vez."},
  dub:{n:"Classe: Dublê",cost:220,ic:"user",col:"#5ee6a8",d:"Libera a 3ª classe, que se machuca de propósito para ficar mais forte."},
 };
 let META={fama:0,spent:0,unlocks:[],upg:{},seasonMax:0,runs:0,wins:0,best:null,history:[],maxFloor:0};
@@ -1032,7 +1106,7 @@ function nextRoom(){
 function mkEnemy(id){
   const d=ENEMIES[id], f=R.floor, sc=(d.boss?BHP[f]:HPM[f])*(sea(1)?1.15:1)*(sea(5)?1.2:1);
   const hp=Math.round((d.hp[0]+rnd(d.hp[1]-d.hp[0]+1))*sc);
-  const e={id,d,hp,max:hp,block:0,st:{str:(d.boss&&sea(5)?2:0)+(fRule()==="nobre"?2:0)+((R.floorTurns||0)>COLLAPSE?2:0),weak:0,vuln:0,burn:0},moves:d.moves,opener:d.opener||null,p2:false,mi:d.boss?0:rnd(d.moves.length),uid:++uid,intent:null,stun:0};
+  const e={id,d,hp,max:hp,block:0,st:{str:(d.boss&&sea(5)?2:0)+(fRule()==="nobre"?2:0)+((R.floorTurns||0)>COLLAPSE?2:0),weak:0,vuln:0,burn:0,virus:0},moves:d.moves,opener:d.opener||null,p2:false,mi:d.boss?0:rnd(d.moves.length),uid:++uid,intent:null,stun:0};
   e.intent=d.opener?d.opener:e.moves[e.mi];
   if(fRule()==="fabrica") e.block=Math.round(hp*0.2);
   return e;
@@ -1061,8 +1135,8 @@ function startCombat(kind){
   if(fRule()==="greve"&&R.fans.length){ B.fanOff=pick(R.fans).id; toast(`Greve: <b>${FANS[B.fanOff].n}</b> não vai trabalhar nesta luta.`,"stay"); }
   if(fRule()==="nobre") B.st.vuln=1;
   if((R.floorTurns||0)>COLLAPSE) toast("O andar está desabando: inimigos começam com +2 de Força!","stay");
-  B.pw.energia=0; B.pw.furia=0; B.pw.retain=0; B.pw.keepCombo=0; B.pw.estopim=0; B.pw.inferno=0;
-  B.thorns=0; B.bombs=[]; B.nextDouble=false; B.lostTurn=0; B.lastPlayed=null;
+  B.pw.energia=0; B.pw.furia=0; B.pw.engaj=0; B.pw.star=0; B.pw.botnet=0; B.pw.retain=0; B.pw.keepCombo=0; B.pw.estopim=0; B.pw.inferno=0;
+  B.thorns=0; B.honey=0; B.bombs=[]; B.nextDouble=false; B.lostTurn=0; B.lastPlayed=null;
   if(has("botas")) B.block=6;
   if(hasSp("seguro")) B.block+=5;
   if(has("halter")) B.st.str=1;
@@ -1075,10 +1149,12 @@ function startCombat(kind){
   startTurn(true);
 }
 function startTurn(first){
-  B.turn++; B.block=first?B.block:(B.pw.retain?Math.floor(B.block/2):0); B.thorns=0; B.lostTurn=0; B.nextDouble=false;
+  B.turn++; B.block=first?B.block:(B.pw.retain?Math.floor(B.block/2):0); B.thorns=0; B.honey=0; B.lostTurn=0; B.nextDouble=false;
   if(!first){ for(const bm of B.bombs) bm.in--; const boom=B.bombs.filter(bm=>bm.in<=0); B.bombs=B.bombs.filter(bm=>bm.in>0);
     for(const bm of boom){ toast(`<b>Bomba-relógio</b> explodiu: ${bm.d} de dano em todos!`,2500); foes().forEach(e=>damageEnemy(e,bm.d,false)); }
     if(B.pw.estopim&&foes().length) burn(pick(foes()),B.pw.estopim);
+    if(B.pw.botnet) foes().forEach(e=>virus(e,B.pw.botnet));
+    if(B.pw.engaj) aud(B.pw.engaj);
     if(!foes().length){ winCombat(); return; } } B.cardsTurn=0; B.killsTurn=0; B.immortal=false; B.fanFlags={cheat:B.fanFlags.cheat};
   B.energy=3+(has("contrato")?1:0)+(first&&has("tenis")?1:0)+(first&&hasSp("zap")?1:0)+(first&&fanOn("abertura")?1:0)+B.pw.energia;
   if(B.pw.academia) B.st.str+=B.pw.academia;
@@ -1110,14 +1186,21 @@ function loseHp(n){
   checkDeath();
 }
 function applyEn(e,k,n){ if(e.hp>0) e.st[k]+=n; }
+function virus(e,n){ if(e&&e.hp>0) e.st.virus=(e.st.virus||0)+n; }
+function spendAud(n){ const g=Math.min(B.aud,n); B.aud-=g; return g; }
+function drawSuit(z,n){ for(let i=0;i<n;i++){ const k=B.draw.findIndex(c=>nzOf(c.id)===z); if(k<0||B.hand.length>=10) break; B.hand.push(B.draw.splice(k,1)[0]); } }
 function burn(e,n){ if(e.hp>0){ let v=n+(has("isqueiro")?1:0)+(hasSp("churras")?1:0); if(B.curCard&&B.lvl>0&&!B.cb.burn){ v+=B.lvl; B.cb.burn=1; } e.st.burn+=v; B.burnApplied+=v; } }
 const audTh=()=>10-(has("anel")?2:0)-(hasSp("pipoca")?2:0)-(fanOn("claque")?2:0);
 function aud(n,silent){
   if(B.curCard&&B.lvl>0&&!B.cb.aud&&nzOf(B.curCard.id)==="E"){ n+=B.lvl; B.cb.aud=1; }
   if(fRule()==="aovivo") n*=2;
+  if(n>0&&B.pw.star) n+=B.pw.star;
   B.aud+=n; R.stats.aud+=n; B.audGain+=n;
   const th=audTh();
-  while(B.aud>=th){ B.aud-=th; B.sponsorQ++; }
+  if(R.cls==="I"){ // Influenciadora: a Audiência acumula; presente a cada 10 conquistados
+    if(!B.nextGift) B.nextGift=th;
+    while(B.aud>=B.nextGift){ B.sponsorQ++; B.nextGift+=th; }
+  } else while(B.aud>=th){ B.aud-=th; B.sponsorQ++; }
 }
 function floatNum(e,txt,col="#fff"){
   const el=document.querySelector(`.en[data-e="${e.uid}"]`); if(!el) return;
@@ -1130,6 +1213,7 @@ function hit(e,base){
   if(!e||e.hp<=0) return;
   let n=base+B.st.str;
   if(fanOn("carteirinha")) n+=R.fans.length;
+  if(R.cls==="I") n+=Math.floor(B.aud/4); // Influenciadora: fama é força
   if(fanOn("trofeus")) n+=fanObj("trofeus").c||0;
   if(B.curCard&&B.curCard.up&&fanOn("arte")) n+=3;
   if(B.firstAtk){ n+=8; B.firstAtk=false; }
@@ -1138,6 +1222,7 @@ function hit(e,base){
   if(fanOn("piro")&&e.st.burn>0) n*=1.4;
   if(B.st.weak>0) n*=0.75;
   damageEnemy(e,Math.max(0,Math.floor(n)),true);
+  if(R.cls==="H"&&e.hp>0) virus(e,1); // Hacker: todo golpe infecta
 }
 function hitAll(base){ foes().forEach(e=>hit(e,base)); }
 function damageEnemy(e,n,isAtk){
@@ -1156,7 +1241,7 @@ function damageEnemy(e,n,isAtk){
   if(e.hp<=0) kill(e,"atk");
 }
 function kill(e,how){
-  e.hp=0; R.stats.kills++; B.killsTurn++;
+  e.hp=0; e.deadAt=Date.now(); R.stats.kills++; B.killsTurn++;
   if(hasAff(e,"viral")&&!e.isCopy){ for(let i=0;i<2&&foes().length<4;i++){ const c=mkEnemy(e.id); c.max=c.hp=Math.max(1,Math.round(e.max*0.3)); c.isCopy=true; c.aff=[]; c.justSummoned=true; B.enemies.push(c); } toast(`<b>${e.d.n}</b> era Viral e se dividiu em dois!`,"stay"); }
   ach("sangue"); if(how==="burn") ach("churrasco"); if(B.killsTurn>=3) ach("faxina");
   if(fRule()==="cassino"){ R.gold+=4; R.stats.gold+=4; }
@@ -1239,6 +1324,7 @@ async function endTurn(){
   if(!foes().length){ winCombat(); return; }
   for(const e of foes()){
     e.block=0;
+    if(e.st.virus>0){ damageEnemy(e,e.st.virus,false); floatNum(e,`vírus -${e.st.virus}`,"#5ee6a8"); e.st.virus++; /* o vírus se replica */ if(e.hp<=0){ renderCombat(); await sleep(250); if(B!==b0) return; continue; } }
     if(e.stun>0){ e.stun--; floatNum(e,"ATORDOADO","#ffcc4d"); renderCombat(); await sleep(350); if(B!==b0) return; continue; }
     if(hasAff(e,"furioso")) e.st.str+=1;
     if(hasAff(e,"regenerante")) e.hp=Math.min(e.max,e.hp+Math.ceil(e.max*0.04));
@@ -1251,6 +1337,7 @@ async function endTurn(){
         if(hasAff(e,"vampiro")&&n-ab>0) e.hp=Math.min(e.max,e.hp+Math.floor((n-ab)/2));
         if(n-ab>0&&fRule()==="liquida"&&R.gold>0){ R.gold=Math.max(0,R.gold-3); }
         flashPlayer(n-ab);
+        if(B.honey>0&&e.hp>0&&k===0) virus(e,B.honey);
         if(B.thorns>0&&e.hp>0){ damageEnemy(e,B.thorns,false); if(e.hp<=0) break; } } }
     if(m.weak) B.st.weak+=m.weak; if(m.vuln) B.st.vuln+=m.vuln;
     if(m.summon&&foes().length<4){ const ne=mkEnemy(m.summon); ne.justSummoned=true; B.enemies.push(ne); toast(`${e.d.n} chamou: ${ne.d.n}!`,"stay"); }
@@ -1278,13 +1365,20 @@ function intentHTML(e){
   if(m.steal) parts.push(`${ico("micx","#ff8de1",15)}${m.steal}`);
   return `<div class="intent" title="${m.nm||""}">${parts.join(" ")}</div>`;
 }
+const STINFO={blk:"<b>Escudo</b>: absorve dano antes da vida. O seu some no começo do seu turno; o do inimigo, no começo do turno dele.",
+ str:"<b>Força</b>: cada ponto soma +1 de dano em <b>cada golpe</b> de ataque (cartas de vários golpes ganham várias vezes). Dura a luta toda.",
+ weak:"<b>Fraco</b>: causa 25% menos dano. Diminui 1 por turno.",vuln:"<b>Vulnerável</b>: recebe 50% mais dano. Diminui 1 por turno.",
+ burn:"<b>Queimadura</b>: no começo do turno inimigo, causa dano igual ao valor e diminui 1.",
+ virus:"<b>Vírus</b>: sempre que o inimigo age, ele recebe dano igual ao Vírus, e o Vírus aumenta 1 (ele se replica).",
+ energy:"<b>Energia</b>: é o que você gasta para jogar cartas. Começa cada turno com 3 (a bolinha amarela). O custo de cada carta está no canto de cima dela. A energia que sobra não passa para o próximo turno."};
 function stsHTML(st,blk){
   const L=[];
-  if(blk) L.push(`<span class="st" style="color:#9cc8ff">${ico("shield","#5aa8ff",11)}${blk}</span>`);
-  if(st.str) L.push(`<span class="st" style="color:#d4b4ff">Força ${st.str}</span>`);
-  if(st.weak) L.push(`<span class="st" style="color:#ffd27a">Fraco ${st.weak}</span>`);
-  if(st.vuln) L.push(`<span class="st" style="color:#ff9aa8">Vulnerável ${st.vuln}</span>`);
-  if(st.burn) L.push(`<span class="st" style="color:#ffae6b">${ico("flame","#ff8a3d",11)}${st.burn}</span>`);
+  if(blk) L.push(`<span class="st" data-st="blk" style="color:#9cc8ff">${ico("shield","#5aa8ff",11)}${blk}</span>`);
+  if(st.str) L.push(`<span class="st" data-st="str" style="color:#d4b4ff">Força ${st.str}</span>`);
+  if(st.weak) L.push(`<span class="st" data-st="weak" style="color:#ffd27a">Fraco ${st.weak}</span>`);
+  if(st.vuln) L.push(`<span class="st" data-st="vuln" style="color:#ff9aa8">Vulnerável ${st.vuln}</span>`);
+  if(st.burn) L.push(`<span class="st" data-st="burn" style="color:#ffae6b">${ico("flame","#ff8a3d",11)}${st.burn}</span>`);
+  if(st.virus) L.push(`<span class="st" data-st="virus" style="color:#5ee6a8">Vírus ${st.virus}</span>`);
   return L.join("");
 }
 function renderCombat(){
@@ -1297,6 +1391,7 @@ function renderCombat(){
     $("bEnd").onclick=endTurn;
     $("enemies").onclick=ev=>{ const el=ev.target.closest(".en"); if(!el) return; const e=B.enemies.find(x=>x.uid===+el.dataset.e);
       if(B.selAb!=null){ useAbility(B.selAb,e); return; } if(B.sel){ playCard(B.sel,e); return; }
+      const stt=ev.target.closest("[data-st]"); if(stt&&!B.sel&&B.selAb==null){ toast(STINFO[stt.dataset.st],"stay"); return; }
       if(e&&e.hp>0) toast(`<b>${e.d.n}</b>${e.intent&&e.intent.nm?` — próxima ação: <i>${e.intent.nm}</i>`:""}<br>Vai: ${describeMove(e.intent,dmgScale(e))}${e.aff&&e.aff.length?"<br>"+e.aff.map(k=>`<b style="color:${AFFIX[k].col}">${AFFIX[k].n}:</b> ${AFFIX[k].d}`).join("<br>"):""}`,"stay"); };
     $("abil").onclick=ev=>{ const b=ev.target.closest("[data-ab]"); if(!b||B.busy) return; const i=+b.dataset.ab, a=ABIL[R.cls][i];
       if(!abReady(a)){ const c=abCost(a); toast(`<b>${a.n}</b>: ${a.d}<br>Carregue jogando cartas: ${Object.keys(c).map(k=>`${c[k]} de ${NZ[k].n}`).join(" + ")}.`); return; }
@@ -1309,17 +1404,21 @@ function renderCombat(){
   }
   const selC=B.sel?B.hand.find(c=>c.uid===B.sel):null;
   const targeting=(selC&&needsTarget(selC)&&canPlay(selC)&&foes().length>1)||B.selAb!=null;
-  $("enemies").innerHTML=B.enemies.map((e,i)=>`<div class="en ${e.hp<=0?"dead":""} ${targeting&&e.hp>0?"tg":""} ${e.d.elite||(e.aff&&e.aff.length)?"elite":""} ${e.d.boss?"boss":""}" data-e="${e.uid}" style="--d:${i*0.4}s">
+  const shown=B.enemies.filter(e=>e.hp>0||(e.deadAt&&Date.now()-e.deadAt<700*Math.max(SPEED,0.01)));
+  if(shown.some(e=>e.hp<=0)) setTimeout(()=>{ if(B&&!B.over&&!B.busy) renderCombat(); },750*Math.max(SPEED,0.01));
+  const en=$("enemies"); en.style.gridTemplateColumns=`repeat(${Math.max(1,shown.length)},minmax(0,${shown.length>=4?"1fr":"150px"}))`; en.classList.toggle("crowd",shown.length>=4);
+  en.innerHTML=shown.map((e,i)=>`<div class="en ${e.hp<=0?"dead":""} ${targeting&&e.hp>0?"tg":""} ${e.d.elite||(e.aff&&e.aff.length)?"elite":""} ${e.d.boss?"boss":""}" data-e="${e.uid}" style="--d:${i*0.4}s">
      ${e.hp>0?intentHTML(e):`<div class="intent" style="visibility:hidden">-</div>`}${enemySVG(e.d.look,e.d.col)}
      <div class="enm">${e.isCopy?"Cópia: ":""}${e.d.n}</div>${e.aff&&e.aff.length?`<div class="affx">${e.aff.map(k=>`<span style="background:${AFFIX[k].col}">${AFFIX[k].n}</span>`).join("")}</div>`:""}
      <div class="bar ${e.block?"blk":""}"><i style="width:${Math.max(0,e.hp)/e.max*100}%"></i><span>${Math.max(0,e.hp)}/${e.max}</span></div>
      <div class="sts">${stsHTML(e.st,e.block)}</div></div>`).join("");
   const th=audTh();
   const spS=R.sponsor&&R.sponsor.active?SPONSORS[R.sponsor.id]:null;
-  $("pbar").innerHTML=`<div class="orb">${B.energy}</div><div class="pinfo">
+  $("pbar").onclick=ev=>{ const t=ev.target.closest("[data-st],.orb"); if(!t) return; toast(STINFO[t.dataset.st||"energy"],"stay"); };
+  $("pbar").innerHTML=`<div class="orb" title="Energia">${B.energy}</div><div class="pinfo">
      <div class="bar ${B.block?"blk":""}"><i style="width:${R.hp/R.maxHp*100}%;background:linear-gradient(#5ee6a8,#1f9a63)"></i><span>${R.hp}/${R.maxHp}${B.block?` · escudo ${B.block}`:""}</span></div>
-     <div class="sts" style="justify-content:flex-start">${stsHTML(B.st,0)}${B.pw.academia?`<span class="st">Academia</span>`:""}${B.pw.show?`<span class="st">Show</span>`:""}${B.pw.energia?`<span class="st">+${B.pw.energia} energia</span>`:""}${B.pw.furia?`<span class="st">Fúria</span>`:""}${B.pw.retain?`<span class="st">Couraça</span>`:""}${B.pw.keepCombo?`<span class="st">Combo fixo</span>`:""}${B.pw.estopim?`<span class="st">Estopim ${B.pw.estopim}</span>`:""}${B.pw.inferno?`<span class="st">Inferno</span>`:""}${B.thorns?`<span class="st" style="color:#ff9aa8">Revide ${B.thorns}</span>`:""}${B.nextDouble?`<span class="st" style="color:var(--acc)">Próximo ataque ×2</span>`:""}${B.bombs.length?`<span class="st" style="color:#ff8a3d">Bomba em ${Math.min(...B.bombs.map(b=>b.in))}</span>`:""}${B.immortal?`<span class="st" style="color:var(--ok)">Imortal</span>`:""}</div>
-     <div class="aud">${ico("mic","#ff8de1",13)}AUDIÊNCIA<div class="ticks">${Array.from({length:th},(_,i)=>`<i class="${i<B.aud?"on":""}"></i>`).join("")}</div>${B.aud}/${th}</div>
+     <div class="sts" style="justify-content:flex-start">${stsHTML(B.st,0)}${B.pw.academia?`<span class="st">Academia</span>`:""}${B.pw.show?`<span class="st">Show</span>`:""}${B.pw.energia?`<span class="st">+${B.pw.energia} energia</span>`:""}${B.pw.furia?`<span class="st">Fúria</span>`:""}${B.pw.retain?`<span class="st">Couraça</span>`:""}${B.pw.keepCombo?`<span class="st">Combo fixo</span>`:""}${B.pw.estopim?`<span class="st">Estopim ${B.pw.estopim}</span>`:""}${B.pw.inferno?`<span class="st">Inferno</span>`:""}${B.pw.engaj?`<span class="st">Engajamento</span>`:""}${B.pw.star?`<span class="st">Superestrela</span>`:""}${B.pw.botnet?`<span class="st">Botnet</span>`:""}${B.thorns?`<span class="st" style="color:#ff9aa8">Revide ${B.thorns}</span>`:""}${B.nextDouble?`<span class="st" style="color:var(--acc)">Próximo ataque ×2</span>`:""}${B.bombs.length?`<span class="st" style="color:#ff8a3d">Bomba em ${Math.min(...B.bombs.map(b=>b.in))}</span>`:""}${B.immortal?`<span class="st" style="color:var(--ok)">Imortal</span>`:""}</div>
+     <div class="aud">${ico("mic","#ff8de1",13)}AUDIÊNCIA<div class="ticks">${(()=>{const fill=R.cls==="I"?Math.max(0,th-((B.nextGift||th)-B.aud)):B.aud;return Array.from({length:th},(_,i)=>`<i class="${i<fill?"on":""}"></i>`).join("")})()}</div>${R.cls==="I"?`${B.aud} · presente em ${B.nextGift||th}${Math.floor(B.aud/4)?` · +${Math.floor(B.aud/4)} dano`:""}`:`${B.aud}/${th}`}</div>
      ${spS?`<div class="spreq" style="color:${spS.ok()?"var(--ok)":"var(--mut)"}">${ico(spS.ic,spS.col,11)} ${spS.n}: ${spS.prog()} ${spS.ok()?"✓":""}</div>`:""}</div>`;
   // combo e habilidades
   const cz=B.combo.nz, clvl=Math.min(6,Math.max(0,B.combo.n-1));
@@ -1575,12 +1674,13 @@ function showRules(){
   <h3>Fãs</h3><p>Fãs são efeitos permanentes da corrida (de 3 a 5 espaços). Eles se combinam: alguns fortalecem combos, outros crescem a cada elite derrotada, outros mudam suas cartas. Ganhe Fãs em elites, chefes, lojas e intervalos de ato. Toque no ícone redondo no topo para ver o que cada um faz.</p>
   <h3>Patrocinador da corrida</h3><p>No começo, assine com um patrocinador: ele dá um bônus permanente e paga cachê quando você cumpre a exigência dele numa luta. Duas falhas seguidas e ele rompe o contrato; cumprir zera as falhas.</p>
   <h3>Combate</h3>
+  <p class="sub">Dica: toque na bolinha de energia, em qualquer efeito ou num inimigo para ver a explicação.</p>
   <ul><li>Todo turno: <b>3 de energia</b> ${ico("bolt","#ffcc4d",14)} e <b>5 cartas</b>. Toque numa carta para ver; toque de novo (ou em Jogar) para usar. Ataques num só inimigo pedem que você toque no alvo.</li>
   <li>O número na bolinha amarela da carta é o custo em energia.</li>
   <li>Os ícones sobre os inimigos mostram o que farão: ${ico("sword","#ff6b7f",14)} atacar, ${ico("shield","#5aa8ff",14)} se proteger, ${ico("up","#b48cff",14)} ficar mais forte, ${ico("skull","#c9a0ff",14)} te enfraquecer.</li>
   <li><b>Escudo</b> absorve dano e some no começo do seu turno. Toque em <b>Encerrar turno</b> para os inimigos agirem.</li></ul>
   <h3>Efeitos</h3>
-  <ul><li><b>Força</b>: +1 de dano por ataque para cada ponto.</li><li><b>Fraco</b>: causa 25% menos dano.</li><li><b>Vulnerável</b>: recebe 50% mais dano.</li><li><b>Queimadura</b> ${ico("flame","#ff8a3d",13)}: no começo do turno inimigo, causa dano igual ao valor e diminui 1.</li><li><b>Exaure</b>: a carta sai do combate depois de usada.</li></ul>
+  <ul><li><b>Energia</b> ${ico("bolt","#ffcc4d",13)}: você ganha 3 por turno e gasta para jogar cartas (o custo fica no canto da carta). O que sobrar não passa para o próximo turno.</li><li><b>Força</b>: +1 de dano em <b>cada golpe</b> de ataque para cada ponto (cartas de vários golpes ganham várias vezes). Dura a luta toda. Inimigos também ganham Força.</li><li><b>Vírus</b> (Hacker): sempre que o inimigo age, recebe dano igual ao Vírus, e o Vírus aumenta 1.</li><li><b>Fama é força</b> (Influenciadora): a Audiência dela não zera na luta (os presentes chegam a cada 10 conquistados), e cada 4 de Audiência dá +1 de dano em todos os ataques dela.</li><li><b>Fraco</b>: causa 25% menos dano.</li><li><b>Vulnerável</b>: recebe 50% mais dano.</li><li><b>Queimadura</b> ${ico("flame","#ff8a3d",13)}: no começo do turno inimigo, causa dano igual ao valor e diminui 1.</li><li><b>Exaure</b>: a carta sai do combate depois de usada.</li></ul>
   <h3>${ico("mic","#ff8de1",15)} Audiência e patrocinadores</h3>
   <p>Golpes de 15+, abates e cartas de espetáculo enchem a barra de <b>Audiência</b>. Ao chegar a 10, um patrocinador manda um presente: cura, energia, cartas, escudo ou Força.</p>
   <h3>Conquistas</h3>

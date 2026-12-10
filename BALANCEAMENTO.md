@@ -51,3 +51,32 @@ Entraram 15 salas de evento, 8 traços de inimigo (elites a partir do andar 3, c
 - Primeira versão: os traços apareciam já no andar 1 e a vitória (sem melhorias, com o pacote de cartas) caiu de 20% para 8%; muitas mortes cedo contra elites com traços. Traços passaram a começar no andar 3 e ficaram mais suaves.
 - Foi encontrado um **empate eterno**: inimigos que se regeneram ou se dividem contra um Dublê que defende tudo, e a luta nunca acabava. Correção: a partir do turno 15 a plateia se entedia e todo inimigo ganha +2 de Força por turno. Luta mais longa medida depois: 22 turnos.
 - Resultado final (sem melhorias, com o pacote): Brigão 24%, Pirotécnico 20%, Dublê 12% (19% no geral, igual ao de antes da diversificação).
+
+## Rodada 5: novas classes e inimigos exclusivos
+
+O que mudou:
+- Duas classes novas:
+  - **Influenciadora**: 160 Fama. Fama é força: +1 de dano a cada 4 de Audiência.
+  - **Hacker**: 190 Fama. Vírus que se replica, e todo golpe infecta.
+- 13 inimigos exclusivos espalhados pelos andares 2–12.
+- Fileira de inimigos em grade: com 4 ou 5 inimigos, tudo cabe na tela.
+
+Ajustes até equilibrar:
+- Influenciadora e Hacker começaram com 0% de vitórias.
+- Cada uma ganhou 2 cartas defensivas:
+  - Influenciadora: Assessoria de Imprensa e Bloquear Hater.
+  - Hacker: Antivírus Pirata e Honeypot.
+- Hacker: vida 78 → 84, Exploit 5 → 6 de Vírus, Reboot 10 → 13 de escudo, e o passivo "todo golpe infecta".
+- Dublê: vida 86 → 92. Dublê de Risco agora dá escudo mínimo 12 (máx. 45).
+
+Resultado do bot (perfil "pack"):
+
+| Classe | Vitórias | Andar médio |
+|---|---|---|
+| Brigão | 13% (40 corridas) | 8.6 |
+| Pirotécnico | 18% (40) | 8.2 |
+| Dublê | 15% (40) | 8.6 |
+| Influenciadora | 10–15% (20) | 7.8 |
+| Hacker | 10–15% (20) | 8.3 |
+
+Nenhum erro de script. Um bom jogador humano deve ficar acima desses números.
