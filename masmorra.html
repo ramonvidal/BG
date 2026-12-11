@@ -174,6 +174,9 @@ h1,h2,h3{margin:0}
 .note{pointer-events:auto;display:flex;gap:8px;align-items:flex-start;background:#2a2142;border:1px solid #5a4a8a;color:#fff;padding:9px 10px 9px 13px;border-radius:12px;font-size:14px;font-weight:700;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.5);animation:noteIn .2s}
 .note.stay{border-color:var(--acc)}
 .note .nt{flex:1}
+.note{position:relative;overflow:hidden}#sys{overflow:hidden}
+.tbar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:currentColor;opacity:.45;transform-origin:left;transform:scaleX(1);pointer-events:none}
+.note.info{border-color:#7fd6ff}
 .note .nx{flex:none;background:#3b2f5c;border-radius:8px;width:28px;height:28px;font-size:15px;font-weight:900;line-height:28px;text-align:center}
 @keyframes noteIn{from{opacity:0;transform:translateY(8px)}}
 .cls{flex:1;min-width:150px;background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:14px;text-align:left}
@@ -200,24 +203,41 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[
 function pickW(w){let t=0;for(const k in w)t+=w[k];let r=Math.random()*t;for(const k in w){r-=w[k];if(r<0)return k}return Object.keys(w)[0]}
 let SPEED=1; const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 // ---- mensagens ----
-// Avisos: toast(texto) some em 4 s; toast(texto,"stay") fica até o jogador fechar; toast(texto,1500) some mais rápido.
-// Todos podem ser fechados com um toque. As mensagens do SISTEMA ficam até o jogador tocar nelas.
+// Avisos somem sozinhos, num tempo proporcional ao tamanho do texto (dá para ler, sem precisar fechar).
+// toast(texto) = aviso de jogo · toast(texto,"stay") = aviso importante (um pouco mais de tempo)
+// toast(texto,"info") = explicação pedida pelo jogador: só uma por vez · toast(texto,1500) = tempo fixo.
+// Tocar fecha na hora; segurar o dedo pausa. As mensagens do SISTEMA também avançam sozinhas.
 const MSGS=[];
 function logMsg(kind,m){ MSGS.push({kind,m,at:R?`Andar ${R.floor+1}, sala ${Math.min(R.step+1,6)}`:""}); if(MSGS.length>50) MSGS.shift(); }
-function toast(m,mode){
-  logMsg("aviso",m);
-  const box=$("notes"), n=document.createElement("div"), stay=mode==="stay";
-  n.className="note"+(stay?" stay":""); n.innerHTML=`<span class="nt">${m}</span><span class="nx">✕</span>`;
-  n.onclick=()=>n.remove(); box.appendChild(n);
-  while(box.children.length>3) box.firstChild.remove();
-  if(!stay) setTimeout(()=>n.remove(),(typeof mode==="number"?mode:4000)*Math.max(SPEED,0.01));
+function readMs(m,min,max){ const n=String(m).replace(/<[^>]*>/g,"").length; return Math.max(min,Math.min(max,1800+n*50)); }
+function timedEl(el,ms,onEnd){ // fecha sozinho depois de ms; pausa enquanto o dedo está em cima
+  const bar=document.createElement("i"); bar.className="tbar"; el.appendChild(bar);
+  let left=ms*Math.max(SPEED,0.01), t0, h;
+  const run=()=>{ t0=Date.now(); bar.style.transition=`transform ${left}ms linear`; requestAnimationFrame(()=>bar.style.transform="scaleX(0)"); h=setTimeout(onEnd,left); };
+  let paused=false;
+  const pause=()=>{ if(paused) return; paused=true; clearTimeout(h); left=Math.max(600,left-(Date.now()-t0)); const w=bar.getBoundingClientRect().width/Math.max(1,el.getBoundingClientRect().width); bar.style.transition="none"; bar.style.transform=`scaleX(${w})`; };
+  el.addEventListener("pointerdown",pause); const resume=()=>{ if(paused&&el.isConnected){ paused=false; run(); } };
+  el.addEventListener("pointerup",resume); el.addEventListener("pointerleave",resume); el.addEventListener("pointercancel",resume);
+  run(); return ()=>clearTimeout(h);
 }
-const sysQ=[]; let sysOn=false;
+function toast(m,mode){
+  const info=mode==="info"; if(!info) logMsg("aviso",m);
+  const box=$("notes"), n=document.createElement("div");
+  if(info) box.querySelectorAll(".note.info").forEach(x=>x.remove());
+  n.className="note"+(mode==="stay"?" stay":"")+(info?" info":""); n.innerHTML=`<span class="nt">${m}</span><span class="nx">✕</span>`;
+  box.appendChild(n);
+  while(box.children.length>3) box.firstChild.remove();
+  const ms=typeof mode==="number"?mode:info?readMs(m,4000,11000):mode==="stay"?readMs(m,3500,8000):readMs(m,2500,5500);
+  const stop=timedEl(n,ms,()=>n.remove());
+  n.onclick=()=>{ stop(); n.remove(); };
+}
+const sysQ=[]; let sysOn=false, sysStop=null;
 function sys(m){ logMsg("sistema",m); sysQ.push(m); if(!sysOn) nextSys(); else showSysCount(); }
 function showSysCount(){ const c=$("sysCount"),b=$("sysBtn"); if(c) c.textContent=sysQ.length?`+${sysQ.length} na fila`:""; if(b) b.textContent=sysQ.length?"Próxima ›":"Fechar ✕"; }
-function nextSys(){ const el=$("sys"); if(!sysQ.length){el.style.display="none";sysOn=false;return;} sysOn=true;
-  el.innerHTML=`<b>SISTEMA:</b> ${sysQ.shift()}<div class="sysf"><em id="sysCount" style="font-style:normal;opacity:.8"></em><span id="sysBtn"></span></div>`;
-  el.style.display="block"; showSysCount(); }
+function nextSys(){ const el=$("sys"); if(sysStop){ sysStop(); sysStop=null; } if(!sysQ.length){el.style.display="none";sysOn=false;return;} sysOn=true;
+  const m=sysQ.shift();
+  el.innerHTML=`<b>SISTEMA:</b> ${m}<div class="sysf"><em id="sysCount" style="font-style:normal;opacity:.8"></em><span id="sysBtn"></span></div>`;
+  el.style.display="block"; showSysCount(); sysStop=timedEl(el,readMs(m,4500,10000),nextSys); }
 $("sys").onclick=()=>nextSys();
 function showMsgs(){
   openOv(`<h2>Mensagens recentes</h2>${MSGS.length?MSGS.slice().reverse().map(x=>`<div class="spcard" style="padding:8px 10px;font-size:13.5px;${x.kind==="sistema"?"border-color:#ff8de1":""}"><span class="sub" style="font-size:11px">${x.kind==="sistema"?"SISTEMA":"Aviso"}${x.at?" · "+x.at:""}</span><br>${x.m}</div>`).join(""):`<p class="sub">Nenhuma mensagem ainda.</p>`}
@@ -878,8 +898,8 @@ function renderHeader(){
 function bindHdr(){
   $("hdr").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>({rules:showRules,deck:showDeck,menu:showMenu,sheet:showSheet,studio:showStudio})[b.dataset.a]());
   $("hdr").querySelectorAll("[data-pot]").forEach(b=>b.onclick=()=>potionMenu(+b.dataset.pot));
-  $("hdr").querySelectorAll("[data-rel]").forEach(b=>b.onclick=()=>{const r=RELICS[b.dataset.rel];toast(`<b>${r.n}</b><br>${r.d}`,"stay")});
-  $("hdr").querySelectorAll("[data-fan]").forEach(b=>b.onclick=()=>{const fo=fanObj(b.dataset.fan),F=FANS[fo.id];toast(`${ico(F.ic,F.col,16)} <b>Fã: ${F.n}</b><br>${F.d(fo)}${B&&!B.over&&B.fanOff===fo.id?"<br><i>Em greve nesta luta.</i>":""}`,"stay")});
+  $("hdr").querySelectorAll("[data-rel]").forEach(b=>b.onclick=()=>{const r=RELICS[b.dataset.rel];toast(`<b>${r.n}</b><br>${r.d}`,"info")});
+  $("hdr").querySelectorAll("[data-fan]").forEach(b=>b.onclick=()=>{const fo=fanObj(b.dataset.fan),F=FANS[fo.id];toast(`${ico(F.ic,F.col,16)} <b>Fã: ${F.n}</b><br>${F.d(fo)}${B&&!B.over&&B.fanOff===fo.id?"<br><i>Em greve nesta luta.</i>":""}`,"info")});
 }
 function openOv(html){ $("ovc").innerHTML=html; $("ov").classList.remove("hide"); }
 function closeOv(){ $("ov").classList.add("hide"); }
@@ -1040,9 +1060,9 @@ function renderMap(){
     <div class="sheet" id="sheet"><span class="sub" style="flex:1">${R.step===ROWS?"Toque no chefe para enfrentá-lo.":"Toque numa sala com contorno amarelo. O caminho que você fez fica dourado."}</span></div></div>`;
   $("mapsvg").addEventListener("click",ev=>{ const n=ev.target.closest("[data-node]"); if(!n) return; selectNode(+n.dataset.node); });
   $("bossBox").onclick=()=>showBoss(ENEMIES[FL.boss]);
-  $("ruleBox").onclick=()=>toast(`<b>${FL.n}</b> — ${FL.tema}<br><b>Regra:</b> ${RU.d}`,"stay");
-  $("colBox").onclick=()=>toast(`<b>Desabamento</b>: o andar aguenta ${COLLAPSE} turnos de luta. Depois disso ele começa a desabar e todo inimigo começa as lutas com +2 de Força. Lutas longas custam caro!`,"stay");
-  if($("spBox")) $("spBox").onclick=()=>toast(`<b>${sp.n}</b><br>Bônus: ${sp.bonus}<br>Exigência por luta: ${sp.req}`,"stay");
+  $("ruleBox").onclick=()=>toast(`<b>${FL.n}</b> — ${FL.tema}<br><b>Regra:</b> ${RU.d}`,"info");
+  $("colBox").onclick=()=>toast(`<b>Desabamento</b>: o andar aguenta ${COLLAPSE} turnos de luta. Depois disso ele começa a desabar e todo inimigo começa as lutas com +2 de Força. Lutas longas custam caro!`,"info");
+  if($("spBox")) $("spBox").onclick=()=>toast(`<b>${sp.n}</b><br>Bônus: ${sp.bonus}<br>Exigência por luta: ${sp.req}`,"info");
 }
 function sponsorLine(){
   const S=SPONSORS[R.sponsor.id];
@@ -1391,8 +1411,8 @@ function renderCombat(){
     $("bEnd").onclick=endTurn;
     $("enemies").onclick=ev=>{ const el=ev.target.closest(".en"); if(!el) return; const e=B.enemies.find(x=>x.uid===+el.dataset.e);
       if(B.selAb!=null){ useAbility(B.selAb,e); return; } if(B.sel){ playCard(B.sel,e); return; }
-      const stt=ev.target.closest("[data-st]"); if(stt&&!B.sel&&B.selAb==null){ toast(STINFO[stt.dataset.st],"stay"); return; }
-      if(e&&e.hp>0) toast(`<b>${e.d.n}</b>${e.intent&&e.intent.nm?` — próxima ação: <i>${e.intent.nm}</i>`:""}<br>Vai: ${describeMove(e.intent,dmgScale(e))}${e.aff&&e.aff.length?"<br>"+e.aff.map(k=>`<b style="color:${AFFIX[k].col}">${AFFIX[k].n}:</b> ${AFFIX[k].d}`).join("<br>"):""}`,"stay"); };
+      const stt=ev.target.closest("[data-st]"); if(stt&&!B.sel&&B.selAb==null){ toast(STINFO[stt.dataset.st],"info"); return; }
+      if(e&&e.hp>0) toast(`<b>${e.d.n}</b>${e.intent&&e.intent.nm?` — próxima ação: <i>${e.intent.nm}</i>`:""}<br>Vai: ${describeMove(e.intent,dmgScale(e))}${e.aff&&e.aff.length?"<br>"+e.aff.map(k=>`<b style="color:${AFFIX[k].col}">${AFFIX[k].n}:</b> ${AFFIX[k].d}`).join("<br>"):""}`,"info"); };
     $("abil").onclick=ev=>{ const b=ev.target.closest("[data-ab]"); if(!b||B.busy) return; const i=+b.dataset.ab, a=ABIL[R.cls][i];
       if(!abReady(a)){ const c=abCost(a); toast(`<b>${a.n}</b>: ${a.d}<br>Carregue jogando cartas: ${Object.keys(c).map(k=>`${c[k]} de ${NZ[k].n}`).join(" + ")}.`); return; }
       if(B.selAb===i){ B.selAb=null; renderCombat(); return; }
@@ -1414,7 +1434,7 @@ function renderCombat(){
      <div class="sts">${stsHTML(e.st,e.block)}</div></div>`).join("");
   const th=audTh();
   const spS=R.sponsor&&R.sponsor.active?SPONSORS[R.sponsor.id]:null;
-  $("pbar").onclick=ev=>{ const t=ev.target.closest("[data-st],.orb"); if(!t) return; toast(STINFO[t.dataset.st||"energy"],"stay"); };
+  $("pbar").onclick=ev=>{ const t=ev.target.closest("[data-st],.orb"); if(!t) return; toast(STINFO[t.dataset.st||"energy"],"info"); };
   $("pbar").innerHTML=`<div class="orb" title="Energia">${B.energy}</div><div class="pinfo">
      <div class="bar ${B.block?"blk":""}"><i style="width:${R.hp/R.maxHp*100}%;background:linear-gradient(#5ee6a8,#1f9a63)"></i><span>${R.hp}/${R.maxHp}${B.block?` · escudo ${B.block}`:""}</span></div>
      <div class="sts" style="justify-content:flex-start">${stsHTML(B.st,0)}${B.pw.academia?`<span class="st">Academia</span>`:""}${B.pw.show?`<span class="st">Show</span>`:""}${B.pw.energia?`<span class="st">+${B.pw.energia} energia</span>`:""}${B.pw.furia?`<span class="st">Fúria</span>`:""}${B.pw.retain?`<span class="st">Couraça</span>`:""}${B.pw.keepCombo?`<span class="st">Combo fixo</span>`:""}${B.pw.estopim?`<span class="st">Estopim ${B.pw.estopim}</span>`:""}${B.pw.inferno?`<span class="st">Inferno</span>`:""}${B.pw.engaj?`<span class="st">Engajamento</span>`:""}${B.pw.star?`<span class="st">Superestrela</span>`:""}${B.pw.botnet?`<span class="st">Botnet</span>`:""}${B.thorns?`<span class="st" style="color:#ff9aa8">Revide ${B.thorns}</span>`:""}${B.nextDouble?`<span class="st" style="color:var(--acc)">Próximo ataque ×2</span>`:""}${B.bombs.length?`<span class="st" style="color:#ff8a3d">Bomba em ${Math.min(...B.bombs.map(b=>b.in))}</span>`:""}${B.immortal?`<span class="st" style="color:var(--ok)">Imortal</span>`:""}</div>
