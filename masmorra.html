@@ -789,7 +789,7 @@ function showTitleCard(done){
 let R=null, B=null, uid=0;
 const CLASSES={
  L:{n:"Brigão",hp:80,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","cabecada"],d:"Força bruta, escudo grosso e pancadas que a plateia adora. Cartas de Força crescem a cada turno.",col:"#e2475d"},
- P:{n:"Pirotécnico",hp:78,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","coquetel"],d:"Queimaduras que se acumulam e explodem, e muito espetáculo para os espectadores. Menos vida, mais fogo.",col:"#ff8a3d"},
+ P:{n:"Pirotécnico",hp:82,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","coquetel"],d:"Queimaduras que se acumulam e explodem, e muito espetáculo para os espectadores. Pouco escudo, muito fogo.",col:"#ff8a3d"},
  I:{n:"Influenciadora",hp:78,deck:["golpe","golpe","golpe","golpe","defender","defender","defender","defender","live","unboxing"],d:"Junta Audiência e depois gasta em golpes enormes, escudos e energia. Fama é força: cada 4 de Audiência dá +1 de dano nos ataques.",col:"#ff8de1",lock:"inf"},
  H:{n:"Hacker",hp:84,deck:["golpe","golpe","golpe","golpe","defender","defender","defender","defender","injecao","ping"],d:"Infecta os inimigos com Vírus, que causa dano toda vez que eles agem e se replica (cresce 1 a cada vez). Todo golpe infecta: cada acerto aplica +1 de Vírus. Mexe no custo e na compra das cartas.",col:"#3fbf9f",lock:"hack"},
  D:{n:"Dublê",hp:92,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","queda"],d:"Se machuca de propósito para ganhar energia, escudo e Força. Quanto pior a situação, mais forte ele fica.",col:"#5ee6a8",lock:"dub"},
@@ -876,20 +876,43 @@ function newRun(cls,sponsor,relic,season,startFloor){
 }
 // mapa do andar: 4 fileiras × 3 trilhas (a última é Zona Segura) + chefe no topo
 const ROWS=4;
+// Mapa em 3 rotas com a mesma lógica de risco × recompensa (cada andar sorteia qual coluna é qual):
+//  ARRISCADA   — 2 lutas + 1 elite (ou elite + tesouro): mais cartas, ouro e equipamento, mas custa vida. Termina numa Zona Segura.
+//  EQUILIBRADA — 2 lutas + 1 parada (evento ou loja).
+//  TRANQUILA   — 1 luta + 2 paradas (evento, loja ou tesouro): poupa vida, mas o baralho cresce menos.
+//  (A Equilibrada às vezes troca a parada por um tesouro.)
+// As rotas se cruzam em poucos pontos (sem cruzamentos em X), então dá para mudar de plano no meio do caminho.
+const ROUTES={
+ risky:{n:"Arriscada",col:"#ff5d73",d:"2 lutas e 1 elite: mais cartas, ouro e equipamento, mas custa vida."},
+ mid:{n:"Equilibrada",col:"#ffcc4d",d:"2 lutas e 1 parada: um pouco de tudo."},
+ safe:{n:"Tranquila",col:"#5ee6a8",d:"1 luta e 2 paradas: poupa vida, mas o baralho cresce menos."},
+};
 function genFloorMap(){
-  const rows=[], eW=fRule()==="arena"?30:15;
-  for(let r=0;r<ROWS;r++){
-    let types;
-    if(r===0) types=shuffle(["combat",pick(["combat","event"]),pick(["chest","shop","event"])]);
-    else if(r===ROWS-1) types=["rest","rest","rest"];
-    else types=[0,1,2].map(()=>pickW({combat:38,elite:eW,shop:12,chest:9,rest:10,event:18}));
-    rows.push(types.map(t=>({t,next:[]})));
-  }
-  for(let r=0;r<ROWS-1;r++) for(let l=0;l<3;l++){
-    const n=rows[r][l].next; n.push(l);
-    if(l>0&&Math.random()<0.4) n.push(l-1);
-    if(l<2&&Math.random()<0.4) n.push(l+1);
-    n.sort();
+  // todo caminho possível precisa ter pelo menos 1 luta (senão o baralho não cresce): sorteia de novo se não tiver
+  for(let k=0;k<50;k++){ const m=genFloorMap1(); const fights=(r,l)=>{ const f=/combat|elite/.test(m[r][l].t)?1:0; return r===ROWS-1?f:f+Math.min(...m[r][l].next.map(n=>fights(r+1,n))); };
+    if([0,1,2].every(l=>fights(0,l)>=1)) return m; }
+  return genFloorMap1();
+}
+function genFloorMap1(){
+  const arena=fRule()==="arena";
+  const T={
+   risky:[["combat","elite","combat"],["combat","combat","elite"],["combat","elite","chest"]],
+   mid:[["combat","event","combat"],["combat","shop","combat"],["combat","chest","combat"],["event","combat","combat"]],
+   safe:[["event","combat","chest"],["chest","combat","shop"],["event","shop","combat"],["shop","combat","event"]],
+  };
+  const order=shuffle(["risky","mid","safe"]);
+  const lanes=order.map(k=>{ let seq=pick(T[k]).slice();
+    if(arena&&k==="mid"){ const i=seq.lastIndexOf("combat"); if(i>0) seq[i]="elite"; } // Voto da plateia: a rota Equilibrada também ganha uma elite
+    return seq; });
+  // antes do chefe: sempre uma Zona Segura em todas as rotas (ninguém enfrenta o chefe sem poder descansar)
+  const last=["rest","rest","rest"];
+  const rows=[];
+  for(let r=0;r<ROWS;r++) rows.push([0,1,2].map(l=>({t:r<ROWS-1?lanes[l][r]:last[l],next:[],route:order[l]})));
+  for(let r=0;r<ROWS-1;r++){
+    for(let l=0;l<3;l++) rows[r][l].next.push(l);
+    // no máximo um cruzamento por par de colunas por fileira, numa só direção (sem X)
+    for(const [a,b] of [[0,1],[1,2]]) if(Math.random()<(r===0?0.35:0.55)){ if(Math.random()<0.5) rows[r][a].next.push(b); else rows[r][b].next.push(a); }
+    for(let l=0;l<3;l++) rows[r][l].next.sort();
   }
   return rows;
 }
@@ -1080,6 +1103,8 @@ function renderMap(){
       <circle cx="${X(l)-5}" cy="${Y(r)-6}" r="10" fill="#fff" opacity=".06"/><g transform="translate(${X(l)} ${Y(r)}) scale(1.05)" filter="url(#fxI)">${IC[rm.ic](rm.col)}</g></g>`;
     if(cur) g+=you(X(l),Y(r)+21);
   }
+  for(let l=0;l<3;l++){ const ro=ROUTES[R.map[0][l].route]; if(!ro) continue; const w=ro.n.length*6.4+14;
+    g+=`<g pointer-events="none" opacity="${R.step>0&&R.path[0]!==l?0.35:1}"><rect x="${X(l)-w/2}" y="${Y(0)+24}" width="${w}" height="15" rx="7.5" fill="#120d1c" stroke="${ro.col}" stroke-width="1.5"/><text x="${X(l)}" y="${Y(0)+35}" text-anchor="middle" font-size="9.5" font-weight="900" fill="${ro.col}">${ro.n.toUpperCase()}</text></g>`; }
   if(atStart) g+=you(X(1),Y(-1)+16);
   const bAv=R.step===ROWS;
   g+=`<g class="mnode ${bAv?"av":""}" ${bAv?`data-node="1"`:""}>${bAv?`<circle class="ring" cx="${X(1)}" cy="${Y(ROWS)}" r="34" fill="none" stroke="#ff5d73" stroke-width="3"/>`:""}
@@ -1098,7 +1123,7 @@ function renderMap(){
       ${sp?`<button class="chip2" id="spBox" style="border-color:${R.sponsor.active?sp.col:"#555"}">${ico(sp.ic,sp.col,18)}<span style="flex:1"><b>${sp.n}</b> ${R.sponsor.active?`<span class="sub">· ${R.sponsor.strikes?"1 falha (mais uma rompe)":"sem falhas"}</span>`:`<span style="color:var(--bad);font-weight:800">· contrato rompido</span>`}<br><span class="sub">Exigência: ${sp.req}</span></span></button>`:""}
     </div>
     <div id="mapwrap"><div class="mapbg">${sceneSVG(R.floor)}</div><svg id="mapsvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g}</svg></div>
-    <div class="sheet" id="sheet"><span class="sub" style="flex:1">${R.step===ROWS?"Toque no chefe para enfrentá-lo.":"Toque numa sala com contorno amarelo. O caminho que você fez fica dourado."}</span></div></div>`;
+    <div class="sheet" id="sheet"><span class="sub" style="flex:1">${R.step===ROWS?"Toque no chefe para enfrentá-lo.":R.step===0&&R.map[0][0].route?"Três rotas: <b style='color:#ff5d73'>Arriscada</b> (mais lutas e elite, mais prêmios), <b style='color:#ffcc4d'>Equilibrada</b> e <b style='color:#5ee6a8'>Tranquila</b> (menos lutas). Elas se cruzam: dá para trocar no caminho.":"Toque numa sala com contorno amarelo. O caminho que você fez fica dourado."}</span></div></div>`;
   $("mapsvg").addEventListener("click",ev=>{ const n=ev.target.closest("[data-node]"); if(!n) return; selectNode(+n.dataset.node); });
   $("bossBox").onclick=()=>showBoss(ENEMIES[FL.boss]);
   $("ruleBox").onclick=()=>toast(`<b>${FL.n}</b> — ${FL.tema}<br><b>Regra:</b> ${RU.d}`,"info");
@@ -1111,7 +1136,8 @@ function sponsorLine(){
 }
 function selectNode(l){
   mapSel=l; const t=R.step===ROWS?"boss":R.map[R.step][l].t, rm=ROOM[t];
-  $("sheet").innerHTML=`${ico(rm.ic,rm.col,30)}<div style="flex:1"><b style="color:${rm.col}">${rm.n}</b><br><span class="sub" style="font-size:12.5px">${rm.d}</span></div><button class="ab pri" id="goNode">Entrar</button>`;
+  const ro=R.step<ROWS&&ROUTES[R.map[R.step][l].route];
+  $("sheet").innerHTML=`${ico(rm.ic,rm.col,30)}<div style="flex:1"><b style="color:${rm.col}">${rm.n}</b>${ro?` <span style="font-size:11px;font-weight:900;color:${ro.col}">· rota ${ro.n}</span>`:""}<br><span class="sub" style="font-size:12.5px">${rm.d}</span></div><button class="ab pri" id="goNode">Entrar</button>`;
   $("goNode").onclick=()=>enterNode(l);
 }
 function enterNode(l){
@@ -1728,7 +1754,7 @@ function endRun(win){
 /* ============ REGRAS ============ */
 function showRules(){
   openOv(`<h2>Como jogar</h2>
-  <p>Desça <b>12 andares</b>, divididos em 4 atos. Cada andar tem um tema, uma <b>regra especial</b> (toque nela no mapa) e um <b>chefe</b>. O mapa tem 4 fileiras de salas: siga as trilhas e planeje o caminho. A última fileira é sempre uma Zona Segura. A cada fim de ato (andares 3, 6 e 9) você se cura por completo e ganha um Fã. Os inimigos ficam mais fortes a cada andar.</p>
+  <p>Desça <b>12 andares</b>, divididos em 4 atos. Cada andar tem um tema, uma <b>regra especial</b> (toque nela no mapa) e um <b>chefe</b>. O mapa tem 3 rotas: <b style="color:#ff5d73">Arriscada</b> (2 lutas e 1 elite: mais cartas, ouro e equipamento, mas custa vida), <b style="color:#ffcc4d">Equilibrada</b> (2 lutas e 1 parada) e <b style="color:#5ee6a8">Tranquila</b> (1 luta e 2 paradas: poupa vida, mas o baralho cresce menos). As rotas se cruzam em alguns pontos, então dá para mudar de plano. Todo caminho tem pelo menos 1 luta, e a última fileira é sempre uma Zona Segura. A cada fim de ato (andares 3, 6 e 9) você se cura por completo e ganha um Fã. Os inimigos ficam mais fortes a cada andar.</p>
   <h3>Desabamento e tédio</h3><p>Uma luta que passa de 15 turnos entedia a plateia: todo inimigo ganha +2 de Força por turno. Além disso, cada andar aguenta ${COLLAPSE} turnos de luta. Passou disso, ele começa a desabar: todo inimigo começa as lutas com +2 de Força. Vencer rápido importa.</p>
   <h3>Naipes e combos</h3><p>Toda carta tem um naipe: ${ico("sword","#e2475d",13)} Força, ${ico("shield","#3f8ee8",13)} Defesa, ${ico("flame","#ff8a3d",13)} Fogo ou ${ico("star","#ff8de1",13)} Espetáculo (aparece no rodapé da carta). Jogar cartas do <b>mesmo naipe em sequência</b> forma um <b>combo</b>: cada carta seguida ganha +15% de dano por nível, +2 de escudo, +1 de Queimadura e, se for Espetáculo, +1 de Audiência. Trocar de naipe zera o combo. O bônus para de crescer no nível 6. A carta <b>Coringa de Cena</b> conta como qualquer naipe e continua o combo atual.</p>
   <h3>Habilidades especiais</h3><p>Cada classe tem 2 habilidades, que aparecem acima da mão. Elas se <b>carregam com os naipes</b> das cartas que você joga e, quando ficam verdes, podem ser usadas sem gastar energia.</p>

@@ -80,3 +80,35 @@ Resultado do bot (perfil "pack"):
 | Hacker | 10–15% (20) | 8.3 |
 
 Nenhum erro de script. Um bom jogador humano deve ficar acima desses números.
+
+## Rodada 6: mapa com rotas
+
+Antes, cada sala do mapa era sorteada de forma independente. Uma coluna podia ter 3 tesouros e outra 3 lutas, e às vezes não havia conexão entre as colunas.
+
+Agora todo andar tem as mesmas 3 rotas, em colunas sorteadas:
+
+| Rota | Salas | Troca |
+|---|---|---|
+| Arriscada | 2 lutas + 1 elite (ou elite + tesouro) | Mais prêmios, custa vida |
+| Equilibrada | 2 lutas + 1 parada (evento, loja ou tesouro) | Um pouco de tudo |
+| Tranquila | 1 luta + 2 paradas | Poupa vida, mas o baralho cresce menos |
+
+Regras do mapa:
+- As rotas se cruzam no máximo 1 vez por par de colunas em cada fileira, sem cruzamento em X.
+- Todo caminho possível tem pelo menos 1 luta.
+- Antes do chefe há sempre uma Zona Segura nas três rotas.
+- Na Arena ("Voto da plateia"), só a rota Equilibrada ganha uma elite extra. Testei elite extra também na Arriscada, e ela matava demais.
+
+Outras mudanças:
+- Pirotécnico: vida 78 → 82.
+- O bot não escolhia salas de evento por causa de um valor em branco na avaliação dele. Isso foi corrigido no bot.
+
+Resultado do bot (perfil "pack", 30 corridas por classe; Pirotécnico com 40, depois do ajuste):
+
+| Classe | Vitórias |
+|---|---|
+| Brigão | 13% |
+| Pirotécnico | 10% |
+| Dublê | 13% |
+| Influenciadora | 13% |
+| Hacker | 10% |
