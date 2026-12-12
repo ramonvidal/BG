@@ -112,3 +112,35 @@ Resultado do bot (perfil "pack", 30 corridas por classe; Pirotécnico com 40, de
 | Dublê | 13% |
 | Influenciadora | 13% |
 | Hacker | 10% |
+
+## Rodada 7: fãs ligados à classe
+
+Fãs que dependem de uma mecânica agora só aparecem para a classe que usa essa mecânica. O jogo verifica isso lendo as cartas e as habilidades da classe:
+
+| Fã | Mecânica exigida | Aparece para |
+|---|---|---|
+| Piromaníaco | Queimadura | Pirotécnico |
+| Blogueira Parceira (era "Influenciadora") | cartas de Espetáculo | Brigão, Pirotécnico, Influenciadora, Dublê |
+| Fã Obcecado | cartas de Força | Brigão, Hacker, Dublê |
+| Estagiário Explorado | cartas que se exaurem | todas menos a Influenciadora |
+
+Fãs novos:
+
+| Fã | Efeito | Aparece para |
+|---|---|---|
+| Fórum Anônimo | +1 em todo Vírus aplicado | Hacker |
+| Ortopedista de Plantão | +4 de escudo quando você se machuca | Dublê |
+| Personal Trainer | +1 de Força a cada 3 cartas de Força | Brigão, Hacker, Dublê |
+| Fã-Clube Oficial | começa cada luta com 4 de Audiência | Influenciadora, Dublê |
+
+O fã inicial do Estúdio também respeita a classe. Hacker: vida 84 → 88.
+
+Resultado do bot (perfil "pack"):
+
+| Classe | Vitórias |
+|---|---|
+| Brigão | 13% (30 corridas) |
+| Pirotécnico | 20% (30) |
+| Dublê | 10% (30) |
+| Influenciadora | 20% (40) |
+| Hacker | 8% (40, depois do ajuste) |

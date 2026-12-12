@@ -497,16 +497,16 @@ const FANS={
  torcida:{n:"Torcida Organizada",rar:"u",ic:"mic",col:"#ff8de1",d:()=>"Ao chegar a um combo de 3, ganhe 1 de energia (uma vez por turno).",
    onPlay:(c,lvl)=>{ if(lvl>=2&&!B.fanFlags.torcida){ B.fanFlags.torcida=1; B.energy++; fanPing("torcida"); } }},
  trofeus:{n:"Colecionador de Troféus",rar:"u",ic:"crown",col:"#ffcc4d",d:f=>`Ataques causam +1 de dano por elite ou chefe derrotado desde que ele entrou${f?` (agora +${f.c||0})`:""}.`},
- piro:{n:"Piromaníaco",rar:"c",ic:"flame",col:"#ff8a3d",d:()=>"Inimigos com Queimadura recebem 40% a mais de dano dos seus ataques."},
- influencer:{n:"Influenciadora",rar:"c",ic:"mic",col:"#ff8de1",d:()=>"Toda carta de Espetáculo dá +1 de Audiência.",onPlay:c=>{ if(nzOf(c.id)==="E") aud(1); }},
+ piro:{n:"Piromaníaco",need:"burn",rar:"c",ic:"flame",col:"#ff8a3d",d:()=>"Inimigos com Queimadura recebem 40% a mais de dano dos seus ataques."},
+ influencer:{n:"Blogueira Parceira",need:"E",rar:"c",ic:"mic",col:"#ff8de1",d:()=>"Toda carta de Espetáculo dá +1 de Audiência.",onPlay:c=>{ if(nzOf(c.id)==="E") aud(1); }},
  seguranca:{n:"Segurança Particular",rar:"c",ic:"shield",col:"#5aa8ff",d:()=>"Comece cada luta com escudo igual ao dobro das cartas de Defesa do baralho (máx. 16).",
    onStart:()=>gainBlock(Math.min(16,2*R.deck.filter(c=>nzOf(c.id)==="D").length))},
  agiota:{n:"Agiota Simpático",rar:"c",ic:"coin",col:"#ffcc4d",d:()=>"Lutas dão 50% a mais de ouro."},
  contador:{n:"Contador de Combos",rar:"u",ic:"cards",col:"#8ab4d6",d:()=>"Ao chegar a um combo de 4, cause 12 de dano a um inimigo aleatório.",
    onPlay:(c,lvl)=>{ if(lvl===3){ const f=foes(); if(f.length){ damageEnemy(pick(f),12,false); fanPing("contador"); } } }},
- obcecado:{n:"Fã Obcecado",rar:"r",ic:"heart",col:"#ff6b7f",d:()=>"A primeira carta de Força de cada turno é jogada duas vezes."},
+ obcecado:{n:"Fã Obcecado",need:"F",rar:"r",ic:"heart",col:"#ff6b7f",d:()=>"A primeira carta de Força de cada turno é jogada duas vezes."},
  lenta:{n:"Câmera Lenta",rar:"u",ic:"eye",col:"#c9a0ff",d:()=>"Compre 1 carta a mais por turno."},
- estagiario:{n:"Estagiário Explorado",rar:"c",ic:"user",col:"#a497c2",d:()=>"Sempre que uma carta for exaurida, ganhe 4 de escudo e compre 1 carta."},
+ estagiario:{n:"Estagiário Explorado",need:"ex",rar:"c",ic:"user",col:"#a497c2",d:()=>"Sempre que uma carta for exaurida, ganhe 4 de escudo e compre 1 carta."},
  dubledodu:{n:"Dublê do Dublê",rar:"u",ic:"user",col:"#5ee6a8",d:()=>"Uma vez por luta, o golpe que zeraria sua vida deixa você com 1."},
  polemica:{n:"Ímã de Polêmica",rar:"c",ic:"skull",col:"#c9a0ff",d:()=>"Inimigos começam cada luta com 2 de Vulnerável.",onStart:()=>foes().forEach(e=>applyEn(e,"vuln",2))},
  roteirista:{n:"Roteirista",rar:"u",ic:"cards",col:"#8ab4d6",d:()=>"No início do turno, se tiver 3 ou mais cartas do mesmo naipe na mão, ganhe 1 de energia."},
@@ -516,14 +516,29 @@ const FANS={
  arte:{n:"Diretor de Arte",rar:"u",ic:"star",col:"#ffcc4d",d:()=>"Cartas melhoradas causam +3 de dano e dão +3 de escudo."},
  replay:{n:"Câmera de Replay",rar:"r",ic:"eye",col:"#ff8de1",d:()=>"Combos ficam mais fortes: +25% de dano por nível, em vez de 15%."},
  claque:{n:"Claque Paga",rar:"c",ic:"mic",col:"#ff8de1",d:()=>"Os presentes da plateia chegam com 2 de Audiência a menos."},
+ forum:{n:"Fórum Anônimo",need:"vir",rar:"u",ic:"bolt",col:"#3fbf9f",d:()=>"Toda vez que você aplica Vírus, aplica 1 a mais."},
+ ortopedista:{n:"Ortopedista de Plantão",need:"self",rar:"c",ic:"bandage",col:"#5ee6a8",d:()=>"Sempre que você perder vida por uma carta ou habilidade sua, ganhe 4 de escudo."},
+ personal:{n:"Personal Trainer",need:"F",rar:"u",ic:"up",col:"#e2475d",d:()=>"A cada 3 cartas de Força jogadas numa luta, ganhe 1 de Força.",
+   onPlay:c=>{ if(nzOf(c.id)==="F"){ B.fanFlags.pt=(B.fanFlags.pt||0)+1; if(B.fanFlags.pt%3===0){ gainStr(1); fanPing("personal"); } } }},
+ faclube:{n:"Fã-Clube Oficial",need:"aud",rar:"c",ic:"heart",col:"#ff8de1",d:()=>"Comece cada luta com 4 de Audiência.",onStart:()=>aud(4,true)},
  abertura:{n:"Abertura Explosiva",rar:"c",ic:"bolt",col:"#ffb52e",d:()=>"+1 de energia no primeiro turno de cada luta."},
 };
 const FAN_PRICE={c:80,u:120,r:170};
 function fanOn(k){ return !!(R&&R.fans&&R.fans.some(f=>f.id===k)&&!(B&&!B.over&&B.fanOff===k)); }
 const fanObj=k=>R.fans.find(f=>f.id===k);
 function fanPing(k){ const el=document.querySelector(`[data-fan="${k}"]`); if(el){ el.classList.remove("ping"); void el.offsetWidth; el.classList.add("ping"); } }
+// Fãs com "need" só aparecem para classes cujas cartas usam aquela mecânica (ex.: Piromaníaco só para quem tem Queimadura).
+const CLS_TAGS={};
+function clsTags(cl){ if(CLS_TAGS[cl]) return CLS_TAGS[cl];
+  const ks=Object.keys(CARDS).filter(k=>CARDS[k].cls===cl), t={burn:0,ex:0,vir:0,aud:0,self:0,F:0,D:0,G:0,E:0};
+  ks.forEach(k=>{ const d=CARDS[k], z=nzOf(k), x=d.txt(false); if(z&&t[z]!=null) t[z]++;
+    if(/Queimadura/i.test(x)) t.burn++; if(/Exaure/i.test(x)||d.ex) t.ex++; if(/Vírus/.test(x)) t.vir++; if(/Audiência/.test(x)) t.aud++; if(/Perca \d|perde \d|perca \d/i.test(x)) t.self++; });
+  (ABIL[cl]||[]).forEach(a=>{ if(/Queimadura/.test(a.d)) t.burn+=2; if(/Vírus/.test(a.d)) t.vir+=2; if(/Perca/.test(a.d)) t.self+=2; if(/Audiência/.test(a.d)) t.aud+=2; });
+  return CLS_TAGS[cl]=t; }
+const FAN_MIN={burn:3,ex:2,vir:3,aud:6,self:3,F:3,E:3};
+function fanFits(k,cl){ const nd=FANS[k].need; if(!nd) return true; return (clsTags(cl||R.cls)[nd]||0)>=FAN_MIN[nd]; }
 function fanChoices(n){ const own=R.fans.map(f=>f.id), out=[]; let g=0;
-  while(out.length<n&&g++<80){ const rar=pickW({c:55,u:35,r:10}); const pool=Object.keys(FANS).filter(k=>FANS[k].rar===rar&&!own.includes(k)&&!out.includes(k)); if(pool.length) out.push(pick(pool)); }
+  while(out.length<n&&g++<80){ const rar=pickW({c:55,u:35,r:10}); const pool=Object.keys(FANS).filter(k=>FANS[k].rar===rar&&!own.includes(k)&&!out.includes(k)&&fanFits(k)); if(pool.length) out.push(pick(pool)); }
   return out; }
 const comboPct=()=>fanOn("replay")?0.25:0.15;
 const abCost=a=>{ const c={...a.cost}; if(fanOn("roteiro")){ const big=Object.keys(c).sort((x,y)=>c[y]-c[x])[0]; c[big]=Math.max(1,c[big]-1); } return c; };
@@ -791,7 +806,7 @@ const CLASSES={
  L:{n:"Brigão",hp:80,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","cabecada"],d:"Força bruta, escudo grosso e pancadas que a plateia adora. Cartas de Força crescem a cada turno.",col:"#e2475d"},
  P:{n:"Pirotécnico",hp:82,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","coquetel"],d:"Queimaduras que se acumulam e explodem, e muito espetáculo para os espectadores. Pouco escudo, muito fogo.",col:"#ff8a3d"},
  I:{n:"Influenciadora",hp:78,deck:["golpe","golpe","golpe","golpe","defender","defender","defender","defender","live","unboxing"],d:"Junta Audiência e depois gasta em golpes enormes, escudos e energia. Fama é força: cada 4 de Audiência dá +1 de dano nos ataques.",col:"#ff8de1",lock:"inf"},
- H:{n:"Hacker",hp:84,deck:["golpe","golpe","golpe","golpe","defender","defender","defender","defender","injecao","ping"],d:"Infecta os inimigos com Vírus, que causa dano toda vez que eles agem e se replica (cresce 1 a cada vez). Todo golpe infecta: cada acerto aplica +1 de Vírus. Mexe no custo e na compra das cartas.",col:"#3fbf9f",lock:"hack"},
+ H:{n:"Hacker",hp:88,deck:["golpe","golpe","golpe","golpe","defender","defender","defender","defender","injecao","ping"],d:"Infecta os inimigos com Vírus, que causa dano toda vez que eles agem e se replica (cresce 1 a cada vez). Todo golpe infecta: cada acerto aplica +1 de Vírus. Mexe no custo e na compra das cartas.",col:"#3fbf9f",lock:"hack"},
  D:{n:"Dublê",hp:92,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","queda"],d:"Se machuca de propósito para ganhar energia, escudo e Força. Quanto pior a situação, mais forte ele fica.",col:"#5ee6a8",lock:"dub"},
 };
 const CLS_IC={L:"sword",P:"flame",D:"user",I:"mic",H:"bolt"};
@@ -863,7 +878,7 @@ function newRun(cls,sponsor,relic,season,startFloor){
      sponsor:sponsor?{id:sponsor,strikes:0,active:true,done:0}:null};
   if(sea(3)) for(let i=0;i<2;i++) R.deck.push({id:"spam",up:false,uid:++uid});
   for(let i=0;i<U.agenda;i++){ const c=shuffle(R.deck.filter(c=>!c.up&&c.id!=="spam"))[0]; if(c) c.up=true; }
-  if(unl("fanstart")){ const k=pick(Object.keys(FANS).filter(k=>FANS[k].rar==="c")); R.fans.push({id:k,c:0}); }
+  if(unl("fanstart")){ const k=pick(Object.keys(FANS).filter(k=>FANS[k].rar==="c"&&fanFits(k,cls))); R.fans.push({id:k,c:0}); }
   const acts=Math.floor((startFloor||0)/3);
   if(acts){ // pacote do elevador: compensa os andares pulados
     R.floor=startFloor; R.gold+=100*acts;
@@ -1270,10 +1285,11 @@ function loseHp(n){
   if(B&&!B.over&&!B.busy) B.lostTurn+=n;
   R.hp-=n; if(B&&B.immortal&&R.hp<1) R.hp=1; cheatDeath();
   if(B&&!B.over&&!B.busy&&B.pw.furia&&n>0) gainStr(B.pw.furia);
+  if(B&&!B.over&&!B.busy&&n>0&&R.hp>0&&fanOn("ortopedista")){ gainBlock(4); fanPing("ortopedista"); }
   checkDeath();
 }
 function applyEn(e,k,n){ if(e.hp>0) e.st[k]+=n; }
-function virus(e,n){ if(e&&e.hp>0) e.st.virus=(e.st.virus||0)+n; }
+function virus(e,n){ if(e&&e.hp>0){ if(n>0&&fanOn("forum")) n++; e.st.virus=(e.st.virus||0)+n; } }
 function spendAud(n){ const g=Math.min(B.aud,n); B.aud-=g; return g; }
 function drawSuit(z,n){ for(let i=0;i<n;i++){ const k=B.draw.findIndex(c=>nzOf(c.id)===z); if(k<0||B.hand.length>=10) break; B.hand.push(B.draw.splice(k,1)[0]); } }
 function burn(e,n){ if(e.hp>0){ let v=n+(has("isqueiro")?1:0)+(hasSp("churras")?1:0); if(B.curCard&&B.lvl>0&&!B.cb.burn){ v+=B.lvl; B.cb.burn=1; } e.st.burn+=v; B.burnApplied+=v; } }
@@ -1758,7 +1774,7 @@ function showRules(){
   <h3>Desabamento e tédio</h3><p>Uma luta que passa de 15 turnos entedia a plateia: todo inimigo ganha +2 de Força por turno. Além disso, cada andar aguenta ${COLLAPSE} turnos de luta. Passou disso, ele começa a desabar: todo inimigo começa as lutas com +2 de Força. Vencer rápido importa.</p>
   <h3>Naipes e combos</h3><p>Toda carta tem um naipe: ${ico("sword","#e2475d",13)} Força, ${ico("shield","#3f8ee8",13)} Defesa, ${ico("flame","#ff8a3d",13)} Fogo ou ${ico("star","#ff8de1",13)} Espetáculo (aparece no rodapé da carta). Jogar cartas do <b>mesmo naipe em sequência</b> forma um <b>combo</b>: cada carta seguida ganha +15% de dano por nível, +2 de escudo, +1 de Queimadura e, se for Espetáculo, +1 de Audiência. Trocar de naipe zera o combo. O bônus para de crescer no nível 6. A carta <b>Coringa de Cena</b> conta como qualquer naipe e continua o combo atual.</p>
   <h3>Habilidades especiais</h3><p>Cada classe tem 2 habilidades, que aparecem acima da mão. Elas se <b>carregam com os naipes</b> das cartas que você joga e, quando ficam verdes, podem ser usadas sem gastar energia.</p>
-  <h3>Fãs</h3><p>Fãs são efeitos permanentes da corrida (de 3 a 5 espaços). Eles se combinam: alguns fortalecem combos, outros crescem a cada elite derrotada, outros mudam suas cartas. Ganhe Fãs em elites, chefes, lojas e intervalos de ato. Toque no ícone redondo no topo para ver o que cada um faz.</p>
+  <h3>Fãs</h3><p>Fãs são efeitos permanentes da corrida (de 3 a 5 espaços). Só aparecem Fãs que combinam com a sua classe: o Piromaníaco, por exemplo, só torce para quem usa Queimadura. Eles se combinam: alguns fortalecem combos, outros crescem a cada elite derrotada, outros mudam suas cartas. Ganhe Fãs em elites, chefes, lojas e intervalos de ato. Toque no ícone redondo no topo para ver o que cada um faz.</p>
   <h3>Patrocinador da corrida</h3><p>No começo, assine com um patrocinador: ele dá um bônus permanente e paga cachê quando você cumpre a exigência dele numa luta. Duas falhas seguidas e ele rompe o contrato; cumprir zera as falhas.</p>
   <h3>Combate</h3>
   <p class="sub">Dica: toque na bolinha de energia, em qualquer efeito ou num inimigo para ver a explicação.</p>
