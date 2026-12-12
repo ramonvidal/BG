@@ -9,10 +9,11 @@
 <link rel="apple-touch-icon" href="icons/pijama-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Fuga de Pijama</title>
+<meta name="claude:search" content="Jogo de plataforma em estilo 16 bits, para celular na horizontal. Uma mulher de pijama e seu gato falante fogem de um porão de reality show, pulando, batendo com travesseiro e trocando de personagem para escalar paredes e passar por portinhas. Pixel art, música FM sintetizada, controles na tela, chefe no fim da fase.">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:system-ui,sans-serif}
-#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #cv{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 #pad{position:fixed;inset:0;pointer-events:none;display:none}
 #pad.on{display:block}
@@ -317,7 +318,7 @@ function touchEval(){
   for(const k in BTN) BTN[k].classList.toggle("dn",tc[k]);
 }
 function onPD(e){
-  auInit();
+  auInit(); if(SCN==="boot") goFull();
   const dr=rectOf($("dpad")), sr=rectOf($("bStart"));
   if($("pad").classList.contains("on")){
     if(inR(sr,e.clientX,e.clientY,6)){ tc.st=true; setTimeout(()=>tc.st=false,120); e.preventDefault(); return; }
@@ -341,22 +342,23 @@ function showPad(on){ $("pad").classList.toggle("on",on); if(!on){ touches.clear
 
 /* ---------- tela: largura adaptada ao formato do celular ---------- */
 function layout(){
-  const w=innerWidth, h=innerHeight;
+  const wr=$("wrap"), cs=getComputedStyle(wr), pl=parseFloat(cs.paddingLeft)||0, pr=parseFloat(cs.paddingRight)||0, pt=parseFloat(cs.paddingTop)||0, pb=parseFloat(cs.paddingBottom)||0;
+  const w=innerWidth-pl-pr, h=innerHeight-pt-pb;
   $("rot").classList.toggle("on",h>w*1.05&&matchMedia("(pointer:coarse)").matches);
   const asp=Math.max(w,h)/Math.min(w,h);
   const nw=clamp(Math.round(VH*Math.max(asp,320/VH)/2)*2,320,448);
   if(nw!==VW){ VW=nw; cv.width=VW; cv.height=VH; }
   ctx.imageSmoothingEnabled=false;
   const sc=Math.min(w/VW,h/VH); cv.style.width=Math.floor(VW*sc)+"px"; cv.style.height=Math.floor(VH*sc)+"px";
-  const s=Math.min(w,h), sl=Math.max(12,parseInt(getComputedStyle(document.documentElement).getPropertyValue("--sl"))||0);
+  const s=Math.min(w,h);
   const P=(el,o)=>Object.assign(el.style,o);
   const dps=Math.round(s*.40);
-  P($("dpad"),{width:dps+"px",height:dps+"px",left:Math.round(s*.05+14)+"px",bottom:Math.round(s*.06)+"px"});
+  P($("dpad"),{width:dps+"px",height:dps+"px",left:Math.round(s*.05+14+pl)+"px",bottom:Math.round(s*.06+pb)+"px"});
   const bb=Math.round(s*.19), bc=Math.round(s*.15);
-  P(BTN.b,{width:bb+"px",height:bb+"px",right:Math.round(s*.05+14)+"px",bottom:Math.round(s*.10)+"px",fontSize:Math.round(bb*.4)+"px"});
-  P(BTN.a,{width:bb+"px",height:bb+"px",right:Math.round(s*.05+14+bb*1.15)+"px",bottom:Math.round(s*.04)+"px",fontSize:Math.round(bb*.4)+"px"});
-  P(BTN.c,{width:bc+"px",height:bc+"px",right:Math.round(s*.05+14+bb*.25)+"px",bottom:Math.round(s*.10+bb*1.25)+"px",fontSize:Math.round(bc*.4)+"px"});
-  P($("bStart"),{width:Math.round(s*.16)+"px",height:Math.round(s*.085)+"px",left:"50%",marginLeft:-Math.round(s*.08)+"px",top:Math.round(s*.025)+"px"});
+  P(BTN.b,{width:bb+"px",height:bb+"px",right:Math.round(s*.05+14+pr)+"px",bottom:Math.round(s*.10+pb)+"px",fontSize:Math.round(bb*.4)+"px"});
+  P(BTN.a,{width:bb+"px",height:bb+"px",right:Math.round(s*.05+14+pr+bb*1.15)+"px",bottom:Math.round(s*.04+pb)+"px",fontSize:Math.round(bb*.4)+"px"});
+  P(BTN.c,{width:bc+"px",height:bc+"px",right:Math.round(s*.05+14+pr+bb*.25)+"px",bottom:Math.round(s*.10+pb+bb*1.25)+"px",fontSize:Math.round(bc*.4)+"px"});
+  P($("bStart"),{width:Math.round(s*.16)+"px",height:Math.round(s*.085)+"px",left:"50%",marginLeft:-Math.round(s*.08)+"px",top:Math.round(s*.025+pt)+"px"});
 }
 addEventListener("resize",layout); addEventListener("orientationchange",()=>setTimeout(layout,200));
 function goFull(){
