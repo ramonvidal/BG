@@ -154,7 +154,9 @@ h1,h2,h3{margin:0}
 .cardv.big2{flex:none;width:132px;max-width:none;height:178px}
 .cardv.big2 .cn{font-size:13px}.cardv.big2 .ct{font-size:12px}.cardv.big2 .art{height:50px}
 #cbar{display:flex;align-items:center;gap:6px;padding:6px 9px;padding-bottom:max(6px,env(safe-area-inset-bottom));background:var(--panel)}
-.pile{font-size:12px;font-weight:800;color:var(--mut);background:#0f0b18;border-radius:8px;padding:6px 8px}
+.pile{font-size:12px;font-weight:800;color:var(--mut);background:#0f0b18;border-radius:8px;padding:6px 8px;border:1px solid var(--line)}
+#hand .cardv.gs{margin-left:7px}
+h3.gh{display:flex;align-items:center;gap:5px;margin:12px 0 6px;font-size:14px}
 .ab{background:var(--panel2);border-radius:10px;padding:10px 13px;font-weight:800;font-size:14px}
 .ab.pri{background:var(--acc);color:#1b1b1b}
 .ab:disabled{opacity:.35}
@@ -479,6 +481,16 @@ const NZ_OF={assessoria:"D",hater:"D",antivirus:"D",honeypot:"D",live:"E",selfie
  cadeira:"E",encarada:"E",inflar:"F",academia:"F",final:"E",folego:"D",grito:"F",climax:"F",arremesso:"D",
  coquetel:"G",foguete:"G",fumaca:"D",molotov:"G",fogos:"E",pavio:"G",barril:"G",chamas:"G",show:"G",detona:"G",confete:"E",recarga:"E",supernova:"G",
  queda:"D",acrobacia:"E",salto:"F",serra:"F",acolchoado:"D",dublecorpo:"D",explosao:"E",hospital:"F",desespero:"F",bandagem:"D",risco:"F",aplausos:"E",imortal:"D"};
+// ordem de exibição: naipes na ordem do manual, depois curinga e cartas sem naipe (maldições e Spam)
+const NZ_ORD=["F","D","G","E","*",null];
+const nzIdx=c=>{ const i=NZ_ORD.indexOf(nzOf(c.id)); return i<0?NZ_ORD.length:i; };
+const cardSort=(a,b)=>nzIdx(a)-nzIdx(b)||costOf(a)-costOf(b)||CARDS[a.id].n.localeCompare(CARDS[b.id].n,"pt")||(b.up?1:0)-(a.up?1:0);
+// cartas agrupadas por naipe, com um título por grupo (baralho e montes)
+function groupedHTML(list){
+  const arr=list.slice().sort(cardSort), out=[]; let cur;
+  for(const c of arr){ const z=nzOf(c.id); if(z!==cur||!out.length){ cur=z; out.push({z,cs:[]}); } out[out.length-1].cs.push(c); }
+  return out.map(g=>`<h3 class="gh">${g.z?`${ico(NZ[g.z].ic,NZ[g.z].col,14)} ${NZ[g.z].n}`:"Sem naipe"} <span class="sub">(${g.cs.length})</span></h3><div class="grid">${g.cs.map(c=>cardHTML(c)).join("")}</div>`).join("");
+}
 function nzOf(id){ if(NZ_OF[id]) return NZ_OF[id]; const t=CARDS[id].type; return t==="atk"?"F":t==="cur"?null:t==="pow"?"E":"D"; }
 const ABIL={
  L:[{n:"Suplex",cost:{F:5},tgt:"one",d:"Cause 15 de dano e atordoe o alvo: ele perde a próxima ação.",f:t=>{hit(t,15);if(t.hp>0)t.stun=1}},
@@ -521,6 +533,7 @@ const FANS={
  personal:{n:"Personal Trainer",need:"F",rar:"u",ic:"up",col:"#e2475d",d:()=>"A cada 3 cartas de Força jogadas numa luta, ganhe 1 de Força.",
    onPlay:c=>{ if(nzOf(c.id)==="F"){ B.fanFlags.pt=(B.fanFlags.pt||0)+1; if(B.fanFlags.pt%3===0){ gainStr(1); fanPing("personal"); } } }},
  faclube:{n:"Fã-Clube Oficial",need:"aud",rar:"c",ic:"heart",col:"#ff8de1",d:()=>"Comece cada luta com 4 de Audiência.",onStart:()=>aud(4,true)},
+ contrarregra:{n:"Contrarregra",rar:"u",ic:"cards",col:"#f0a860",d:()=>"No fim de cada turno, escolha 1 carta da mão para guardar para o próximo turno (maldições não podem ser guardadas)."},
  abertura:{n:"Abertura Explosiva",rar:"c",ic:"bolt",col:"#ffb52e",d:()=>"+1 de energia no primeiro turno de cada luta."},
 };
 const FAN_PRICE={c:80,u:120,r:170};
@@ -993,8 +1006,14 @@ function potionMenu(i){
 }
 function addPotion(k){ const i=R.potions.indexOf(null); if(i<0) return false; R.potions[i]=k; return true; }
 function showDeck(){
-  const sorted=R.deck.slice().sort((a,b)=>CARDS[a.id].type.localeCompare(CARDS[b.id].type)||a.id.localeCompare(b.id));
-  openOv(`<h2>Seu baralho (${R.deck.length})</h2><div class="grid">${sorted.map(c=>cardHTML(c)).join("")}</div><div class="row" style="margin-top:14px"><button class="big pri" id="dX" style="flex:1">Fechar</button></div>`);
+  openOv(`<h2>Seu baralho (${R.deck.length})</h2><p class="sub">Agrupado por naipe e, dentro de cada naipe, por custo.</p>${groupedHTML(R.deck)}<div class="row" style="margin-top:14px"><button class="big pri" id="dX" style="flex:1">Fechar</button></div>`);
+  $("dX").onclick=closeOv;
+}
+function showPile(k){
+  if(!B) return; const list=k==="draw"?B.draw:B.discard;
+  const t=k==="draw"?`Monte de compra (${list.length})`:`Descarte (${list.length})`;
+  const note=k==="draw"?"A ordem do monte é segredo: aqui as cartas aparecem por naipe, não na ordem em que vão sair.":"Quando o monte de compra acaba, o descarte é embaralhado e vira o novo monte.";
+  openOv(`<h2>${t}</h2><p class="sub">${note}</p>${list.length?groupedHTML(list):`<p class="sub">Vazio.</p>`}<div class="row" style="margin-top:14px"><button class="big pri" id="dX" style="flex:1">Fechar</button></div>`);
   $("dX").onclick=closeOv;
 }
 function showMenu(){
@@ -1410,6 +1429,16 @@ function flushSponsor(){
     ${gifts.map((g,i)=>`<button class="big" data-g="${i}" style="width:100%;margin:5px 0;text-align:left;display:flex;gap:10px;align-items:center">${ico(g.ic,g.col,26)}<span>${g.n}<br><span class="sub">${g.d}</span></span></button>`).join("")}`);
   $("ovc").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ gifts[+b.dataset.g].f(); closeOv(); renderHeader(); renderCombat(); flushSponsor(); });
 }
+function pickKeep(list){
+  const seen=new Set(); list=[...list].sort(cardSort).filter(c=>{ const k=c.id+(c.up?"+":""); if(seen.has(k)) return false; seen.add(k); return true; }); // cartas iguais aparecem uma vez só
+  return new Promise(res=>{
+    openOv(`<h2>${ico("cards","#f0a860",22)} Contrarregra</h2><p class="sub">Escolha 1 carta para continuar na sua mão no próximo turno. As outras vão para o descarte.</p>
+      <div class="grid">${list.map((c,i)=>`<button data-kp="${i}" style="background:none;padding:0">${cardHTML(c)}</button>`).join("")}</div>
+      <div class="row" style="margin-top:12px"><button class="big" id="kpN" style="flex:1">Não guardar nada</button></div>`);
+    $("ovc").querySelectorAll("[data-kp]").forEach(b=>b.onclick=()=>{ closeOv(); res(list[+b.dataset.kp]); });
+    $("kpN").onclick=()=>{ closeOv(); res(null); };
+  });
+}
 async function endTurn(){
   if(!B||B.busy||B.over) return;
   B.busy=true; B.sel=null; B.selAb=null;
@@ -1418,7 +1447,9 @@ async function endTurn(){
   if(fRule()==="aovivo"&&B.aud===0){ foes().forEach(e=>e.st.str+=1); toast("Ao vivo: a barra de Audiência estava vazia e os inimigos ganharam 1 de Força.",2500); }
   // lutas longas demais: a plateia se entedia e os inimigos ficam mais fortes (evita empates eternos)
   if(B.turn>=15){ foes().forEach(e=>e.st.str+=2); if(B.turn===15) sys("A plateia está <b>entediada</b>. A partir de agora, todo inimigo ganha +2 de Força por turno. Termine logo com isso."); }
-  B.discard.push(...B.hand); B.hand=[];
+  let keep=null;
+  if(fanOn("contrarregra")){ const ok=B.hand.filter(c=>CARDS[c.id].type!=="cur"); if(ok.length){ keep=await pickKeep(ok); if(keep) fanPing("contrarregra"); } }
+  B.discard.push(...B.hand.filter(c=>c!==keep)); B.hand=keep?[keep]:[];
   renderCombat();
   const b0=B;
   // queimaduras
@@ -1490,8 +1521,8 @@ function renderCombat(){
   if(!$("enemies")||$("arena").dataset.f!==String(R.floor)){
     const FLc=FLOORS[R.floor];
     sc.innerHTML=`<div id="arena" data-f="${R.floor}" style="background:radial-gradient(ellipse at 50% 85%,${FLc.col} 0%,#120d1c 78%)"><div id="scene">${sceneSVG(R.floor)}</div><div id="enemies"></div></div><div id="pbar"></div><div id="abil"></div><div id="prev"></div><div id="hand"></div>
-      <div id="cbar"><span class="pile" id="pDraw"></span><span class="pile" id="pDisc"></span><span class="sp"></span><button class="ab pri" id="bEnd">Encerrar turno</button></div>`;
-    $("bEnd").onclick=endTurn;
+      <div id="cbar"><button class="pile" id="pDraw"></button><button class="pile" id="pDisc"></button><span class="sp"></span><button class="ab pri" id="bEnd">Encerrar turno</button></div>`;
+    $("bEnd").onclick=endTurn; $("pDraw").onclick=()=>showPile("draw"); $("pDisc").onclick=()=>showPile("disc");
     $("enemies").onclick=ev=>{ const el=ev.target.closest(".en"); if(!el) return; const e=B.enemies.find(x=>x.uid===+el.dataset.e);
       if(B.selAb!=null){ useAbility(B.selAb,e); return; } if(B.sel){ playCard(B.sel,e); return; }
       const stt=ev.target.closest("[data-st]"); if(stt&&!B.sel&&B.selAb==null){ toast(STINFO[stt.dataset.st],"info"); return; }
@@ -1536,7 +1567,8 @@ function renderCombat(){
   $("prev").innerHTML=pv; if($("bPlay")) $("bPlay").onclick=()=>playCard(selC.uid);
   const hd=$("hand"), many=B.hand.length>5;
   hd.classList.toggle("many",many);
-  hd.innerHTML=B.hand.map(c=>cardHTML(c,(c.uid===B.sel?"sel ":"")+(canPlay(c)?"":"na"))).join("");
+  B.hand.sort(cardSort);
+  hd.innerHTML=B.hand.map((c,i)=>cardHTML(c,(c.uid===B.sel?"sel ":"")+(canPlay(c)?"":"na ")+(i&&nzIdx(c)!==nzIdx(B.hand[i-1])?"gs":""))).join("");
   if(many){
     const upd=()=>{ const max=hd.scrollWidth-hd.clientWidth; hd.classList.toggle("end",hd.scrollLeft>=max-4); hd.classList.toggle("mid",hd.scrollLeft>4&&hd.scrollLeft<max-4); };
     hd.onscroll=upd; upd();
