@@ -533,6 +533,7 @@ const FANS={
  personal:{n:"Personal Trainer",need:"F",rar:"u",ic:"up",col:"#e2475d",d:()=>"A cada 3 cartas de Força jogadas numa luta, ganhe 1 de Força.",
    onPlay:c=>{ if(nzOf(c.id)==="F"){ B.fanFlags.pt=(B.fanFlags.pt||0)+1; if(B.fanFlags.pt%3===0){ gainStr(1); fanPing("personal"); } } }},
  faclube:{n:"Fã-Clube Oficial",need:"aud",rar:"c",ic:"heart",col:"#ff8de1",d:()=>"Comece cada luta com 4 de Audiência.",onStart:()=>aud(4,true)},
+ contrarregra:{n:"Contrarregra",rar:"u",ic:"cards",col:"#f0a860",d:()=>"No fim de cada turno, escolha 1 carta da mão para guardar para o próximo turno (maldições não podem ser guardadas)."},
  abertura:{n:"Abertura Explosiva",rar:"c",ic:"bolt",col:"#ffb52e",d:()=>"+1 de energia no primeiro turno de cada luta."},
 };
 const FAN_PRICE={c:80,u:120,r:170};
@@ -1428,6 +1429,16 @@ function flushSponsor(){
     ${gifts.map((g,i)=>`<button class="big" data-g="${i}" style="width:100%;margin:5px 0;text-align:left;display:flex;gap:10px;align-items:center">${ico(g.ic,g.col,26)}<span>${g.n}<br><span class="sub">${g.d}</span></span></button>`).join("")}`);
   $("ovc").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ gifts[+b.dataset.g].f(); closeOv(); renderHeader(); renderCombat(); flushSponsor(); });
 }
+function pickKeep(list){
+  const seen=new Set(); list=[...list].sort(cardSort).filter(c=>{ const k=c.id+(c.up?"+":""); if(seen.has(k)) return false; seen.add(k); return true; }); // cartas iguais aparecem uma vez só
+  return new Promise(res=>{
+    openOv(`<h2>${ico("cards","#f0a860",22)} Contrarregra</h2><p class="sub">Escolha 1 carta para continuar na sua mão no próximo turno. As outras vão para o descarte.</p>
+      <div class="grid">${list.map((c,i)=>`<button data-kp="${i}" style="background:none;padding:0">${cardHTML(c)}</button>`).join("")}</div>
+      <div class="row" style="margin-top:12px"><button class="big" id="kpN" style="flex:1">Não guardar nada</button></div>`);
+    $("ovc").querySelectorAll("[data-kp]").forEach(b=>b.onclick=()=>{ closeOv(); res(list[+b.dataset.kp]); });
+    $("kpN").onclick=()=>{ closeOv(); res(null); };
+  });
+}
 async function endTurn(){
   if(!B||B.busy||B.over) return;
   B.busy=true; B.sel=null; B.selAb=null;
@@ -1436,7 +1447,9 @@ async function endTurn(){
   if(fRule()==="aovivo"&&B.aud===0){ foes().forEach(e=>e.st.str+=1); toast("Ao vivo: a barra de Audiência estava vazia e os inimigos ganharam 1 de Força.",2500); }
   // lutas longas demais: a plateia se entedia e os inimigos ficam mais fortes (evita empates eternos)
   if(B.turn>=15){ foes().forEach(e=>e.st.str+=2); if(B.turn===15) sys("A plateia está <b>entediada</b>. A partir de agora, todo inimigo ganha +2 de Força por turno. Termine logo com isso."); }
-  B.discard.push(...B.hand); B.hand=[];
+  let keep=null;
+  if(fanOn("contrarregra")){ const ok=B.hand.filter(c=>CARDS[c.id].type!=="cur"); if(ok.length){ keep=await pickKeep(ok); if(keep) fanPing("contrarregra"); } }
+  B.discard.push(...B.hand.filter(c=>c!==keep)); B.hand=keep?[keep]:[];
   renderCombat();
   const b0=B;
   // queimaduras
