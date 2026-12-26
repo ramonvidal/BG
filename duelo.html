@@ -72,6 +72,7 @@ h1,h2,h3{margin:0} .sub{color:var(--mut);font-size:13px;line-height:1.4} .en{col
 .msg{display:flex;gap:8px;align-items:center;padding:6px 10px;background:#150f22;min-height:66px;font-size:13.5px;line-height:1.3}
 .mt{flex:1;min-width:0;max-height:92px;overflow:auto}.mt small{color:#cfc6e6;font-size:12.5px}.no,.mt small.no{color:#ff9aa8}
 .mb{display:flex;flex-direction:column;gap:5px;flex:none}
+.mr{display:flex;gap:5px}.mr .ab:first-child{flex:1}.mr .ab{padding-inline:11px}
 .ab{background:#3b2f5c;border-radius:10px;padding:9px 13px;font-weight:800;font-size:13.5px;min-height:38px}
 .pri{background:var(--acc)!important;color:#1b1226}
 button:disabled{opacity:.38;cursor:default}
@@ -861,9 +862,9 @@ function msgHTML(G){ const w=(t,b)=>`<div class="mt">${t}</div><div class="mb">$
   if(S.tg) return w(`Escolha ${S.tg.specs[S.tg.T.length].good?"a sua criatura":"o alvo"} de <b>${CARDS[S.tg.id].n}</b>. ${pips(S.tg.tx)}`,btn("ctg","Cancelar"));
   if(S.mode==="target") return w(`Escolha o alvo. ${S.opt.txt}`);
   if(S.sel){ const c=S.sel.h?G.P[0].hand.find(x=>x.uid===S.sel.h):byUid(G,S.sel.u); if(c){ const d=CARDS[c.id], tx=rulesText(c.id).map(pips).join(" "); let b="",no="";
-      if(S.sel.h){ no=S.mode==="prio"?whyNot(G,0,c):"Espere a sua vez de agir."; b=btn("play","Jogar","pri",!!no); }
+      if(S.sel.h){ no=S.mode==="prio"?whyNot(G,0,c):"Espere a sua vez de agir."; b=no?"":btn("play","Jogar","pri"); }
       else (d.act||[]).forEach((a,i)=>{ if(c.ctl!==0) return; const n=S.mode==="prio"?whyNotAct(G,0,c,a):"Espere a sua vez de agir."; if(n) no=n; b+=btn("act"+i,a.eq?"Equipar":"Ativar","pri",!!n); });
-      return w(`<b>${d.n}</b> ${costHTML(d.cost,14)}${d.t==="cr"?` <b>${S.sel.u&&isCr(c)?pw(G,c)+"/"+tf(G,c):d.p+"/"+d.q}</b>`:""}<br><small>${tx||typeName(d)}</small>${no?`<br><small class="no">${no}</small>`:""}`,b+btn("info","Detalhes")); } }
+      return w(`<b>${d.n}</b> ${costHTML(d.cost,14)}${d.t==="cr"?` <b>${S.sel.u&&isCr(c)?pw(G,c)+"/"+tf(G,c):d.p+"/"+d.q}</b>`:""}<br><small>${tx||typeName(d)}</small>${no?`<br><small class="no">${no}</small>`:""}`,b+`<div class="mr">${btn("info","Detalhes")}<button class="ab" data-a="desel" aria-label="Voltar">✕</button></div>`); } }
   if(S.mode==="mull") return w(`Esta é a sua mão inicial, com <b>${S.opt.l} terreno(s)</b>. ${S.opt.l<2||S.opt.l>5?"Está desequilibrada: vale trocar.":"Está boa para jogar."}${S.opt.n?` Ficando, você devolve ${S.opt.n} ao baralho.`:""}`,btn("keep","Ficar",S.opt.l<2||S.opt.l>5?"":"pri")+btn("mull","Trocar",S.opt.l<2||S.opt.l>5?"pri":""));
   if(S.mode==="prio"){ const o=S.opt; if(o.ack) return w(`O rival ${o.top.k==="spell"?"lançou":"usou"} <b>${CARDS[o.top.id].n}</b>.`,btn("pass","OK","pri"));
     if(o.resp) return w(`<b>${CARDS[o.top.id].n}</b> está na pilha. Quer responder antes que resolva?`,btn("pass","Não, resolver","pri"));
@@ -909,7 +910,7 @@ function pickT(t){ const g=S.tg; if(S.mode==="target"&&!g){ if(S.opt.L.some(x=>s
   if(!g.L.some(x=>same(x,t))) return toast("Este não é um alvo válido."); g.T.push(t); if(g.T.length<g.specs.length){ g.L=legal(cur,0,g.specs[g.T.length]); render(); } else { const T=g.T, d=g.done; S.tg=null; d(T); } }
 function playSel(){ const G=cur, c=G.P[0].hand.find(x=>x.uid===S.sel.h); if(!c||S.mode!=="prio") return; const no=whyNot(G,0,c); if(no) return toast(no); const d=CARDS[c.id];
   if(d.t==="land") return answer({t:"land",uid:c.uid}); startT(c.id,d.tg,d.tx||"",T=>answer({t:"cast",uid:c.uid,T})); }
-function onAct(a){ const G=cur; if(a==="tip"){ TIP=null; return render(); } if(a==="ctg"){ S.tg=null; return render(); }
+function onAct(a){ const G=cur; if(a==="tip"){ TIP=null; return render(); } if(a==="ctg"){ S.tg=null; return render(); } if(a==="desel"){ S.sel=null; return render(); }
   if(a==="info"){ const c=S.sel.h?G.P[0].hand.find(x=>x.uid===S.sel.h):byUid(G,S.sel.u); return c&&showCard(c.id,S.sel.u?c:null); }
   if(a==="play") return playSel();
   if(/^act\d/.test(a)){ const c=byUid(G,S.sel.u), i=+a.slice(3), ab=CARDS[c.id].act[i]; return startT(c.id,ab.tg,ab.tx,T=>answer({t:"act",uid:c.uid,i,T})); }
@@ -922,14 +923,14 @@ function onPerm(u){ const G=cur, c=byUid(G,u); if(!c) return; if(S.tg||S.mode===
   if(S.mode==="blk"){ if(c.ctl===0&&isCr(c)){ if(S.blk.has(u)){ S.blk.delete(u); S.bsel=null; return render(); } if(!canBlockAny(G,c)) return toast(whyNotBlock(G,c,S.opt.atk[0])); if(S.opt.atk.length===1){ const no=whyNotBlock(G,c,S.opt.atk[0]); if(no) return toast(no); S.blk.set(u,S.opt.atk[0].uid); } else S.bsel=S.bsel===u?null:u; return render(); }
     if(c.atk&&S.bsel){ const no=whyNotBlock(G,byUid(G,S.bsel),c); if(no) return toast(no); S.blk.set(S.bsel,u); S.bsel=null; return render(); } }
   if(S.mode==="atk"||S.mode==="blk") return showCard(c.id,c);
-  if(S.sel&&S.sel.u===u) return showCard(c.id,c); S.sel={u}; render(); }
-function onHand(u){ const c=cur.P[0].hand.find(x=>x.uid===u); if(!c) return; if(S.tg) S.tg=null; if(S.mode==="target") return toast("Escolha o alvo primeiro."); if(S.sel&&S.sel.h===u){ if(S.mode==="prio"&&!whyNot(cur,0,c)) return playSel(); return showCard(c.id); } S.sel={h:u}; render(); }
+  if(S.sel&&S.sel.u===u) S.sel=null; else S.sel={u}; render(); }
+function onHand(u){ const c=cur.P[0].hand.find(x=>x.uid===u); if(!c) return; if(S.tg) S.tg=null; if(S.mode==="target") return toast("Escolha o alvo primeiro."); if(S.sel&&S.sel.h===u){ if(S.mode==="prio"&&!whyNot(cur,0,c)) return playSel(); S.sel=null; return render(); } S.sel={h:u}; render(); }
 let lpH=0, lpDone=false;
 document.addEventListener("pointerdown",e=>{ lpDone=false; const b=e.target.closest("[data-u],[data-h],[data-s],[data-id]"); if(!b) return; const x=e.clientX,y=e.clientY; clearTimeout(lpH); lpH=setTimeout(()=>{ lpDone=true; info(b); },430); const mv=v=>{ if(Math.hypot(v.clientX-x,v.clientY-y)>9) end(); }, end=()=>{ clearTimeout(lpH); removeEventListener("pointermove",mv); removeEventListener("pointerup",end); removeEventListener("pointercancel",end); }; addEventListener("pointermove",mv); addEventListener("pointerup",end); addEventListener("pointercancel",end); });
 document.addEventListener("contextmenu",e=>{ if(e.target.closest("button")) e.preventDefault(); });
 function info(b){ const D=b.dataset; if(D.id) return showCard(D.id); if(!cur) return; if(D.u){ const c=byUid(cur,+D.u); if(c) showCard(c.id,c); } if(D.h){ const c=cur.P[0].hand.find(x=>x.uid===+D.h); if(c) showCard(c.id); } if(D.s){ const s=cur.stack.find(x=>x.uid===+D.s); if(s) showCard(s.id); } }
 document.addEventListener("click",e=>{ if(lpDone){ lpDone=false; e.preventDefault(); e.stopPropagation(); return; } if(e.target.id==="ov"&&!$("ovc").querySelector("#chK,.noclose")) return closeOv();
-  const b=e.target.closest("button"); if(!b||b.disabled) return; const D=b.dataset;
+  const b=e.target.closest("button"); if(!b){ if(cur&&S.sel&&e.target.closest(".fld,.hand")){ S.sel=null; render(); } return; } if(b.disabled) return; const D=b.dataset;
   if(D.x) return X[D.x](D.v); if(D.id&&!D.go) return showCard(D.id); if(!cur) return;
   if(D.a) return onAct(D.a); if(D.gy) return showGy(+D.gy); if(D.u) return onPerm(+D.u); if(D.h) return onHand(+D.h);
   if(D.pl){ if(S.tg||S.mode==="target") return pickT(legalNow().find(t=>t.pl===+D.pl)||{pl:-1}); return; }
