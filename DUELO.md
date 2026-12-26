@@ -34,6 +34,10 @@ Fases completas do turno, pilha e prioridade, ações baseadas no estado, habili
 
 Tudo está em `duelo.html`. `CARDS` define as cartas e `DECKS` os baralhos. Cada carta tem `cost` (ex.: `"2W"`), `tg` (alvos), `fx` (efeito) e `ai` (como a IA usa). O texto das cartas é montado por `rulesText`. O motor (de `newGame` a `playGame`) não depende da tela, então dá para simular partidas entre IAs no Node.
 
+## Arte 8 bits
+
+Desenhada no próprio código, sem arquivos de imagem. Em `SPR` (criaturas) e `ICP` (mágicas e artefatos), cada desenho é uma grade de 16x16 letras, uma por cor da paleta `PX`; linhas com 8 letras são espelhadas. `a`, `b` e `c` são a cor da carta (normal, escura e clara), e o contorno é automático. `SCN` tem os cenários (80x52) e `SYM` os símbolos (9x9). Mostre os desenhos em múltiplos de 18 px para os pixels ficarem iguais.
+
 ## Balanceamento
 
 Todos contra todos, 1.440 partidas entre IAs no nível Normal: vitórias por baralho entre 38% e 64%, 19 turnos em média, quem começa vence 54%. O nível Normal vence o Aprendiz em 71% das partidas com o mesmo baralho. Os extremos são Coisas do Ralo (64%) e Fauna do Esgoto (63%) contra Esquadrilha Aérea (38%) e Sinal Pirata (40%): a IA joga pior com baralhos azuis, que dependem de esperar.
