@@ -441,12 +441,15 @@ const CARDS={
  overclock:{n:"Overclock",cls:"H",type:"skl",rar:"u",cost:0,art:"bolt",txt:u=>`Ganhe <b>${u?3:2}</b> de energia. Um Spam vai para o seu descarte.`,play:u=>{B.energy+=u?3:2;B.discard.push({id:"spam",up:false,uid:++uid})}},
  ctrlz:{n:"Ctrl+Z",cls:"H",type:"skl",rar:"c",cost:1,art:"cards",txt:u=>`Compre <b>${u?3:2}</b> cartas. A carta mais cara da sua mão custa 1 a menos neste turno.`,play:u=>{drawN(u?3:2);const c=B.hand.filter(x=>costOf(x)>0).sort((a,b)=>costOf(b)-costOf(a))[0];if(c)c.tax=(c.tax||0)-1}},
  ddos:{n:"DDoS",cls:"H",type:"atk",rar:"c",cost:1,art:"spark",txt:u=>`Cause <b>${u?3:2}</b> de dano a inimigos aleatórios, 4 vezes.`,play:u=>{for(let i=0;i<4;i++){const f=foes();if(f.length)hit(pick(f),u?3:2)}}},
- backdoor:{n:"Backdoor",cls:"H",type:"atk",rar:"u",cost:1,tgt:"one",art:"door",txt:u=>`Cause dano igual a <b>${u?3:2}×</b> o Vírus do alvo.`,play:(u,t)=>hit(t,t.st.virus*(u?3:2))},
+ backdoor:{n:"Backdoor",cls:"H",type:"atk",rar:"u",cost:1,tgt:"one",art:"door",txt:u=>`Cause dano igual a <b>${u?3:2}×</b> o Vírus do alvo. O alvo perde metade do Vírus.`,play:(u,t)=>{hit(t,t.st.virus*(u?3:2));t.st.virus=Math.floor(t.st.virus/2)}},
  botnet:{n:"Botnet",cls:"H",type:"pow",rar:"r",cost:u=>u?1:2,art:"cards",txt:u=>`Poder: no começo de cada turno, aplique 1 de Vírus a todos os inimigos.`,play:u=>{B.pw.botnet++}},
  limpacache:{n:"Limpar Cache",cls:"H",type:"skl",rar:"c",cost:1,art:"shield",txt:u=>`Exaure todos os Spams da sua mão. Ganhe <b>${u?9:6}</b> de escudo + 3 por Spam removido.`,play:u=>{const sp=B.hand.filter(c=>c.id==="spam");B.hand=B.hand.filter(c=>c.id!=="spam");B.exhaust.push(...sp);gainBlock((u?9:6)+3*sp.length)}},
  bruta:{n:"Força Bruta",cls:"H",type:"atk",rar:"c",cost:2,tgt:"one",art:"fist",txt:u=>`Cause <b>${u?17:13}</b> de dano.`,play:(u,t)=>hit(t,u?17:13)},
  antivirus:{n:"Antivírus Pirata",cls:"H",type:"skl",rar:"u",cost:1,art:"shield",txt:u=>`Ganhe <b>${u?16:12}</b> de escudo. Compre 1 carta.`,play:u=>{gainBlock(u?16:12);drawN(1)}},
  honeypot:{n:"Honeypot",cls:"H",type:"skl",rar:"c",cost:1,art:"box",txt:u=>`Ganhe <b>${u?11:8}</b> de escudo. Até o seu próximo turno, quem te atacar recebe <b>${u?3:2}</b> de Vírus.`,play:u=>{gainBlock(u?11:8);B.honey+=u?3:2}},
+ proxy:{n:"Proxy Reverso",cls:"H",type:"pow",rar:"u",cost:1,art:"shield",txt:u=>`Poder: sempre que o Vírus causar dano a um inimigo, ganhe <b>${u?3:2}</b> de escudo.`,play:u=>{B.pw.proxy+=u?3:2}},
+ keylogger:{n:"Keylogger",cls:"H",type:"skl",rar:"c",cost:1,tgt:"one",art:"eye",txt:u=>`Aplique <b>${u?4:3}</b> de Vírus e <b>${u?3:2}</b> de Fraco ao alvo.`,play:(u,t)=>{virus(t,u?4:3);applyEn(t,"weak",u?3:2)}},
+ patch:{n:"Patch de Emergência",cls:"H",type:"skl",rar:"c",cost:1,art:"bandage",txt:u=>`Ganhe <b>${u?10:7}</b> de escudo + <b>${u?3:2}</b> por inimigo infectado.`,play:u=>gainBlock((u?10:7)+(u?3:2)*foes().filter(e=>e.st.virus>0).length)},
  zeroday:{n:"Zero-Day",cls:"H",type:"skl",rar:"l",cost:1,art:"joker",ex:()=>true,txt:u=>`Todo inimigo passa a ter o Vírus igual ao <b>maior</b> Vírus em campo${u?" +2":""}. Exaure.`,play:u=>{const m=Math.max(0,...foes().map(e=>e.st.virus))+(u?2:0);foes().forEach(e=>{e.st.virus=Math.max(e.st.virus,m)})}},
  imortal:{n:"Imortal por um Dia",cls:"D",type:"skl",rar:"l",cost:2,art:"heart",ex:()=>true,txt:u=>`Ganhe <b>${u?20:15}</b> de escudo. Até o seu próximo turno, sua vida não cai abaixo de 1. Exaure.`,play:u=>{gainBlock(u?20:15);B.immortal=true}},
 };
@@ -469,7 +472,7 @@ function cardHTML(c,cls=""){
 // cada carta seguida ganha +15% de dano por nível, +2 de escudo, +1 de Queimadura e (Espetáculo) +1 de Audiência.
 // Os naipes jogados também carregam as habilidades especiais da classe.
 const NZ={"*":{n:"Curinga",col:"#9a7ad6",ic:"star"},F:{n:"Força",col:"#e2475d",ic:"sword"},D:{n:"Defesa",col:"#3f8ee8",ic:"shield"},G:{n:"Fogo",col:"#ff8a3d",ic:"flame"},E:{n:"Espetáculo",col:"#ff8de1",ic:"star"}};
-const NZ_OF={assessoria:"D",hater:"D",antivirus:"D",honeypot:"D",live:"E",selfie:"F",cancelamento:"E",unboxing:"E",viralizar:"E",barraco:"F",fasleais:"D",publi:"E",engajamento:"E",trend:"E",lacrar:"E",collab:"D",superstar:"E",
+const NZ_OF={proxy:"G",keylogger:"G",patch:"D",assessoria:"D",hater:"D",antivirus:"D",honeypot:"D",live:"E",selfie:"F",cancelamento:"E",unboxing:"E",viralizar:"E",barraco:"F",fasleais:"D",publi:"E",engajamento:"E",trend:"E",lacrar:"E",collab:"D",superstar:"E",
  injecao:"G",ping:"G",firewall:"D",worm:"G",ransomware:"G",overclock:"F",ctrlz:"E",ddos:"F",backdoor:"G",botnet:"G",limpacache:"D",bruta:"F",zeroday:"G",
  coringa:"*",ensaiorapido:"E",closeup:"E",aquecer:"E",duplicar:"E",corte:"F",
  revide:"D",couraca:"D",ombrada:"F",sequencia:"F",aquecimento:"F",murro:"F",guarda:"D",profissional:"F",
@@ -806,7 +809,7 @@ const CLASSES={
  L:{n:"Brigão",hp:80,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","cabecada"],d:"Força bruta, escudo grosso e pancadas que a plateia adora. Cartas de Força crescem a cada turno.",col:"#e2475d"},
  P:{n:"Pirotécnico",hp:82,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","coquetel"],d:"Queimaduras que se acumulam e explodem, e muito espetáculo para os espectadores. Pouco escudo, muito fogo.",col:"#ff8a3d"},
  I:{n:"Influenciadora",hp:78,deck:["golpe","golpe","golpe","golpe","defender","defender","defender","defender","live","unboxing"],d:"Junta Audiência e depois gasta em golpes enormes, escudos e energia. Fama é força: cada 4 de Audiência dá +1 de dano nos ataques.",col:"#ff8de1",lock:"inf"},
- H:{n:"Hacker",hp:88,deck:["golpe","golpe","golpe","golpe","defender","defender","defender","defender","injecao","ping"],d:"Infecta os inimigos com Vírus, que causa dano toda vez que eles agem e se replica (cresce 1 a cada vez). Todo golpe infecta: cada acerto aplica +1 de Vírus. Mexe no custo e na compra das cartas.",col:"#3fbf9f",lock:"hack"},
+ H:{n:"Hacker",hp:84,deck:["golpe","golpe","golpe","golpe","defender","defender","defender","defender","injecao","ping"],d:"Infecta os inimigos com Vírus, que causa dano toda vez que eles agem e se replica (cresce 1 a cada vez). Todo golpe infecta: cada acerto aplica +1 de Vírus. Mexe no custo e na compra das cartas.",col:"#3fbf9f",lock:"hack"},
  D:{n:"Dublê",hp:92,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","queda"],d:"Se machuca de propósito para ganhar energia, escudo e Força. Quanto pior a situação, mais forte ele fica.",col:"#5ee6a8",lock:"dub"},
 };
 const CLS_IC={L:"sword",P:"flame",D:"user",I:"mic",H:"bolt"};
@@ -837,8 +840,20 @@ const UNLOCKS={
  hack:{n:"Classe: Hacker",cost:190,ic:"bolt",col:"#3fbf9f",d:"Libera a classe do Vírus: dano toda vez que o inimigo age, e o Vírus cresce a cada vez."},
  dub:{n:"Classe: Dublê",cost:220,ic:"user",col:"#5ee6a8",d:"Libera a 3ª classe, que se machuca de propósito para ficar mais forte."},
 };
-let META={fama:0,spent:0,unlocks:[],upg:{},seasonMax:0,runs:0,wins:0,best:null,history:[],maxFloor:0};
-function loadMeta(){ try{ const m=JSON.parse(localStorage.getItem("masmorra_meta")||"null"); if(m) META=Object.assign(META,m); }catch(e){} META.upg=Object.assign({vida:0,cache:0,ensaio:0,agenda:0,camarim:0},META.upg||{}); for(const k in UPG) META.upg[k]=Math.min(META.upg[k],UPG[k].cost.length); }
+// Maestria: 3 níveis por classe, comprados com Fama. Favores: compras avulsas que valem só para a próxima corrida (sempre dá para gastar Fama).
+const MAST_COST=[100,200,350], MAST_N=["Repertório","Talento","Lenda"];
+const TALENT={L:"Comece cada luta com 1 de Força.",P:"Comece cada luta aplicando 2 de Queimadura a todos os inimigos.",I:"Comece cada luta com 4 de Audiência.",H:"Comece cada luta aplicando 2 de Vírus a todos os inimigos.",D:"Cartas e habilidades que tiram a sua vida tiram 1 a menos."};
+const mastD=(cls,l)=>l===1?"Comece cada corrida com 1 carta incomum da classe (sorteada), já melhorada.":l===2?TALENT[cls]:"Comece cada luta com 1 carga de cada naipe que as suas duas habilidades especiais usam.";
+const mast=cls=>(META.mast&&META.mast[cls])||0;
+const FAVORS={
+ cache:{n:"Cachê Adiantado",cost:50,ic:"coin",col:"#ffcc4d",d:"Próxima corrida: +80 de ouro inicial."},
+ pot:{n:"Kit Médico",cost:40,ic:"potion",col:"#ff6b7f",d:"Próxima corrida: começa com 1 poção a mais."},
+ fan:{n:"Fã Contratado",cost:80,ic:"star",col:"#ff8de1",d:"Próxima corrida: começa com 1 Fã incomum que combina com a classe."},
+ rare:{n:"Roteiro Vazado",cost:100,ic:"cards",col:"#8ab4d6",d:"Próxima corrida: começa com 1 carta rara da classe."},
+};
+let META={fama:0,spent:0,unlocks:[],upg:{},mast:{},favors:{},seasonMax:0,runs:0,wins:0,best:null,history:[],maxFloor:0};
+function loadMeta(){ try{ const m=JSON.parse(localStorage.getItem("masmorra_meta")||"null"); if(m) META=Object.assign(META,m); }catch(e){} META.upg=Object.assign({vida:0,cache:0,ensaio:0,agenda:0,camarim:0},META.upg||{}); for(const k in UPG) META.upg[k]=Math.min(META.upg[k],UPG[k].cost.length);
+  META.mast=Object.assign({L:0,P:0,I:0,H:0,D:0},META.mast||{}); META.favors=Object.assign({cache:0,pot:0,fan:0,rare:0},META.favors||{}); }
 function saveMeta(){ try{ localStorage.setItem("masmorra_meta",JSON.stringify(META)); }catch(e){} }
 const unl=k=>META.unlocks.includes(k);
 const famaLeft=()=>META.fama-META.spent;
@@ -879,6 +894,13 @@ function newRun(cls,sponsor,relic,season,startFloor){
   if(sea(3)) for(let i=0;i<2;i++) R.deck.push({id:"spam",up:false,uid:++uid});
   for(let i=0;i<U.agenda;i++){ const c=shuffle(R.deck.filter(c=>!c.up&&c.id!=="spam"))[0]; if(c) c.up=true; }
   if(unl("fanstart")){ const k=pick(Object.keys(FANS).filter(k=>FANS[k].rar==="c"&&fanFits(k,cls))); R.fans.push({id:k,c:0}); }
+  if(mast(cls)>=1){ const p=Object.keys(CARDS).filter(k=>CARDS[k].cls===cls&&CARDS[k].rar==="u"&&!CARDS[k].pk); if(p.length) R.deck.push({id:pick(p),up:true,uid:++uid}); }
+  const FV=META.favors||{}, usedF=[];
+  if(FV.cache){ R.gold+=80; usedF.push("cache"); }
+  if(FV.pot){ const i=R.potions.indexOf(null); if(i>=0) R.potions[i]=pick(Object.keys(POTIONS)); usedF.push("pot"); }
+  if(FV.fan){ const p=Object.keys(FANS).filter(k=>FANS[k].rar==="u"&&fanFits(k,cls)&&!R.fans.some(f=>f.id===k)); if(p.length&&R.fans.length<fanSlots()) R.fans.push({id:pick(p),c:0}); usedF.push("fan"); }
+  if(FV.rare){ const p=Object.keys(CARDS).filter(k=>CARDS[k].cls===cls&&CARDS[k].rar==="r"&&(!CARDS[k].pk||unl("pack1"))); if(p.length) R.deck.push({id:pick(p),up:false,uid:++uid}); usedF.push("rare"); }
+  if(usedF.length){ usedF.forEach(k=>META.favors[k]=0); saveMeta(); }
   const acts=Math.floor((startFloor||0)/3);
   if(acts){ // pacote do elevador: compensa os andares pulados
     R.floor=startFloor; R.gold+=100*acts;
@@ -919,7 +941,7 @@ function genFloorMap1(){
   const lanes=order.map(k=>{ let seq=pick(T[k]).slice();
     if(arena&&k==="mid"){ const i=seq.lastIndexOf("combat"); if(i>0) seq[i]="elite"; } // Voto da plateia: a rota Equilibrada também ganha uma elite
     return seq; });
-  // antes do chefe: sempre uma Zona Segura em todas as rotas (ninguém enfrenta o chefe sem poder descansar)
+  // antes do chefe: as três rotas se encontram numa única Zona Segura (ninguém enfrenta o chefe sem poder descansar)
   const last=["rest","rest","rest"];
   const rows=[];
   for(let r=0;r<ROWS;r++) rows.push([0,1,2].map(l=>({t:r<ROWS-1?lanes[l][r]:last[l],next:[],route:order[l]})));
@@ -929,6 +951,9 @@ function genFloorMap1(){
     for(const [a,b] of [[0,1],[1,2]]) if(Math.random()<(r===0?0.35:0.55)){ if(Math.random()<0.5) rows[r][a].next.push(b); else rows[r][b].next.push(a); }
     for(let l=0;l<3;l++) rows[r][l].next.sort();
   }
+  // a última fileira é uma sala só, no meio: todo caminho chega nela
+  for(let l=0;l<3;l++) rows[ROWS-2][l].next=[1];
+  rows[ROWS-1][0].hide=rows[ROWS-1][2].hide=true;
   return rows;
 }
 function available(){
@@ -1061,12 +1086,23 @@ function showStudio(){
    <h3>Desbloqueios</h3>
    ${Object.keys(UNLOCKS).map(k=>{const U=UNLOCKS[k];const own=unl(k);const can=famaLeft()>=U.cost;
      return `<button class="spcard" data-u="${k}" ${own?"disabled":""} style="${own?"border-color:var(--ok)":""}"><div class="row" style="align-items:center;gap:8px">${ico(U.ic,U.col,22)}<b style="flex:1">${U.n}</b>${own?`<span style="color:var(--ok);font-weight:800">Desbloqueado</span>`:`<span class="price ${can?"":"no"}">${ico("star","#ffcc4d",13)}${U.cost}</span>`}</div><div class="sub" style="margin-top:4px">${U.d}</div></button>`}).join("")}
+   <h3>Maestria das classes</h3><p class="sub" style="margin-top:0">Três níveis por classe: ${MAST_N.map((n,i)=>`${i+1}. ${n} (${MAST_COST[i]})`).join(" · ")}.</p>
+   ${Object.keys(CLASSES).filter(k=>!CLASSES[k].lock||unl(CLASSES[k].lock)).map(k=>{const C=CLASSES[k],l=mast(k),full=l>=3,cost=MAST_COST[l],can=!full&&famaLeft()>=cost;
+     return `<button class="spcard" data-ms="${k}" ${full?"disabled":""} style="border-color:${full?"var(--ok)":C.col}"><div class="row" style="align-items:center;gap:8px">${ico(CLS_IC[k],C.col,22)}<b style="flex:1;color:${C.col}">${C.n} <span class="sub">nível ${l}/3</span></b>${full?`<span style="color:var(--ok);font-weight:800">Lenda</span>`:`<span class="price ${can?"":"no"}">${ico("star","#ffcc4d",13)}${cost}</span>`}</div>
+     <div class="sub" style="margin-top:4px">${[1,2,3].map(i=>`<span style="${i<=l?"color:var(--ok)":i===l+1?"color:#fff":""}">${i<=l?"✓":i===l+1?"→":"·"} <b>${MAST_N[i-1]}:</b> ${mastD(k,i)}</span>`).join("<br>")}</div></button>`}).join("")}
+   <h3>Favores da Produção</h3><p class="sub" style="margin-top:0">Valem só para a próxima corrida e podem ser comprados de novo depois. Bom destino para a Fama que sobrar.</p>
+   ${Object.keys(FAVORS).map(k=>{const F=FAVORS[k],own=META.favors[k],can=!own&&famaLeft()>=F.cost;
+     return `<button class="spcard" data-fv="${k}" ${own?"disabled":""} style="${own?"border-color:var(--ok)":""}"><div class="row" style="align-items:center;gap:8px">${ico(F.ic,F.col,22)}<b style="flex:1">${F.n}</b>${own?`<span style="color:var(--ok);font-weight:800">Reservado</span>`:`<span class="price ${can?"":"no"}">${ico("star","#ffcc4d",13)}${F.cost}</span>`}</div><div class="sub" style="margin-top:4px">${F.d}</div></button>`}).join("")}
    <h3>Temporadas</h3><p class="sub">Vença uma corrida para liberar a Temporada seguinte (até 5). Cada Temporada deixa tudo mais difícil e dá +20% de Fama. ${META.seasonMax?`Liberadas: até a ${Math.min(5,META.seasonMax)}.`:"Nenhuma liberada ainda."}</p>
    <div class="row" style="margin-top:10px"><button class="big pri" id="stX" style="flex:1">Fechar</button></div>`);
   $("ovc").querySelectorAll("[data-ug]").forEach(b=>b.onclick=()=>{ const k=b.dataset.ug,U=UPG[k],l=META.upg[k]; if(l>=U.cost.length) return; if(famaLeft()<U.cost[l]){ toast("Fama insuficiente. Jogue mais corridas!"); return; }
     META.spent+=U.cost[l]; META.upg[k]++; saveMeta(); toast(`${U.n}: nível ${META.upg[k]}!`); showStudio(); if(!R) renderStart(); });
   $("ovc").querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{ const k=b.dataset.u,U=UNLOCKS[k]; if(unl(k)) return; if(famaLeft()<U.cost){ toast("Fama insuficiente. Jogue mais corridas!"); return; }
     META.spent+=U.cost; META.unlocks.push(k); saveMeta(); toast(`${U.n} desbloqueado!`); showStudio(); if(!R) renderStart(); });
+  $("ovc").querySelectorAll("[data-ms]").forEach(b=>b.onclick=()=>{ const k=b.dataset.ms,l=mast(k); if(l>=3) return; if(famaLeft()<MAST_COST[l]){ toast("Fama insuficiente. Jogue mais corridas!"); return; }
+    META.spent+=MAST_COST[l]; META.mast[k]=l+1; saveMeta(); toast(`${CLASSES[k].n}: ${MAST_N[l]}!`); showStudio(); if(!R) renderStart(); });
+  $("ovc").querySelectorAll("[data-fv]").forEach(b=>b.onclick=()=>{ const k=b.dataset.fv,F=FAVORS[k]; if(META.favors[k]) return; if(famaLeft()<F.cost){ toast("Fama insuficiente. Jogue mais corridas!"); return; }
+    META.spent+=F.cost; META.favors[k]=1; saveMeta(); toast(`${F.n} reservado para a próxima corrida.`); showStudio(); if(!R) renderStart(); });
   $("stX").onclick=()=>{ closeOv(); if(!R) renderStart(); else renderHeader(); };
 }
 function showHistory(){
@@ -1102,6 +1138,7 @@ function renderMap(){
   const line=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${w?"#ffcc4d":"#3b2f5c"}" stroke-width="${w?4:2.5}" stroke-dasharray="${w?"":"5 5"}"/>`;
   for(let l=0;l<3;l++) g+=line(X(1),Y(-1),X(l),Y(0),R.path[0]===l);
   for(let r=0;r<ROWS;r++) for(let l=0;l<3;l++){
+    if(R.map[r][l].hide) continue;
     const tg=r<ROWS-1?R.map[r][l].next.map(n=>[r+1,n]):[[ROWS,1]];
     for(const [r2,l2] of tg) g+=line(X(l),Y(r),X(l2),Y(r2),R.path[r]===l&&(r2===ROWS?R.step>=ROWS:R.path[r2]===l2));
   }
@@ -1110,6 +1147,7 @@ function renderMap(){
       <text x="${X(1)+20}" y="${Y(-1)+4}" fill="#a497c2" font-size="11" font-weight="800">ENTRADA</text>`;
   const you=(x,y)=>`<g pointer-events="none"><rect x="${x-21}" y="${y}" width="42" height="15" rx="7.5" fill="#ffcc4d"/><text x="${x}" y="${y+11}" text-anchor="middle" font-size="10" font-weight="900" fill="#2a1700">VOCÊ</text></g>`;
   for(let r=0;r<ROWS;r++) for(let l=0;l<3;l++){
+    if(R.map[r][l].hide) continue;
     const nd=R.map[r][l], rm=ROOM[nd.t], done=R.path[r]===l&&r<R.step, isAv=r===R.step&&av.includes(l), cur=R.step>0&&r===R.step-1&&R.pos===l;
     const past=r<R.step&&!done;
     g+=`<g class="mnode ${isAv?"av":""}" ${isAv?`data-node="${l}"`:""} opacity="${past?0.3:1}">
@@ -1237,7 +1275,7 @@ function startCombat(kind){
   if(fRule()==="greve"&&R.fans.length){ B.fanOff=pick(R.fans).id; toast(`Greve: <b>${FANS[B.fanOff].n}</b> não vai trabalhar nesta luta.`,"stay"); }
   if(fRule()==="nobre") B.st.vuln=1;
   if((R.floorTurns||0)>COLLAPSE) toast("O andar está desabando: inimigos começam com +2 de Força!","stay");
-  B.pw.energia=0; B.pw.furia=0; B.pw.engaj=0; B.pw.star=0; B.pw.botnet=0; B.pw.retain=0; B.pw.keepCombo=0; B.pw.estopim=0; B.pw.inferno=0;
+  B.pw.energia=0; B.pw.furia=0; B.pw.engaj=0; B.pw.star=0; B.pw.botnet=0; B.pw.proxy=0; B.pw.retain=0; B.pw.keepCombo=0; B.pw.estopim=0; B.pw.inferno=0;
   B.thorns=0; B.honey=0; B.bombs=[]; B.nextDouble=false; B.lostTurn=0; B.lastPlayed=null;
   if(has("botas")) B.block=6;
   if(hasSp("seguro")) B.block+=5;
@@ -1246,6 +1284,9 @@ function startCombat(kind){
   if(has("contrato")) B.st.weak=2;
   if(has("oculos")) aud(3,true);
   for(const fo of R.fans){ const F=FANS[fo.id]; if(F.onStart&&fanOn(fo.id)) F.onStart(fo); }
+  const ml=mast(R.cls);
+  if(ml>=2){ const c=R.cls; if(c==="L") gainStr(1); else if(c==="P") foes().forEach(e=>burn(e,2)); else if(c==="I") aud(4,true); else if(c==="H") foes().forEach(e=>virus(e,2)); }
+  if(ml>=3){ const zs=new Set(); (ABIL[R.cls]||[]).forEach(a=>Object.keys(a.cost).forEach(k=>zs.add(k))); zs.forEach(k=>B.charge[k]++); }
   renderHeader();
   if(kind==="b") sys(`E agora, o momento que vocês esperavam: <b>${B.enemies[0].d.n}</b>! Façam suas apostas.`);
   startTurn(true);
@@ -1282,6 +1323,7 @@ function cheatDeath(){
   if(R.hp<=0&&B&&!B.over&&fanOn("dubledodu")&&!B.fanFlags.cheat){ R.hp=1; B.fanFlags.cheat=1; fanPing("dubledodu"); toast("<b>Dublê do Dublê</b> entrou na frente do golpe! Você ficou com 1 de vida.","stay"); }
 }
 function loseHp(n){
+  if(R.cls==="D"&&mast("D")>=2&&B&&!B.over&&!B.busy) n=Math.max(0,n-1); // talento do Dublê
   if(B&&!B.over&&!B.busy) B.lostTurn+=n;
   R.hp-=n; if(B&&B.immortal&&R.hp<1) R.hp=1; cheatDeath();
   if(B&&!B.over&&!B.busy&&B.pw.furia&&n>0) gainStr(B.pw.furia);
@@ -1427,7 +1469,7 @@ async function endTurn(){
   if(!foes().length){ winCombat(); return; }
   for(const e of foes()){
     e.block=0;
-    if(e.st.virus>0){ damageEnemy(e,e.st.virus,false); floatNum(e,`vírus -${e.st.virus}`,"#5ee6a8"); e.st.virus++; /* o vírus se replica */ if(e.hp<=0){ renderCombat(); await sleep(250); if(B!==b0) return; continue; } }
+    if(e.st.virus>0){ damageEnemy(e,e.st.virus,false); floatNum(e,`vírus -${e.st.virus}`,"#5ee6a8"); if(B.pw.proxy) gainBlock(B.pw.proxy); e.st.virus++; /* o vírus se replica */ if(e.hp<=0){ renderCombat(); await sleep(250); if(B!==b0) return; continue; } }
     if(e.stun>0){ e.stun--; floatNum(e,"ATORDOADO","#ffcc4d"); renderCombat(); await sleep(350); if(B!==b0) return; continue; }
     if(hasAff(e,"furioso")) e.st.str+=1;
     if(hasAff(e,"regenerante")) e.hp=Math.min(e.max,e.hp+Math.ceil(e.max*0.04));
@@ -1520,7 +1562,7 @@ function renderCombat(){
   $("pbar").onclick=ev=>{ const t=ev.target.closest("[data-st],.orb"); if(!t) return; toast(STINFO[t.dataset.st||"energy"],"info"); };
   $("pbar").innerHTML=`<div class="orb" title="Energia">${B.energy}</div><div class="pinfo">
      <div class="bar ${B.block?"blk":""}"><i style="width:${R.hp/R.maxHp*100}%;background:linear-gradient(#5ee6a8,#1f9a63)"></i><span>${R.hp}/${R.maxHp}${B.block?` · escudo ${B.block}`:""}</span></div>
-     <div class="sts" style="justify-content:flex-start">${stsHTML(B.st,0)}${B.pw.academia?`<span class="st">Academia</span>`:""}${B.pw.show?`<span class="st">Show</span>`:""}${B.pw.energia?`<span class="st">+${B.pw.energia} energia</span>`:""}${B.pw.furia?`<span class="st">Fúria</span>`:""}${B.pw.retain?`<span class="st">Couraça</span>`:""}${B.pw.keepCombo?`<span class="st">Combo fixo</span>`:""}${B.pw.estopim?`<span class="st">Estopim ${B.pw.estopim}</span>`:""}${B.pw.inferno?`<span class="st">Inferno</span>`:""}${B.pw.engaj?`<span class="st">Engajamento</span>`:""}${B.pw.star?`<span class="st">Superestrela</span>`:""}${B.pw.botnet?`<span class="st">Botnet</span>`:""}${B.thorns?`<span class="st" style="color:#ff9aa8">Revide ${B.thorns}</span>`:""}${B.nextDouble?`<span class="st" style="color:var(--acc)">Próximo ataque ×2</span>`:""}${B.bombs.length?`<span class="st" style="color:#ff8a3d">Bomba em ${Math.min(...B.bombs.map(b=>b.in))}</span>`:""}${B.immortal?`<span class="st" style="color:var(--ok)">Imortal</span>`:""}</div>
+     <div class="sts" style="justify-content:flex-start">${stsHTML(B.st,0)}${B.pw.academia?`<span class="st">Academia</span>`:""}${B.pw.show?`<span class="st">Show</span>`:""}${B.pw.energia?`<span class="st">+${B.pw.energia} energia</span>`:""}${B.pw.furia?`<span class="st">Fúria</span>`:""}${B.pw.retain?`<span class="st">Couraça</span>`:""}${B.pw.keepCombo?`<span class="st">Combo fixo</span>`:""}${B.pw.estopim?`<span class="st">Estopim ${B.pw.estopim}</span>`:""}${B.pw.inferno?`<span class="st">Inferno</span>`:""}${B.pw.engaj?`<span class="st">Engajamento</span>`:""}${B.pw.star?`<span class="st">Superestrela</span>`:""}${B.pw.botnet?`<span class="st">Botnet</span>`:""}${B.pw.proxy?`<span class="st">Proxy</span>`:""}${B.thorns?`<span class="st" style="color:#ff9aa8">Revide ${B.thorns}</span>`:""}${B.nextDouble?`<span class="st" style="color:var(--acc)">Próximo ataque ×2</span>`:""}${B.bombs.length?`<span class="st" style="color:#ff8a3d">Bomba em ${Math.min(...B.bombs.map(b=>b.in))}</span>`:""}${B.immortal?`<span class="st" style="color:var(--ok)">Imortal</span>`:""}</div>
      <div class="aud">${ico("mic","#ff8de1",13)}AUDIÊNCIA<div class="ticks">${(()=>{const fill=R.cls==="I"?Math.max(0,th-((B.nextGift||th)-B.aud)):B.aud;return Array.from({length:th},(_,i)=>`<i class="${i<fill?"on":""}"></i>`).join("")})()}</div>${R.cls==="I"?`${B.aud} · presente em ${B.nextGift||th}${Math.floor(B.aud/4)?` · +${Math.floor(B.aud/4)} dano`:""}`:`${B.aud}/${th}`}</div>
      ${spS?`<div class="spreq" style="color:${spS.ok()?"var(--ok)":"var(--mut)"}">${ico(spS.ic,spS.col,11)} ${spS.n}: ${spS.prog()} ${spS.ok()?"✓":""}</div>`:""}</div>`;
   // combo e habilidades
@@ -1770,7 +1812,7 @@ function endRun(win){
 /* ============ REGRAS ============ */
 function showRules(){
   openOv(`<h2>Como jogar</h2>
-  <p>Desça <b>12 andares</b>, divididos em 4 atos. Cada andar tem um tema, uma <b>regra especial</b> (toque nela no mapa) e um <b>chefe</b>. O mapa tem 3 rotas: <b style="color:#ff5d73">Arriscada</b> (2 lutas e 1 elite: mais cartas, ouro e equipamento, mas custa vida), <b style="color:#ffcc4d">Equilibrada</b> (2 lutas e 1 parada) e <b style="color:#5ee6a8">Tranquila</b> (1 luta e 2 paradas: poupa vida, mas o baralho cresce menos). As rotas se cruzam em alguns pontos, então dá para mudar de plano. Todo caminho tem pelo menos 1 luta, e a última fileira é sempre uma Zona Segura. A cada fim de ato (andares 3, 6 e 9) você se cura por completo e ganha um Fã. Os inimigos ficam mais fortes a cada andar.</p>
+  <p>Desça <b>12 andares</b>, divididos em 4 atos. Cada andar tem um tema, uma <b>regra especial</b> (toque nela no mapa) e um <b>chefe</b>. O mapa tem 3 rotas: <b style="color:#ff5d73">Arriscada</b> (2 lutas e 1 elite: mais cartas, ouro e equipamento, mas custa vida), <b style="color:#ffcc4d">Equilibrada</b> (2 lutas e 1 parada) e <b style="color:#5ee6a8">Tranquila</b> (1 luta e 2 paradas: poupa vida, mas o baralho cresce menos). As rotas se cruzam em alguns pontos, então dá para mudar de plano. Todo caminho tem pelo menos 1 luta, e as três rotas terminam juntas numa única Zona Segura antes do chefe. A cada fim de ato (andares 3, 6 e 9) você se cura por completo e ganha um Fã. Os inimigos ficam mais fortes a cada andar.</p>
   <h3>Desabamento e tédio</h3><p>Uma luta que passa de 15 turnos entedia a plateia: todo inimigo ganha +2 de Força por turno. Além disso, cada andar aguenta ${COLLAPSE} turnos de luta. Passou disso, ele começa a desabar: todo inimigo começa as lutas com +2 de Força. Vencer rápido importa.</p>
   <h3>Naipes e combos</h3><p>Toda carta tem um naipe: ${ico("sword","#e2475d",13)} Força, ${ico("shield","#3f8ee8",13)} Defesa, ${ico("flame","#ff8a3d",13)} Fogo ou ${ico("star","#ff8de1",13)} Espetáculo (aparece no rodapé da carta). Jogar cartas do <b>mesmo naipe em sequência</b> forma um <b>combo</b>: cada carta seguida ganha +15% de dano por nível, +2 de escudo, +1 de Queimadura e, se for Espetáculo, +1 de Audiência. Trocar de naipe zera o combo. O bônus para de crescer no nível 6. A carta <b>Coringa de Cena</b> conta como qualquer naipe e continua o combo atual.</p>
   <h3>Habilidades especiais</h3><p>Cada classe tem 2 habilidades, que aparecem acima da mão. Elas se <b>carregam com os naipes</b> das cartas que você joga e, quando ficam verdes, podem ser usadas sem gastar energia.</p>

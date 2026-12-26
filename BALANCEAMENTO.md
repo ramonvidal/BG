@@ -144,3 +144,46 @@ Resultado do bot (perfil "pack"):
 | Dublê | 10% (30) |
 | Influenciadora | 20% (40) |
 | Hacker | 8% (40, depois do ajuste) |
+
+## Rodada 8: robô novo, cartas da Hacker, mapa e Estúdio
+
+**Robô novo (`tests/bot.js`).** O robô antigo ficava fora do repositório e se perdeu. O novo está no repositório. Ele escolhe cada jogada simulando todas as cartas e habilidades possíveis e medindo o resultado. Uso: `node tests/bot.js 60 LPDIH pack`.
+
+Ele joga de outro jeito, então os números não se comparam com as rodadas anteriores:
+- Aproveita muito melhor o Vírus.
+- Joga pior com Queimadura e Força.
+
+Na primeira medição, a Hacker era a classe **mais forte** (23–28% de vitórias), e não a mais fraca.
+
+**Hacker (mudanças nas cartas, vida de volta para 84):**
+- Backdoor: continua causando 2× o Vírus do alvo (3× melhorada), mas agora o alvo perde metade do Vírus. Antes, Botnet + Ransomware + Backdoor formavam um motor sem custo.
+- Três cartas novas:
+  - **Keylogger:** 3 de Vírus e 2 de Fraco.
+  - **Patch de Emergência:** 7 de escudo, +2 por inimigo infectado.
+  - **Proxy Reverso:** poder; +2 de escudo sempre que o Vírus causa dano.
+- Na primeira versão, o escudo do Proxy era proporcional ao Vírus, e a Hacker venceu 45% das corridas. Agora o valor é fixo.
+
+**Mapa:** a última fileira virou uma única Zona Segura no meio, onde as três rotas se encontram.
+
+**Estúdio:** a Fama tem novos usos.
+- **Maestria** por classe, em 3 níveis (100, 200 e 350):
+  1. Carta incomum melhorada no início da corrida.
+  2. Talento da classe.
+  3. Cargas de habilidade no início de cada luta.
+- **Favores da Produção:** compras avulsas que valem só para a próxima corrida e podem ser compradas de novo:
+  - Cachê Adiantado (50)
+  - Kit Médico (40)
+  - Fã Contratado (80)
+  - Roteiro Vazado (100)
+
+Resultado do robô novo (perfil "pack", 60 corridas por classe, sem Maestria):
+
+| Classe | Vitórias | Andar médio |
+|---|---|---|
+| Brigão | 2% | 8.2 |
+| Pirotécnico | 0% | 7.3 |
+| Dublê | 5% | 9.0 |
+| Influenciadora | 10% | 8.5 |
+| Hacker | 15% | 9.7 |
+
+Pirotécnico e Brigão ficaram baixos neste robô, mas estavam entre 13% e 20% no antigo. É provável que parte disso venha do jeito do robô novo jogar.
