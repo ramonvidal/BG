@@ -89,6 +89,7 @@ function inPage() {
         const h = ($('ovc').querySelector('h2') || {}).textContent || '';
         const gifts = qa('#ovc [data-g]');
         if (gifts.length) { const want = hp() < 0.5 ? 'Cure' : 'Força'; click(gifts.find(b => b.textContent.includes(want)) || gifts[0]); continue; }
+        const kp = qa('#ovc [data-kp]'); if (kp.length) { click(kp[Math.floor(Math.random() * kp.length)]); continue; }
         const rp = qa('#ovc [data-rp]'); if (rp.length) { click(rp[Math.floor(Math.random() * rp.length)]); continue; }
         const ks = qa('#ovc [data-k]');
         if (ks.length) {
@@ -112,7 +113,7 @@ function inPage() {
           else { const i = R.potions.indexOf('cura'); R.potions[i] = null; heal(Math.ceil(R.maxHp * 0.25)); }
           continue;
         }
-        await endTurn(); continue;
+        endTurn(); continue; // sem await: o fim do turno pode abrir escolhas (ex.: Contrarregra), que o laço responde
       }
       if (fightStart && (!B || B.over)) { stats.fights.push({ ...fightStart, lost: fightStart.hp - R.hp }); fightStart = null; }
       if ($('mapsvg')) {
@@ -154,7 +155,8 @@ function inPage() {
   };
 }
 
-(async () => {
+module.exports = { inPage };
+if (require.main === module) (async () => {
   const b = await chromium.launch();
   const out = {}; const errs = [];
   for (const cls of CLS) {
