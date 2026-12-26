@@ -2,7 +2,7 @@
 
 Protótipos para celular, cada um num único arquivo HTML, sem dependências:
 
-- `masmorra.html`: **Masmorra Ao Vivo**, roguelike de construção de baralho (solo)
+- `masmorra.html`: **Masmorra Ao Vivo**, roguelike de construção de baralho (solo). Arte 8 bits desenhada em código; como editar os desenhos: `DUELO.md`
 - `duelo.html`: **Masmorra: Duelo**, jogo de cartas com as regras de Magic: The Gathering, para aprender jogando (contra a IA). Detalhes em `DUELO.md`
 - `evacuacao.html`: **Protocolo: Evacuação**, cooperativo (1–4 pessoas)
 - `perimetro.html`: **Perímetro**, peças hexagonais (solo, 2–4 pessoas ou contra a IA)
