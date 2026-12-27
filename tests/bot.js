@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 const path = require('path');
 const RUNS = +(process.argv[2] || 20), CLS = (process.argv[3] || 'LPDIH').split(''), PROF = process.argv[4] || 'pack';
 const PAR = 4; // páginas em paralelo
-const URL = 'file://' + path.resolve(__dirname, '..', 'masmorra.html');
+const URL = 'file://' + (process.env.MASMORRA ? path.resolve(process.env.MASMORRA) : path.resolve(__dirname, '..', 'masmorra.html'));
 
 const META = {
   base: { unlocks: ['inf', 'hack', 'dub'], upg: {} },
@@ -30,7 +30,7 @@ function inPage() {
     // ---- avaliação do estado de combate ----
     const keep = new Set(['d', 'intent', 'moves', 'opener']);
     const cl = o => { if (o === null || typeof o !== 'object') return o; if (Array.isArray(o)) return o.map(cl); const r = {}; for (const k in o) r[k] = keep.has(k) ? o[k] : cl(o[k]); return r; };
-    const incoming = () => { let t = 0; for (const e of foes()) { if (e.stun > 0) continue; const m = e.intent; if (!m || !m.v) continue; let n = Math.round(m.v * dmgScale(e)) + e.st.str; if (e.st.weak > 0) n = Math.floor(n * 0.75); if (B.st.vuln > 0) n = Math.floor(n * 1.5); t += Math.max(0, n) * (m.x || 1); } return t; };
+    const incoming = () => { let t = 0; for (const e of foes()) { if (e.stun > 0) continue; const m = e.intent; if (!m || !m.v) continue; let n = Math.round(m.v * dmgScale(e)) + e.st.str; if (e.st.weak > 0) n = Math.floor(n * 0.75); if (R.cls === 'P' && (B.pw.inferno ? e.st.burn : e.st.burn - 1) >= 12) n = Math.floor(n * 0.8); if (B.st.vuln > 0) n = Math.floor(n * 1.5); t += Math.max(0, n) * (m.x || 1); } return t; };
     const value = () => {
       if (R.hp <= 0) return -1e6;
       const f = foes(); if (!f.length) return 1e5 + R.hp * 10;

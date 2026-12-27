@@ -418,7 +418,7 @@ const CARDS={
  duplo:{n:"Soco Duplo",cls:"L",type:"atk",rar:"c",cost:1,tgt:"one",art:"sword",txt:u=>`Cause <b>${u?7:5}</b> de dano 2 vezes.`,play:(u,t)=>{hit(t,u?7:5);hit(t,u?7:5)}},
  cadeira:{n:"Cadeirada",cls:"L",type:"atk",rar:"c",cost:2,tgt:"one",art:"sword",txt:u=>`Cause <b>${u?18:14}</b> de dano. +1 Audiência.`,play:(u,t)=>{hit(t,u?18:14);aud(1)}},
  inflar:{n:"Flexionar",cls:"L",type:"skl",rar:"u",cost:1,art:"up",txt:u=>`Ganhe <b>${u?3:2}</b> de Força.`,play:u=>gainStr(u?3:2)},
- muralha:{n:"Muralha de Músculos",cls:"L",type:"skl",rar:"c",cost:2,art:"shield",txt:u=>`Ganhe <b>${u?16:12}</b> de escudo.`,play:u=>gainBlock(u?16:12)},
+ muralha:{n:"Muralha de Músculos",cls:"L",type:"skl",rar:"c",cost:2,art:"shield",txt:u=>`Ganhe <b>${u?20:15}</b> de escudo.`,play:u=>gainBlock(u?20:15)},
  encarada:{n:"Encarada",cls:"L",type:"skl",rar:"c",cost:0,tgt:"one",art:"eye",txt:u=>`Aplique <b>${u?3:2}</b> Fraco. +1 Audiência.`,play:(u,t)=>{applyEn(t,"weak",u?3:2);aud(1)}},
  academia:{n:"Treino de Academia",cls:"L",type:"pow",rar:"r",cost:u=>u?1:2,art:"up",txt:u=>`Poder: no início de cada turno, ganhe <b>1</b> de Força.`,play:u=>{B.pw.academia++}},
  arremesso:{n:"Arremesso de Corpo",cls:"L",type:"atk",rar:"u",cost:u=>u?0:1,tgt:"one",art:"shield",txt:u=>`Cause dano igual ao seu <b>escudo</b> atual.`,play:(u,t)=>hit(t,B.block)},
@@ -437,25 +437,25 @@ const CARDS={
  profissional:{n:"Lutador Profissional",cls:"L",type:"pow",rar:"l",pk:1,cost:u=>u?2:3,art:"crown",txt:u=>`Poder: seu combo <b>não zera</b> no fim do turno.`,play:u=>{B.pw.keepCombo=1}},
  grito:{n:"Grito de Guerra",cls:"L",type:"skl",rar:"u",cost:0,art:"cards",ex:()=>true,txt:u=>`Compre <b>${u?3:2}</b> cartas. Exaure.`,play:u=>drawN(u?3:2)},
  // Pirotécnico
- coquetel:{n:"Coquetel Incendiário",cls:"P",type:"atk",rar:"s",cost:1,tgt:"one",art:"flame",txt:u=>`Cause <b>${u?7:5}</b> de dano. Aplique <b>${u?7:5}</b> Queimadura.`,play:(u,t)=>{hit(t,u?7:5);burn(t,u?7:5)}},
+ coquetel:{n:"Coquetel Incendiário",cls:"P",type:"atk",rar:"s",cost:1,tgt:"one",art:"flame",txt:u=>`Cause <b>${u?8:6}</b> de dano. Aplique <b>${u?8:6}</b> Queimadura.`,play:(u,t)=>{hit(t,u?8:6);burn(t,u?8:6)}},
  foguete:{n:"Foguete de Garrafa",cls:"P",type:"atk",rar:"c",cost:1,tgt:"one",art:"flame",txt:u=>`Cause <b>${u?8:6}</b> de dano. Aplique <b>${u?3:2}</b> Queimadura.`,play:(u,t)=>{hit(t,u?8:6);burn(t,u?3:2)}},
- fumaca:{n:"Bomba de Fumaça",cls:"P",type:"skl",rar:"c",cost:1,art:"shield",txt:u=>`Ganhe <b>${u?10:7}</b> de escudo. Aplique 1 Fraco a todos.`,play:u=>{gainBlock(u?10:7);foes().forEach(e=>applyEn(e,"weak",1))}},
- molotov:{n:"Molotov Gourmet",cls:"P",type:"skl",rar:"u",cost:2,art:"fire",txt:u=>`Aplique <b>${u?9:6}</b> Queimadura a <b>todos</b>.`,play:u=>foes().forEach(e=>burn(e,u?9:6))},
+ fumaca:{n:"Bomba de Fumaça",cls:"P",type:"skl",rar:"c",cost:1,art:"shield",txt:u=>`Ganhe <b>${u?12:9}</b> de escudo. Aplique 1 Fraco a todos.`,play:u=>{gainBlock(u?12:9);foes().forEach(e=>applyEn(e,"weak",1))}},
+ molotov:{n:"Molotov Gourmet",cls:"P",type:"skl",rar:"u",cost:2,art:"fire",txt:u=>`Aplique <b>${u?11:8}</b> Queimadura a <b>todos</b>.`,play:u=>foes().forEach(e=>burn(e,u?11:8))},
  fogos:{n:"Fogos de Artifício",cls:"P",type:"atk",rar:"c",cost:1,art:"star",txt:u=>`Cause 3 de dano a inimigos aleatórios <b>${u?4:3}</b> vezes. +2 Audiência.`,play:u=>{for(let i=0;i<(u?4:3);i++){const f=foes();if(f.length)hit(pick(f),3)}aud(2)}},
  pavio:{n:"Pavio Curto",cls:"P",type:"skl",rar:"u",cost:0,tgt:"one",art:"fire",ex:u=>!u,txt:u=>`<b>Dobre</b> a Queimadura do alvo.${u?"":" Exaure."}`,play:(u,t)=>{t.st.burn*=2}},
  barril:{n:"Barril Explosivo",cls:"P",type:"atk",rar:"u",cost:2,tgt:"all",art:"fire",txt:u=>`Cause <b>${u?16:12}</b> de dano a <b>todos</b>. Você perde 3 de vida.`,play:u=>{hitAll(u?16:12);loseHp(3)}},
- sucata:{n:"Escudo de Sucata",cls:"P",type:"skl",rar:"c",cost:1,art:"shield",txt:u=>`Ganhe <b>${u?12:9}</b> de escudo.`,play:u=>gainBlock(u?12:9)},
+ sucata:{n:"Escudo de Sucata",cls:"P",type:"skl",rar:"c",cost:1,art:"shield",txt:u=>`Ganhe <b>${u?14:11}</b> de escudo.`,play:u=>gainBlock(u?14:11)},
  chamas:{n:"Lança-chamas Caseiro",cls:"P",type:"atk",rar:"c",cost:2,tgt:"one",art:"fire",txt:u=>`Cause <b>${u?5:4}</b> de dano 3 vezes. Cada acerto aplica 1 Queimadura.`,play:(u,t)=>{for(let i=0;i<3;i++){if(t.hp<=0)break;hit(t,u?5:4);if(t.hp>0)burn(t,1)}}},
  show:{n:"Show Pirotécnico",cls:"P",type:"pow",rar:"r",cost:u=>u?1:2,art:"star",txt:u=>`Poder: sempre que jogar um ataque, aplique <b>1</b> Queimadura a todos.`,play:u=>{B.pw.show++}},
  detona:{n:"Detonação",cls:"P",type:"atk",rar:"r",cost:1,tgt:"one",art:"fire",txt:u=>`Cause dano igual ao <b>dobro</b> da Queimadura do alvo.${u?"":" Remove a Queimadura."}`,play:(u,t)=>{const b=t.st.burn;hit(t,2*b);if(!u)t.st.burn=0}},
  confete:{n:"Granada de Confete",cls:"P",type:"skl",rar:"c",cost:0,art:"star",txt:u=>`+<b>${u?4:3}</b> Audiência. Compre 1 carta.`,play:u=>{aud(u?4:3);drawN(1)}},
  recarga:{n:"Recarga",cls:"P",type:"skl",rar:"u",cost:u=>u?0:1,art:"cards",txt:u=>`Compre <b>3</b> cartas.`,play:u=>drawN(3)},
  // ---- Pirotécnico: bombas e queimadura em massa ----
- faisca:{n:"Faísca",cls:"P",type:"skl",rar:"c",cost:0,tgt:"one",art:"flame",txt:u=>`Aplique <b>${u?4:3}</b> de Queimadura.`,play:(u,t)=>burn(t,u?4:3)},
+ faisca:{n:"Faísca",cls:"P",type:"skl",rar:"c",cost:0,tgt:"one",art:"flame",txt:u=>`Aplique <b>${u?6:4}</b> de Queimadura.`,play:(u,t)=>burn(t,u?6:4)},
  ondas:{n:"Ondas de Calor",cls:"P",type:"skl",rar:"u",pk:1,cost:1,art:"fire",txt:u=>`Todo inimigo que já tem Queimadura recebe mais <b>${u?5:3}</b>.`,play:u=>foes().forEach(e=>{if(e.st.burn>0)burn(e,u?5:3)})},
  estopim:{n:"Estopim",cls:"P",type:"pow",rar:"u",pk:1,cost:1,art:"flame",txt:u=>`Poder: no começo do seu turno, aplique <b>${u?3:2}</b> de Queimadura a um inimigo aleatório.`,play:u=>{B.pw.estopim+=u?3:2}},
  bomba:{n:"Bomba-relógio",cls:"P",type:"skl",rar:"u",pk:1,cost:1,art:"skull",txt:u=>`Daqui a 2 turnos, no começo do seu turno, causa <b>${u?28:20}</b> de dano a todos os inimigos.`,play:u=>B.bombs.push({in:2,d:u?28:20})},
- termico:{n:"Escudo Térmico",cls:"P",type:"skl",rar:"c",cost:1,art:"shield",txt:u=>`Ganhe escudo igual à Queimadura total dos inimigos (mín. 5, máx. ${u?30:20}).`,play:u=>gainBlock(Math.max(5,Math.min(u?30:20,foes().reduce((t,e)=>t+e.st.burn,0))))},
+ termico:{n:"Escudo Térmico",cls:"P",type:"skl",rar:"c",cost:1,art:"shield",txt:u=>`Ganhe escudo igual à Queimadura total dos inimigos (mín. ${u?10:8}, máx. ${u?30:20}).`,play:u=>gainBlock(Math.max(u?10:8,Math.min(u?30:20,foes().reduce((t,e)=>t+e.st.burn,0))))},
  fagulhas:{n:"Chuva de Fagulhas",cls:"P",type:"atk",rar:"c",cost:1,tgt:"all",art:"star",txt:u=>`Cause <b>${u?6:4}</b> de dano a todos e aplique 1 de Queimadura a todos.`,play:u=>{hitAll(u?6:4);foes().forEach(e=>burn(e,1))}},
  combustao:{n:"Combustão Espontânea",cls:"P",type:"skl",rar:"r",pk:1,cost:u=>u?1:2,art:"fire",txt:u=>`Cada inimigo recebe dano igual à própria Queimadura (ela não diminui).`,play:u=>foes().forEach(e=>damageEnemy(e,e.st.burn,false))},
  inferno:{n:"Inferno no Palco",cls:"P",type:"pow",rar:"l",pk:1,cost:u=>u?2:3,art:"fire",txt:u=>`Poder: a Queimadura dos inimigos <b>não diminui</b> mais.`,play:u=>{B.pw.inferno=1}},
@@ -559,10 +559,10 @@ function groupedHTML(list){
 }
 function nzOf(id){ if(NZ_OF[id]) return NZ_OF[id]; const t=CARDS[id].type; return t==="atk"?"F":t==="cur"?null:t==="pow"?"E":"D"; }
 const ABIL={
- L:[{n:"Suplex",cost:{F:5},tgt:"one",d:"Cause 15 de dano e atordoe o alvo: ele perde a próxima ação.",f:t=>{hit(t,15);if(t.hp>0)t.stun=1}},
+ L:[{n:"Suplex",cost:{F:4},tgt:"one",d:"Cause 15 de dano e atordoe o alvo: ele perde a próxima ação.",f:t=>{hit(t,15);if(t.hp>0)t.stun=1}},
     {n:"Pose de Fisiculturista",cost:{D:3,E:2},d:"Ganhe 12 de escudo e 2 de Força.",f:()=>{gainBlock(12);gainStr(2)}}],
- P:[{n:"Grande Final",cost:{G:3},d:"Aplique 8 de Queimadura a todos os inimigos.",f:()=>foes().forEach(e=>burn(e,8))},
-    {n:"Cortina de Fumaça",cost:{D:2,E:1},d:"Ganhe 10 de escudo e aplique 2 de Fraco a todos.",f:()=>{gainBlock(10);foes().forEach(e=>applyEn(e,"weak",2))}}],
+ P:[{n:"Grande Final",cost:{G:3},d:"Aplique 10 de Queimadura a todos os inimigos.",f:()=>foes().forEach(e=>burn(e,10))},
+    {n:"Cortina de Fumaça",cost:{D:2,E:1},d:"Ganhe 15 de escudo e aplique 2 de Fraco a todos.",f:()=>{gainBlock(15);foes().forEach(e=>applyEn(e,"weak",2))}}],
  I:[{n:"Live Bombando",cost:{E:2},d:"Ganhe 4 de Audiência e compre 2 cartas.",f:()=>{aud(4);drawN(2)}},
     {n:"Exposed",cost:{E:2,F:2},tgt:"one",d:"Cause dano igual ao dobro da sua Audiência (mín. 8, máx. 40).",f:t=>hit(t,Math.max(8,Math.min(40,2*B.aud)))}],
  H:[{n:"Exploit",cost:{G:3},d:"Aplique 6 de Vírus a todos os inimigos.",f:()=>foes().forEach(e=>virus(e,6))},
@@ -801,8 +801,8 @@ function showTitleCard(done){
 /* ============ CORRIDA ============ */
 let R=null, B=null, uid=0;
 const CLASSES={
- L:{n:"Brigão",hp:80,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","cabecada"],d:"Força bruta, escudo grosso e pancadas que a plateia adora. Cartas de Força crescem a cada turno.",col:"#e2475d"},
- P:{n:"Pirotécnico",hp:82,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","coquetel"],d:"Queimaduras que se acumulam e explodem, e muito espetáculo para os espectadores. Pouco escudo, muito fogo.",col:"#ff8a3d"},
+ L:{n:"Brigão",hp:80,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","cabecada"],d:"Força bruta, escudo grosso e pancadas que a plateia adora. Sangue quente: todo turno em que você ataca, ganha 1 de Força até o fim da luta.",col:"#e2475d"},
+ P:{n:"Pirotécnico",hp:82,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","coquetel"],d:"Queimaduras que se acumulam e explodem, e muito espetáculo para os espectadores. Todo golpe acende: cada acerto aplica +1 de Queimadura. Inimigos com 12 ou mais de Queimadura causam 20% menos dano.",col:"#ff8a3d"},
  I:{n:"Influenciadora",hp:78,deck:["golpe","golpe","golpe","golpe","defender","defender","defender","defender","live","unboxing"],d:"Junta Audiência e depois gasta em golpes enormes, escudos e energia. Fama é força: cada 4 de Audiência dá +1 de dano nos ataques.",col:"#ff8de1",lock:"inf"},
  H:{n:"Hacker",hp:84,deck:["golpe","golpe","golpe","golpe","defender","defender","defender","defender","injecao","ping"],d:"Infecta os inimigos com Vírus, que causa dano toda vez que eles agem e se replica (cresce 1 a cada vez). Todo golpe infecta: cada acerto aplica +1 de Vírus. Mexe no custo e na compra das cartas.",col:"#3fbf9f",lock:"hack"},
  D:{n:"Dublê",hp:92,deck:["golpe","golpe","golpe","golpe","golpe","defender","defender","defender","defender","queda"],d:"Se machuca de propósito para ganhar energia, escudo e Força. Quanto pior a situação, mais forte ele fica.",col:"#5ee6a8",lock:"dub"},
@@ -1370,6 +1370,7 @@ function hit(e,base){
   if(B.st.weak>0) n*=0.75;
   damageEnemy(e,Math.max(0,Math.floor(n)),true);
   if(R.cls==="H"&&e.hp>0) virus(e,1); // Hacker: todo golpe infecta
+  if(R.cls==="P"&&e.hp>0) burn(e,1); // Pirotécnico: todo golpe acende
 }
 function hitAll(base){ foes().forEach(e=>hit(e,base)); }
 function damageEnemy(e,n,isAtk){
@@ -1411,6 +1412,7 @@ function playCard(uidc,target){
   if(fanOn("obcecado")&&nz==="F"&&!B.fanFlags.obcecado&&d.type!=="pow"&&foes().length){
     B.fanFlags.obcecado=1; B.cb={}; let t2=target; if(needsTarget(c)&&(!t2||t2.hp<=0)) t2=foes()[0]; d.play(c.up,t2); fanPing("obcecado"); }
   if(d.type==="atk"&&B.pw.show) foes().forEach(e=>burn(e,B.pw.show));
+  if(d.type==="atk") B.atkTurn=(B.atkTurn||0)+1;
   if(c.id!=="duplicar") B.lastPlayed={id:c.id,up:c.up,t:target?target.uid:null};
   B.curCard=null; B.lvl=0; B.cb={};
   for(const fo of R.fans){ const F=FANS[fo.id]; if(F.onPlay&&fanOn(fo.id)) F.onPlay(c,lvl,fo); }
@@ -1467,6 +1469,8 @@ function pickKeep(list){
 async function endTurn(){
   if(!B||B.busy||B.over) return;
   B.busy=true; B.sel=null; B.selAb=null;
+  if(R.cls==="L"&&(B.atkTurn||0)>=1){ gainStr(1); } // Brigão: sangue quente
+  B.atkTurn=0;
   B.hand.forEach(c=>c.tax=0); if(!B.pw.keepCombo) B.combo={nz:null,n:0};
   R.floorTurns=(R.floorTurns||0)+1;
   if(fRule()==="aovivo"&&B.aud===0){ foes().forEach(e=>e.st.str+=1); toast("Ao vivo: a barra de Audiência estava vazia e os inimigos ganharam 1 de Força.",2500); }
@@ -1491,7 +1495,7 @@ async function endTurn(){
     const m=e.intent, sc=dmgScale(e);
     if(m.b) e.block+=Math.round(m.b*sc);
     if(m.str) e.st.str+=m.str;
-    if(m.v){ for(let k=0;k<(m.x||1);k++){ let n=Math.round(m.v*sc)+e.st.str; if(e.st.weak>0) n=Math.floor(n*0.75); if(B.st.vuln>0) n=Math.floor(n*1.5);
+    if(m.v){ for(let k=0;k<(m.x||1);k++){ let n=Math.round(m.v*sc)+e.st.str; if(e.st.weak>0) n=Math.floor(n*0.75); if(R.cls==="P"&&e.st.burn>=12) n=Math.floor(n*0.8); /* Pirotécnico: quem está em chamas bate mais fraco */ if(B.st.vuln>0) n=Math.floor(n*1.5);
         const ab=Math.min(B.block,n); B.block-=ab; R.hp-=n-ab; if(B.immortal&&R.hp<1) R.hp=1; cheatDeath();
         if(hasAff(e,"vampiro")&&n-ab>0) e.hp=Math.min(e.max,e.hp+Math.floor((n-ab)/2));
         if(n-ab>0&&fRule()==="liquida"&&R.gold>0){ R.gold=Math.max(0,R.gold-3); }
@@ -1515,7 +1519,7 @@ function flashPlayer(n){ const p=$("pbar"); if(!p) return; p.style.background=n>
 function intentHTML(e){
   if(e.stun>0) return `<div class="intent" style="color:#ffcc4d">zZ atordoado</div>`;
   const m=e.intent, sc=dmgScale(e); const parts=[];
-  if(m.v){ let n=Math.round(m.v*sc)+e.st.str; if(e.st.weak>0)n=Math.floor(n*0.75); if(B.st.vuln>0)n=Math.floor(n*1.5); parts.push(`${ico("sword","#ff6b7f",15)}${n}${m.x?"×"+m.x:""}`); }
+  if(m.v){ let n=Math.round(m.v*sc)+e.st.str; if(e.st.weak>0)n=Math.floor(n*0.75); if(R.cls==="P"&&(B.pw.inferno?e.st.burn:e.st.burn-1)>=12)n=Math.floor(n*0.8); if(B.st.vuln>0)n=Math.floor(n*1.5); parts.push(`${ico("sword","#ff6b7f",15)}${n}${m.x?"×"+m.x:""}`); }
   if(m.b) parts.push(`${ico("shield","#5aa8ff",15)}${Math.round(m.b*sc)}`);
   if(m.str) parts.push(`${ico("up","#b48cff",15)}`);
   if(m.weak||m.vuln) parts.push(`${ico("skull","#c9a0ff",15)}`);

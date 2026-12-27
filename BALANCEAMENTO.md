@@ -187,3 +187,19 @@ Resultado do robô novo (perfil "pack", 60 corridas por classe, sem Maestria):
 | Hacker | 15% | 9.7 |
 
 Pirotécnico e Brigão ficaram baixos neste robô, mas estavam entre 13% e 20% no antigo. É provável que parte disso venha do jeito do robô novo jogar.
+
+## Rodada 9 — Brigão e Pirotécnico
+
+Medição de partida (60 corridas, perfil `pack`): Brigão 8%, Pirotécnico 0% (morria no andar 6,8 em média; perdia ~60 de vida por chefe a partir do andar 8).
+
+Mudanças:
+- **Brigão — Sangue quente (traço de classe):** todo turno em que joga ao menos um ataque, ganha 1 de Força até o fim da luta.
+- Brigão: Muralha de Músculos 12/16 → 15/20 de escudo; Suplex custa 4 de Força em vez de 5.
+- **Pirotécnico — Todo golpe acende (traço):** cada acerto aplica +1 de Queimadura; inimigos com 12+ de Queimadura causam 20% menos dano (a prévia da intenção já mostra o valor reduzido).
+- Pirotécnico: Coquetel 5/5 → 6/6 (7/7 → 8/8), Molotov 6 → 8 (9 → 11), Faísca 3 → 4 (4 → 6), Escudo de Sucata 9 → 11, Bomba de Fumaça 7 → 9, Escudo Térmico mín. 5 → 8 (10 melhorada); Grande Final 8 → 10; Cortina de Fumaça 10 → 15 de escudo.
+
+Atenção: durante os ajustes um comentário mal colocado desligou o Vulnerável sobre o jogador; as medições daquele intervalo (Hacker 40%) foram descartadas. Corrigido.
+
+Resultado (60 corridas cada, depois da correção): Brigão 12%, Pirotécnico 13%, Hacker 18%, Influenciadora 8%, Dublê 3%. A variação entre rodadas de 60 é de uns ±5 pontos.
+
+`tests/bot.js` aceita `MASMORRA=caminho.html` para medir outra versão do jogo.
