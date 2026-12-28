@@ -7,6 +7,7 @@ Protótipos para celular, cada um num único arquivo HTML, sem dependências:
 - `evacuacao.html`: **Protocolo: Evacuação**, cooperativo (1–4 pessoas)
 - `perimetro.html`: **Perímetro**, peças hexagonais (solo, 2–4 pessoas ou contra a IA)
 - `pijama.html`: **Fuga de Pijama**, plataforma estilo Mega Drive no mundo da Masmorra (celular na horizontal). Plano em `PLATAFORMA.md`
+- `flip7.html`: **Flip 7 Score +**, marcador de pontos para o jogo de cartas Flip 7 (português e inglês). O placar fica salvo no aparelho
 
 `index.html` é a página inicial com todos.
 

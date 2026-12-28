@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a4f57">
+<title>Flip 7 Score +</title>
+<meta name="claude:search" content="Flip 7 Score + is a scorekeeper for the card game Flip 7. Players tap the cards they kept each round and the page adds up numbers, the x2, the bonus cards and the 15 points for seven different numbers, then tracks totals to 200. Teal table, white playing cards with colourful numbers. Also: Flip Seven score sheet, score pad, marcador de pontos.">
+<link rel="manifest" href="flip7.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/flip7-192.png">
+<link rel="apple-touch-icon" href="icons/flip7-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+/* Lilita One (SIL Open Font License 1.1), embutida para funcionar sem internet */
+@font-face{font-family:Lilita;src:url(data:font/woff2;base64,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) format("woff2")}
+:root{color-scheme:dark;--bg:#0a4f57;--deep:#073a41;--panel:#0f636c;--line:#2a7f88;--txt:#fff;--mut:#b9dfe0;--sun:#ffc93c;--red:#e5432d;--ink:#12282b;--disp:Lilita,"Arial Rounded MT Bold",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+h1,h2{font-family:var(--disp);font-weight:400;line-height:1.05;margin:0}
+h1{font-size:40px;text-align:center}
+h2{font-size:27px;overflow-wrap:anywhere}
+p{margin:0}
+main{max-width:620px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.btn{background:var(--panel);border-radius:12px;padding:8px 14px;font-weight:700}
+.btn.sm{font-size:15px}
+.pri{width:100%;background:var(--sun);color:var(--ink);border-radius:16px;padding:14px;font:400 21px/1.1 var(--disp);min-height:56px;box-shadow:0 4px 0 #c08f10}
+.pri:active{transform:translateY(3px);box-shadow:0 1px 0 #c08f10}
+.pri:disabled{opacity:.45}
+.foot{position:sticky;bottom:0;margin-top:auto;background:var(--bg);padding:12px 0 max(18px,env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.top>:first-child{flex:1}
+.mut{color:var(--mut);font-size:15px}
+
+/* cartas */
+.card{display:grid;place-items:center;background:#fff;color:var(--c);border-radius:8px;font:400 27px/1 var(--disp);box-shadow:0 3px 0 #052b30;padding:0;border:3px solid #fff;user-select:none;-webkit-user-select:none}
+.card[aria-pressed=true]{background:var(--c);color:#fff;transform:translateY(-5px);box-shadow:0 8px 0 #052b30}
+.fan{display:flex;justify-content:center;height:150px;padding-top:26px}
+.fan .card{width:68px;height:98px;font-size:46px;margin:0 -11px;transform:translateY(calc(var(--i)*var(--i)*3px)) rotate(calc(var(--i)*7deg));box-shadow:-3px 3px 0 #05303633,0 0 0 1px #0002}
+@media(max-width:440px){.fan .card{width:58px;height:86px;font-size:39px}.fan{height:136px}}
+.fan.win{height:168px}.fan+h1{margin-top:8px}
+.fan.win .card{width:82px;height:116px;font-size:64px;margin:0 -5px}
+
+/* preparo */
+.seat{display:flex;gap:8px;margin-bottom:8px}
+.seat input,.tgt input,.hand input{flex:1;width:100%;min-height:48px;border:2px solid var(--line);background:var(--deep);border-radius:12px;padding:8px 14px;font-weight:600}
+.seat button{flex:none;width:44px;padding:0;font-size:20px}
+.seat button:disabled{opacity:.3}
+.tgt{display:flex;gap:8px;margin-top:8px}
+.tgt button{flex:1}.tgt input{max-width:100px;text-align:center}
+.on{background:#fff;color:var(--ink)}
+label.h,.h{display:block;font-weight:700;margin:20px 0 8px}
+
+/* placar */
+.row{display:block;width:100%;text-align:left;background:var(--panel);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.row.lead{background:#fff;color:var(--ink)}
+.row .l{display:flex;align-items:center;gap:10px}
+.row .n{flex:1;font-weight:700;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .n small{display:block;font-size:13px;font-weight:500;opacity:.85}
+.row .t{font:400 36px/1 var(--disp);min-width:62px;text-align:right}
+.pill{flex:none;border-radius:99px;padding:5px 12px;font-weight:700;font-size:15px;background:var(--sun);color:var(--ink)}
+.pill.no{background:none;box-shadow:inset 0 0 0 2px currentColor;color:inherit;opacity:.85}
+.pill.bust{background:var(--red);color:#fff}
+.bar{display:flex;height:8px;border-radius:9px;background:#0003;margin-top:10px;overflow:hidden}
+.bar i{background:#5fd3c6}.bar i+i{background:var(--sun)}
+.lead .bar{background:#0a4f5726}.lead .bar i:first-child{background:#0f7f8a}
+
+/* janelas */
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:620px;max-height:96dvh;background:var(--deep);color:var(--txt);border-radius:22px 22px 0 0;overflow:auto}
+dialog::backdrop{background:#021d21c0}
+.in{padding:16px max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.x{flex:none;width:44px;padding:0;font-size:20px}
+.sum{display:flex;align-items:center;gap:14px;min-height:62px;margin-bottom:12px}
+.sum b{font:400 58px/1 var(--disp);color:var(--sun)}
+.sum.b b{color:#ff8d7c}
+.sum span{color:var(--mut);overflow-wrap:anywhere}
+.nums{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:11px 6px}
+.nums .card{height:64px}
+.cnt{display:grid;place-content:center;text-align:center;border:2px dashed var(--line);border-radius:8px;font:400 19px/1 var(--disp);color:var(--mut)}
+.cnt.f{border:0;background:var(--sun);color:var(--ink)}
+.mods{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:18px 0 16px}
+.mods .card{height:50px;font-size:23px}
+.two{display:flex;gap:8px;margin-bottom:12px}.two>*{flex:1}
+.bustb{background:var(--panel);box-shadow:inset 0 0 0 2px #ff8d7c}
+.bustb[aria-pressed=true]{background:var(--red);box-shadow:none}
+.hand{margin-bottom:12px}
+.scroll{overflow-x:auto;margin-bottom:16px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:4px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:14px;max-width:90px;overflow:hidden;text-overflow:ellipsis}
+td button{background:none;width:100%;min-width:44px;font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.z{color:#ffa294}.f7{color:var(--sun)}
+tr.tot td{font:400 22px/1.6 var(--disp);border:0}
+.rank{list-style:none;margin:16px 0;padding:0}
+.rank li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.rank b:first-child{min-width:20px}
+.rank b{font:400 25px/1 var(--disp)}
+.rank span{flex:1;font-weight:700;overflow-wrap:anywhere}
+.rank small{display:block;font-weight:400;color:var(--mut);font-size:14px}
+.rules{padding-left:20px;margin:12px 0 18px}.rules li{margin-bottom:8px}
+#toast{pointer-events:none;position:fixed;inset:max(12px,env(safe-area-inset-top)) 16px auto;margin:0 auto;width:auto;max-width:440px;border:0;background:#fff;color:var(--ink);font-weight:600;border-radius:14px;padding:12px 16px;text-align:center;box-shadow:0 6px 24px #0006}
+@media(prefers-reduced-motion:no-preference){.card,.pri{transition:transform .12s,box-shadow .12s}.bar i{transition:width .3s}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<dialog id="sheet"></dialog>
+<dialog id="ask"></dialog>
+<div id="toast" popover="manual" role="status"></div>
+<script>
+{
+/* ---------- textos ---------- */
+const T={
+pt:{players:"Jogadores",player:"Jogador",add:"Adicionar jogador",target:"Pontos para vencer",start:"Começar",back:"Voltar ao placar",
+ round:"Rodada",rounds:"Rodadas",goal:"Meta",table:"Ordem da mesa",rank:"Classificação",rules:"Regras",dealer:"Dá as cartas",mark:"Marcar",bust:"Estourou",
+ close:"Fechar rodada",missing:n=>n==1?"Falta 1 jogador":`Faltam ${n} jogadores`,result:"Ver resultado",next:"Próximo",done:"Pronto",clear:"Limpar",hand:"Digitar total",
+ cards:"Toque nas cartas que ficaram na mesa",typed:"Total digitado",flip:"Flip 7! +15 pontos",seven:"Já são 7 números. Desmarque um para trocar.",
+ few:(c,n,w)=>`O baralho só tem ${n} ${n==1?"carta":"cartas"} ${c}. Confira: ${w}.`,tie:"Empate na liderança: joguem mais uma rodada.",
+ wins:n=>`${n} venceu!`,again:"Jogar de novo",newg:"Novo jogo",copy:"Copiar resultado",copied:"Resultado copiado",nocopy:"Não foi possível copiar",
+ best:"melhor rodada",busts:"estouros",flips:"Flip 7",none:"Nenhuma rodada fechada ainda.",edit:"Toque numa pontuação para corrigir.",total:"Total",
+ askRm:n=>`Remover ${n} e seus pontos?`,askNew:"Apagar este placar e começar outro?",rm:"Remover",yes:"Apagar",no:"Cancelar",closeX:"Fechar",up:"Mover para cima",
+ rl:["Some os números das cartas que ficaram na sua frente.","×2 dobra só a soma dos números.","Depois entram os bônus: +2, +4, +6, +8 e +10.","Sete números diferentes: Flip 7. Vale +15 e a rodada acaba na hora. O zero conta como número; cartas de bônus e de ação não.","Tirou número repetido? Estourou: 0 na rodada, a não ser que use uma Segunda Chance.","Congelar, Virar Três e Segunda Chance não valem pontos.","A partida acaba no fim da rodada em que alguém chega à meta. Vence o maior total."]},
+en:{players:"Players",player:"Player",add:"Add player",target:"Points to win",start:"Start game",back:"Back to scores",
+ round:"Round",rounds:"Rounds",goal:"Goal",table:"Table order",rank:"Ranking",rules:"Rules",dealer:"Deals",mark:"Score",bust:"Bust",
+ close:"Finish round",missing:n=>n==1?"1 player to score":`${n} players to score`,result:"See result",next:"Next",done:"Done",clear:"Clear",hand:"Type total",
+ cards:"Tap the cards left on the table",typed:"Typed total",flip:"Flip 7! +15 points",seven:"That's already 7 numbers. Deselect one to swap.",
+ few:(c,n,w)=>`The deck has only ${n} ${c} ${n==1?"card":"cards"}. Check: ${w}.`,tie:"Tied for the lead: play one more round.",
+ wins:n=>`${n} wins!`,again:"Play again",newg:"New game",copy:"Copy result",copied:"Result copied",nocopy:"Couldn't copy",
+ best:"best round",busts:"busts",flips:"Flip 7",none:"No finished rounds yet.",edit:"Tap a score to correct it.",total:"Total",
+ askRm:n=>`Remove ${n} and their points?`,askNew:"Erase these scores and start over?",rm:"Remove",yes:"Erase",no:"Cancel",closeX:"Close",up:"Move up",
+ rl:["Add the numbers on the cards left in front of you.","×2 doubles the number total only.","Then add the bonus cards: +2, +4, +6, +8 and +10.","Seven different numbers is a Flip 7: +15, and the round ends at once. Zero counts as a number; bonus and action cards don't.","Drew a repeated number? Bust: 0 for the round, unless you use a Second Chance.","Freeze, Flip Three and Second Chance are worth no points.","The game ends after the round in which someone reaches the goal. Highest total wins."]}};
+
+/* ---------- estado ---------- */
+/* marcação de um jogador na rodada: {n:[números], m:[bônus], x:dobro, b:estourou, h:total digitado} */
+const KEY="flip7score",MODS=[2,4,6,8,10],MAX=24;
+const COL=["#5b6770","#8a5a2b","#a07800","#d1332e","#0b8794","#2f8a3b","#8a3fa8","#c93d78","#4d7a14","#d2590f","#b3261e","#2766c4","#6b4bc0"];
+const $=q=>document.querySelector(q),app=$("#app"),sheet=$("#sheet"),askD=$("#ask");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+let uid=0;const mk=name=>({id:"p"+Date.now().toString(36)+uid++,name});
+let S={v:1,lang:/^pt/i.test(navigator.language)?"pt":"en",phase:"setup",target:200,order:"table",players:[mk(""),mk(""),mk("")],rounds:[],cur:{}};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===1&&Array.isArray(o.players)&&o.players.length)S={...S,...o}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const t=()=>T[S.lang];
+const nm=p=>p.name.trim()||`${t().player} ${S.players.indexOf(p)+1}`;
+
+/* ---------- pontuação ---------- */
+const isFlip=e=>!!e&&!e.b&&e.h==null&&e.n.length===7;
+function score(e){
+  if(!e||e.b)return 0;
+  if(e.h!=null)return e.h;
+  return e.n.reduce((a,b)=>a+b,0)*(e.x?2:1)+e.m.reduce((a,b)=>a+b,0)+(e.n.length===7?15:0);
+}
+const total=p=>S.rounds.reduce((a,r)=>a+score(r[p.id]),0);
+const ranking=()=>S.players.map(p=>({p,t:total(p)})).sort((a,b)=>b.t-a.t);
+const missing=()=>S.players.filter(p=>!S.cur[p.id]);
+function status(){ // "play" | "tie" | "over"
+  if(!S.rounds.length)return"play";
+  const r=ranking();
+  return r[0].t<S.target?"play":r[1]&&r[1].t===r[0].t?"tie":"over";
+}
+
+/* ---------- utilidades ---------- */
+let tt;
+function toast(m){const e=$("#toast");e.textContent=m;try{e.hidePopover()}catch(x){}try{e.showPopover()}catch(x){}clearTimeout(tt);tt=setTimeout(()=>{try{e.hidePopover()}catch(x){}},3200)}
+function ask(q,yes,fn){
+  askD.innerHTML=`<div class="in"><h2>${esc(q)}</h2><div class="two" style="margin-top:20px"><button class="btn" data-a="no">${t().no}</button><button class="btn" style="background:var(--red)" data-a="yes">${yes}</button></div></div>`;
+  askD.onclick=e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(!a)return;askD.close();if(a==="yes")fn()};
+  askD.showModal();
+}
+const show=h=>{sheet.innerHTML=`<div class="in">${h}</div>`;if(!sheet.open)sheet.showModal()};
+const head=h=>`<div class="top"><h2>${h}</h2><button class="btn x" data-a="x" aria-label="${t().closeX}">✕</button></div>`;
+const fan=(a,c="")=>`<div class="fan ${c}" aria-hidden="true">${a.map((v,i)=>`<div class="card" style="--i:${i-(a.length-1)/2};--c:${COL[v]}">${v}</div>`).join("")}</div>`;
+let lock;
+async function awake(){try{if(S.phase==="game"&&!document.hidden&&(!lock||lock.released))lock=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",awake);
+
+/* ---------- telas ---------- */
+function render(){
+  document.documentElement.lang=S.lang==="pt"?"pt-BR":"en";
+  S.phase==="setup"?setup():game();
+}
+function setup(){
+  const L=t(),on=S.rounds.length||Object.keys(S.cur).length;
+  app.innerHTML=`<div class="top"><span></span><button class="btn sm" data-a="lang" lang="${S.lang==="pt"?"en":"pt-BR"}">${S.lang==="pt"?"English":"Português"}</button><button class="btn sm" data-a="rules">${L.rules}</button></div>
+  ${on?"":fan([1,3,5,7,9,11,12])}<h1>Flip 7 Score +</h1>
+  <div class="h">${L.players}</div>
+  ${S.players.map((p,i)=>`<div class="seat"><input id="nm-${p.id}" data-id="${p.id}" maxlength="18" autocomplete="off" enterkeyhint="next" value="${esc(p.name)}" placeholder="${L.player} ${i+1}" aria-label="${L.player} ${i+1}"><button class="btn" data-a="up" data-i="${i}" ${i?"":"disabled"} aria-label="${L.up}: ${esc(nm(p))}">↑</button><button class="btn" data-a="rm" data-i="${i}" ${S.players.length>2?"":"disabled"} aria-label="${L.rm}: ${esc(nm(p))}">✕</button></div>`).join("")}
+  ${S.players.length<MAX?`<button class="btn" data-a="add">+ ${L.add}</button>`:""}
+  <label class="h" for="target">${L.target}</label>
+  <div class="tgt">${[100,200,300].map(v=>`<button class="btn ${S.target===v?"on":""}" data-a="tgt" data-v="${v}" aria-pressed="${S.target===v}">${v}</button>`).join("")}<input id="target" type="number" inputmode="numeric" min="1" max="9999" value="${S.target}"></div>
+  <div class="foot"><button class="pri" data-a="start">${on?L.back:L.start}</button></div>`;
+}
+function game(){
+  const L=t(),r=ranking(),st=status(),top=r[0].t,over=st==="over",miss=missing();
+  const dealer=S.players[S.rounds.length%S.players.length];
+  const list=S.order==="rank"?r:S.players.map(p=>({p,t:total(p)}));
+  app.innerHTML=`<div class="top"><div><h2>${over?L.wins(esc(nm(r[0].p))):`${L.round} ${S.rounds.length+1}`}</h2><span class="mut">${L.goal}: ${S.target}</span></div>
+  <button class="btn sm" data-a="hist">${L.rounds}</button><button class="btn sm" data-a="edit">${L.players}</button></div>
+  <div class="two">${["table","rank"].map(o=>`<button class="btn sm ${S.order===o?"on":""}" data-a="order" data-v="${o}" aria-pressed="${S.order===o}">${L[o]}</button>`).join("")}</div>
+  ${list.map(({p,t:tot})=>{const e=S.cur[p.id],s=score(e),w=v=>Math.min(100,v/S.target*100);
+    return`<button class="row ${top>0&&tot===top?"lead":""}" data-a="open" data-id="${p.id}" ${over?"disabled":""}><div class="l"><div class="n">${esc(nm(p))}${!over&&p===dealer?`<small>${L.dealer}</small>`:""}</div>${over?"":`<span class="pill ${!e?"no":e.b?"bust":""}">${!e?L.mark:e.b?L.bust:"+"+s}</span>`}<div class="t">${tot}</div></div><div class="bar"><i style="width:${w(tot)}%"></i><i style="width:${w(tot+s)-w(tot)}%"></i></div></button>`}).join("")}
+  <div class="foot"><button class="pri" data-a="${over?"end":miss.length?"nextm":"close"}">${over?L.result:miss.length?L.missing(miss.length):`${L.close} ${S.rounds.length+1}`}</button></div>`;
+  awake();
+}
+
+/* marcação: ri = índice de rodada fechada, ou null para a atual */
+let ed=null;
+const bag=()=>ed.ri==null?S.cur:S.rounds[ed.ri];
+function openEntry(id,ri=null){ed={id,ri,hand:bagOf(ri)[id]?.h!=null};entry()}
+const bagOf=ri=>ri==null?S.cur:S.rounds[ri];
+function parts(e){
+  if(!e)return t().cards;
+  if(e.b)return t().bust;
+  if(e.h!=null)return t().typed;
+  let s=e.n.slice().sort((a,b)=>a-b).join(" + ")||"0";
+  if(e.x)s=e.n.length>1?`(${s}) × 2`:s+" × 2";
+  return[s,...e.m.slice().sort((a,b)=>a-b),...(e.n.length===7?[15]:[])].join(" + ");
+}
+function entry(){
+  const L=t(),p=S.players.find(p=>p.id===ed.id),e=bag()[ed.id],n=e?.n||[],m=e?.m||[];
+  const act=document.activeElement?.dataset?.k;
+  const rest=ed.ri==null?missing().filter(q=>q!==p):[];
+  const c=(k,lab,on,col)=>`<button class="card" data-a="card" data-k="${k}" aria-pressed="${!!on}" style="--c:${col}">${lab}</button>`;
+  show(`${head(esc(nm(p))+(ed.ri==null?"":` · ${L.round} ${ed.ri+1}`))}
+  <div class="sum ${e?.b?"b":""}" aria-live="polite"><b id="pts">${score(e)}</b><span id="calc">${parts(e)}</span></div>
+  <div class="nums">${COL.map((col,i)=>c("n"+i,i,n.includes(i),col)).join("")}<div class="cnt ${n.length===7?"f":""}">${n.length}/7</div></div>
+  <div class="mods">${c("x","×2",e?.x,"#c2410c")}${MODS.map(v=>c("m"+v,"+"+v,m.includes(v),"#a15c00")).join("")}</div>
+  ${ed.hand?`<div class="hand"><input id="hand" type="number" inputmode="numeric" min="0" max="999" placeholder="${L.hand}" aria-label="${L.hand}" value="${e?.h??""}"></div>`:""}
+  <div class="two"><button class="btn bustb" data-a="bust" aria-pressed="${!!e?.b}">${L.bust}</button>${ed.hand?"":`<button class="btn" data-a="hand">${L.hand}</button>`}<button class="btn" data-a="clear">${L.clear}</button></div>
+  <button class="pri" data-a="nx">${rest.length?`${L.next}: ${esc(nm(after(p,rest)))}`:L.done}</button>`);
+  if(act)sheet.querySelector(`[data-k="${act}"]`)?.focus({preventScroll:true});
+}
+// próximo jogador sem marcação, seguindo a ordem da mesa
+const after=(p,rest)=>rest.find(q=>S.players.indexOf(q)>S.players.indexOf(p))||rest[0];
+function tap(k){
+  const b=bag(),old=b[ed.id];
+  const e=old&&old.h==null?{...old,n:[...old.n],m:[...old.m],b:false}:{n:[],m:[],x:false,b:false};
+  const v=+k.slice(1),arr=k[0]==="n"?e.n:e.m;let added=false;
+  if(k==="x")added=e.x=!e.x;
+  else if(arr.includes(v))arr.splice(arr.indexOf(v),1);
+  else{if(k[0]==="n"&&arr.length===7)return toast(t().seven);arr.push(v);added=true}
+  if(e.n.length||e.m.length||e.x)b[ed.id]=e;else delete b[ed.id];
+  ed.hand=false;save();entry();
+  if(added){
+    // aviso (não bloqueia, para quem joga com dois baralhos): cópias de cada carta no baralho
+    const max=k[0]==="n"?Math.max(1,v):1;
+    const has=S.players.filter(p=>{const q=b[p.id];return q&&q.h==null&&(k==="x"?q.x:(k[0]==="n"?q.n:q.m).includes(v))});
+    if(has.length>max)toast(t().few(k==="x"?"×2":k[0]==="n"?v:"+"+v,max,has.map(nm).join(", ")));
+    else if(k[0]==="n"&&e.n.length===7)toast(t().flip);
+  }
+}
+function hist(){
+  const L=t();
+  show(head(L.rounds)+(S.rounds.length?`<p class="mut">${L.edit}</p><div class="scroll"><table><thead><tr><th></th>${S.players.map(p=>`<th>${esc(nm(p))}</th>`).join("")}</tr></thead><tbody>
+  ${S.rounds.map((r,i)=>`<tr><td class="mut">${i+1}</td>${S.players.map(p=>{const e=r[p.id];return`<td><button data-a="fix" data-id="${p.id}" data-i="${i}" class="${e?.b?"z":isFlip(e)?"f7":""}" aria-label="${esc(nm(p))}, ${L.round} ${i+1}: ${score(e)}">${score(e)}${isFlip(e)?" ★":""}</button></td>`}).join("")}</tr>`).join("")}
+  <tr class="tot"><td></td>${S.players.map(p=>`<td>${total(p)}</td>`).join("")}</tr></tbody></table></div>`:`<p class="mut" style="margin-bottom:20px">${L.none}</p>`)+
+  `<div class="two"><button class="btn" data-a="rules">${L.rules}</button><button class="btn" data-a="new">${L.newg}</button></div>`);
+}
+function stats(p){const e=S.rounds.map(r=>r[p.id]);return{best:Math.max(0,...e.map(score)),busts:e.filter(e=>e?.b).length,flips:e.filter(isFlip).length}}
+function end(){
+  const L=t(),r=ranking();
+  show(`<div class="top"><span></span><button class="btn x" data-a="x" aria-label="${L.closeX}">✕</button></div>${fan([...String(r[0].t)].map(Number),"win")}<h1>${L.wins(esc(nm(r[0].p)))}</h1>
+  <ol class="rank">${r.map(({p,t:tot})=>{const s=stats(p);return`<li><b>${1+r.filter(q=>q.t>tot).length}</b><span>${esc(nm(p))}<small>${L.best} ${s.best} · ${L.busts} ${s.busts}${s.flips?` · ${L.flips} ×${s.flips}`:""}</small></span><b>${tot}</b></li>`}).join("")}</ol>
+  <div class="two"><button class="btn" data-a="copy">${L.copy}</button><button class="btn" data-a="hist">${L.rounds}</button></div><button class="pri" data-a="again">${L.again}</button>`);
+}
+const rules=()=>show(`${head(t().rules)}<ul class="rules">${t().rl.map(x=>`<li>${x}</li>`).join("")}</ul><button class="pri" data-a="x">${t().done}</button>`);
+const reset=phase=>{S.rounds=[];S.cur={};S.phase=phase;save();sheet.close();render();scrollTo(0,0)};
+
+/* ---------- ações ---------- */
+const A={
+  x:()=>sheet.close(),rules,hist,end,
+  lang(){S.lang=S.lang==="pt"?"en":"pt";save();render()},
+  add(){const p=mk("");S.players.push(p);save();render();$("#nm-"+p.id).focus()},
+  up(d){const i=+d.i;[S.players[i-1],S.players[i]]=[S.players[i],S.players[i-1]];save();render()},
+  rm(d){const p=S.players[+d.i],go=()=>{S.players=S.players.filter(q=>q!==p);for(const r of[...S.rounds,S.cur])delete r[p.id];save();render()};
+    S.rounds.length||S.cur[p.id]?ask(t().askRm(nm(p)),t().rm,go):go()},
+  tgt(d){S.target=+d.v;save();render()},
+  start(){S.phase="game";save();render();scrollTo(0,0)},
+  edit(){S.phase="setup";save();render();scrollTo(0,0)},
+  order(d){S.order=d.v;save();render()},
+  open:d=>openEntry(d.id),
+  nextm:()=>openEntry(missing()[0].id),
+  fix:d=>openEntry(d.id,+d.i),
+  card:d=>tap(d.k),
+  bust(){const b=bag(),e=b[ed.id];
+    if(e?.b){e.b=false;if(!e.n.length&&!e.m.length&&!e.x)delete b[ed.id]}
+    else b[ed.id]=e&&e.h==null?{...e,b:true}:{n:[],m:[],x:false,b:true};
+    ed.hand=false;save();entry()},
+  hand(){ed.hand=true;entry();$("#hand").focus()},
+  clear(){delete bag()[ed.id];ed.hand=false;save();entry()},
+  nx(){if(ed.ri!=null){ed=null;return hist()}
+    const p=S.players.find(p=>p.id===ed.id),rest=missing().filter(q=>q!==p);
+    rest.length?openEntry(after(p,rest).id):sheet.close()},
+  close(){S.rounds.push(S.cur);S.cur={};save();render();scrollTo(0,0);const s=status();s==="over"?end():s==="tie"&&toast(t().tie)},
+  again:()=>reset("game"),
+  new:()=>ask(t().askNew,t().yes,()=>reset("setup")),
+  async copy(){const txt=`Flip 7 Score + · ${S.rounds.length} ${t().rounds.toLowerCase()}\n`+ranking().map(({p,t:v},i,r)=>`${1+r.filter(q=>q.t>v).length}. ${nm(p)}: ${v}`).join("\n");
+    try{await navigator.clipboard.writeText(txt);toast(t().copied)}catch(e){toast(t().nocopy)}}
+};
+for(const el of[app,sheet])el.addEventListener("click",e=>{
+  if(e.target===sheet)return sheet.close(); // toque fora da janela
+  const b=e.target.closest("[data-a]");if(b&&!b.disabled)A[b.dataset.a](b.dataset);
+});
+sheet.addEventListener("close",()=>{ed=null;render()});
+app.addEventListener("input",e=>{
+  const p=S.players.find(p=>p.id===e.target.dataset.id);
+  if(p)p.name=e.target.value;
+  else if(e.target.id==="target"){const v=Math.floor(+e.target.value);if(v>0)S.target=Math.min(v,9999)}
+  save();
+});
+app.addEventListener("change",e=>{if(e.target.id==="target")e.target.value=S.target});
+app.addEventListener("keydown",e=>{
+  if(e.key!=="Enter"||!e.target.dataset.id||e.target.tagName!=="INPUT")return;
+  const a=[...app.querySelectorAll(".seat input")],i=a.indexOf(e.target);a[i+1]?a[i+1].focus():e.target.blur();
+});
+sheet.addEventListener("input",e=>{ // total digitado: atualiza sem redesenhar, para não perder o foco
+  if(e.target.id!=="hand")return;
+  const s=e.target.value,v=Math.min(999,Math.max(0,Math.floor(+s)));
+  if(s===""||isNaN(v))delete bag()[ed.id];else bag()[ed.id]={n:[],m:[],x:false,b:false,h:v};
+  save();const q=bag()[ed.id];$("#pts").textContent=score(q);$("#calc").textContent=parts(q);
+  for(const c of sheet.querySelectorAll("[aria-pressed=true]"))c.setAttribute("aria-pressed","false");
+  sheet.querySelector(".sum").classList.remove("b");
+});
+sheet.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="hand"){e.preventDefault();A.nx()}});
+render();
+try{if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
