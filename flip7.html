@@ -119,18 +119,18 @@ pt:{players:"Jogadores",player:"Jogador",add:"Adicionar jogador",target:"Pontos 
  close:"Fechar rodada",missing:n=>n==1?"Falta 1 jogador":`Faltam ${n} jogadores`,result:"Ver resultado",next:"Próximo",done:"Pronto",clear:"Limpar",hand:"Digitar total",
  cards:"Toque nas cartas que ficaram na mesa",typed:"Total digitado",flip:"Flip 7! +15 pontos",seven:"Já são 7 números. Desmarque um para trocar.",
  few:(c,n,w)=>`O baralho só tem ${n} ${n==1?"carta":"cartas"} ${c}. Confira: ${w}.`,tie:"Empate na liderança: joguem mais uma rodada.",
- wins:n=>`${n} venceu!`,again:"Jogar de novo",newg:"Novo jogo",copy:"Copiar resultado",copied:"Resultado copiado",nocopy:"Não foi possível copiar",
+ wins:n=>`${n} venceu!`,again:"Jogar de novo",copy:"Copiar resultado",copied:"Resultado copiado",nocopy:"Não foi possível copiar",
  best:"melhor rodada",busts:"estouros",flips:"Flip 7",none:"Nenhuma rodada fechada ainda.",edit:"Toque numa pontuação para corrigir.",total:"Total",
- askRm:n=>`Remover ${n} e seus pontos?`,askNew:"Apagar este placar e começar outro?",rm:"Remover",yes:"Apagar",no:"Cancelar",closeX:"Fechar",up:"Mover para cima",
+ askRm:n=>`Remover ${n} e seus pontos?`,fin:"Encerrar",home:"Tela inicial",askFin:"Encerrar a partida e voltar à tela inicial? O placar será apagado. Os jogadores continuam na lista.",rm:"Remover",no:"Cancelar",closeX:"Fechar",up:"Mover para cima",
  rl:["Some os números das cartas que ficaram na sua frente.","×2 dobra só a soma dos números.","Depois entram os bônus: +2, +4, +6, +8 e +10.","Sete números diferentes: Flip 7. Vale +15 e a rodada acaba na hora. O zero conta como número; cartas de bônus e de ação não.","Tirou número repetido? Estourou: 0 na rodada, a não ser que use uma Segunda Chance.","Congelar, Virar Três e Segunda Chance não valem pontos.","A partida acaba no fim da rodada em que alguém chega à meta. Vence o maior total."]},
 en:{players:"Players",player:"Player",add:"Add player",target:"Points to win",start:"Start game",back:"Back to scores",
  round:"Round",rounds:"Rounds",goal:"Goal",table:"Table order",rank:"Ranking",rules:"Rules",dealer:"Deals",mark:"Score",bust:"Bust",
  close:"Finish round",missing:n=>n==1?"1 player to score":`${n} players to score`,result:"See result",next:"Next",done:"Done",clear:"Clear",hand:"Type total",
  cards:"Tap the cards left on the table",typed:"Typed total",flip:"Flip 7! +15 points",seven:"That's already 7 numbers. Deselect one to swap.",
  few:(c,n,w)=>`The deck has only ${n} ${c} ${n==1?"card":"cards"}. Check: ${w}.`,tie:"Tied for the lead: play one more round.",
- wins:n=>`${n} wins!`,again:"Play again",newg:"New game",copy:"Copy result",copied:"Result copied",nocopy:"Couldn't copy",
+ wins:n=>`${n} wins!`,again:"Play again",copy:"Copy result",copied:"Result copied",nocopy:"Couldn't copy",
  best:"best round",busts:"busts",flips:"Flip 7",none:"No finished rounds yet.",edit:"Tap a score to correct it.",total:"Total",
- askRm:n=>`Remove ${n} and their points?`,askNew:"Erase these scores and start over?",rm:"Remove",yes:"Erase",no:"Cancel",closeX:"Close",up:"Move up",
+ askRm:n=>`Remove ${n} and their points?`,fin:"End game",home:"Home screen",askFin:"End this game and go to the home screen? The scores will be erased. The players stay on the list.",rm:"Remove",no:"Cancel",closeX:"Close",up:"Move up",
  rl:["Add the numbers on the cards left in front of you.","×2 doubles the number total only.","Then add the bonus cards: +2, +4, +6, +8 and +10.","Seven different numbers is a Flip 7: +15, and the round ends at once. Zero counts as a number; bonus and action cards don't.","Drew a repeated number? Bust: 0 for the round, unless you use a Second Chance.","Freeze, Flip Three and Second Chance are worth no points.","The game ends after the round in which someone reaches the goal. Highest total wins."]}};
 
 /* ---------- estado ---------- */
@@ -171,7 +171,10 @@ function ask(q,yes,fn){
   askD.showModal();
 }
 const show=h=>{sheet.innerHTML=`<div class="in">${h}</div>`;if(!sheet.open)sheet.showModal()};
-const head=h=>`<div class="top"><h2>${h}</h2><button class="btn x" data-a="x" aria-label="${t().closeX}">✕</button></div>`;
+// botão de encerrar, presente em todas as telas enquanto há partida
+const live=()=>S.phase==="game"||S.rounds.length||Object.keys(S.cur).length;
+const fin=()=>live()?`<button class="btn sm" data-a="fin">${t().fin}</button>`:"";
+const head=h=>`<div class="top"><h2>${h}</h2>${fin()}<button class="btn x" data-a="x" aria-label="${t().closeX}">✕</button></div>`;
 const fan=(a,c="")=>`<div class="fan ${c}" aria-hidden="true">${a.map((v,i)=>`<div class="card" style="--i:${i-(a.length-1)/2};--c:${COL[v]}">${v}</div>`).join("")}</div>`;
 let lock;
 async function awake(){try{if(S.phase==="game"&&!document.hidden&&(!lock||lock.released))lock=await navigator.wakeLock.request("screen")}catch(e){}}
@@ -184,7 +187,7 @@ function render(){
 }
 function setup(){
   const L=t(),on=S.rounds.length||Object.keys(S.cur).length;
-  app.innerHTML=`<div class="top"><span></span><button class="btn sm" data-a="lang" lang="${S.lang==="pt"?"en":"pt-BR"}">${S.lang==="pt"?"English":"Português"}</button><button class="btn sm" data-a="rules">${L.rules}</button></div>
+  app.innerHTML=`<div class="top"><span>${fin()}</span><button class="btn sm" data-a="lang" lang="${S.lang==="pt"?"en":"pt-BR"}">${S.lang==="pt"?"English":"Português"}</button><button class="btn sm" data-a="rules">${L.rules}</button></div>
   ${on?"":fan([1,3,5,7,9,11,12])}<h1>Flip 7 Score +</h1>
   <div class="h">${L.players}</div>
   ${S.players.map((p,i)=>`<div class="seat"><input id="nm-${p.id}" data-id="${p.id}" maxlength="18" autocomplete="off" enterkeyhint="next" value="${esc(p.name)}" placeholder="${L.player} ${i+1}" aria-label="${L.player} ${i+1}"><button class="btn" data-a="up" data-i="${i}" ${i?"":"disabled"} aria-label="${L.up}: ${esc(nm(p))}">↑</button><button class="btn" data-a="rm" data-i="${i}" ${S.players.length>2?"":"disabled"} aria-label="${L.rm}: ${esc(nm(p))}">✕</button></div>`).join("")}
@@ -197,8 +200,8 @@ function game(){
   const L=t(),r=ranking(),st=status(),top=r[0].t,over=st==="over",miss=missing();
   const dealer=S.players[S.rounds.length%S.players.length];
   const list=S.order==="rank"?r:S.players.map(p=>({p,t:total(p)}));
-  app.innerHTML=`<div class="top"><div><h2>${over?L.wins(esc(nm(r[0].p))):`${L.round} ${S.rounds.length+1}`}</h2><span class="mut">${L.goal}: ${S.target}</span></div>
-  <button class="btn sm" data-a="hist">${L.rounds}</button><button class="btn sm" data-a="edit">${L.players}</button></div>
+  app.innerHTML=`<div class="top"><div><h2>${over?L.wins(esc(nm(r[0].p))):`${L.round} ${S.rounds.length+1}`}</h2><span class="mut">${L.goal}: ${S.target}</span></div>${fin()}</div>
+  <div class="two"><button class="btn sm" data-a="hist">${L.rounds}</button><button class="btn sm" data-a="edit">${L.players}</button></div>
   <div class="two">${["table","rank"].map(o=>`<button class="btn sm ${S.order===o?"on":""}" data-a="order" data-v="${o}" aria-pressed="${S.order===o}">${L[o]}</button>`).join("")}</div>
   ${list.map(({p,t:tot})=>{const e=S.cur[p.id],s=score(e),w=v=>Math.min(100,v/S.target*100);
     return`<button class="row ${top>0&&tot===top?"lead":""}" data-a="open" data-id="${p.id}" ${over?"disabled":""}><div class="l"><div class="n">${esc(nm(p))}${!over&&p===dealer?`<small>${L.dealer}</small>`:""}</div>${over?"":`<span class="pill ${!e?"no":e.b?"bust":""}">${!e?L.mark:e.b?L.bust:"+"+s}</span>`}<div class="t">${tot}</div></div><div class="bar"><i style="width:${w(tot)}%"></i><i style="width:${w(tot+s)-w(tot)}%"></i></div></button>`}).join("")}
@@ -257,14 +260,14 @@ function hist(){
   show(head(L.rounds)+(S.rounds.length?`<p class="mut">${L.edit}</p><div class="scroll"><table><thead><tr><th></th>${S.players.map(p=>`<th>${esc(nm(p))}</th>`).join("")}</tr></thead><tbody>
   ${S.rounds.map((r,i)=>`<tr><td class="mut">${i+1}</td>${S.players.map(p=>{const e=r[p.id];return`<td><button data-a="fix" data-id="${p.id}" data-i="${i}" class="${e?.b?"z":isFlip(e)?"f7":""}" aria-label="${esc(nm(p))}, ${L.round} ${i+1}: ${score(e)}">${score(e)}${isFlip(e)?" ★":""}</button></td>`}).join("")}</tr>`).join("")}
   <tr class="tot"><td></td>${S.players.map(p=>`<td>${total(p)}</td>`).join("")}</tr></tbody></table></div>`:`<p class="mut" style="margin-bottom:20px">${L.none}</p>`)+
-  `<div class="two"><button class="btn" data-a="rules">${L.rules}</button><button class="btn" data-a="new">${L.newg}</button></div>`);
+  `<div class="two"><button class="btn" data-a="rules">${L.rules}</button></div>`);
 }
 function stats(p){const e=S.rounds.map(r=>r[p.id]);return{best:Math.max(0,...e.map(score)),busts:e.filter(e=>e?.b).length,flips:e.filter(isFlip).length}}
 function end(){
   const L=t(),r=ranking();
   show(`<div class="top"><span></span><button class="btn x" data-a="x" aria-label="${L.closeX}">✕</button></div>${fan([...String(r[0].t)].map(Number),"win")}<h1>${L.wins(esc(nm(r[0].p)))}</h1>
   <ol class="rank">${r.map(({p,t:tot})=>{const s=stats(p);return`<li><b>${1+r.filter(q=>q.t>tot).length}</b><span>${esc(nm(p))}<small>${L.best} ${s.best} · ${L.busts} ${s.busts}${s.flips?` · ${L.flips} ×${s.flips}`:""}</small></span><b>${tot}</b></li>`}).join("")}</ol>
-  <div class="two"><button class="btn" data-a="copy">${L.copy}</button><button class="btn" data-a="hist">${L.rounds}</button></div><button class="pri" data-a="again">${L.again}</button>`);
+  <div class="two"><button class="btn" data-a="copy">${L.copy}</button><button class="btn" data-a="hist">${L.rounds}</button><button class="btn" data-a="fin">${L.home}</button></div><button class="pri" data-a="again">${L.again}</button>`);
 }
 const rules=()=>show(`${head(t().rules)}<ul class="rules">${t().rl.map(x=>`<li>${x}</li>`).join("")}</ul><button class="pri" data-a="x">${t().done}</button>`);
 const reset=phase=>{S.rounds=[];S.cur={};S.phase=phase;save();sheet.close();render();scrollTo(0,0)};
@@ -296,7 +299,8 @@ const A={
     rest.length?openEntry(after(p,rest).id):sheet.close()},
   close(){S.rounds.push(S.cur);S.cur={};save();render();scrollTo(0,0);const s=status();s==="over"?end():s==="tie"&&toast(t().tie)},
   again:()=>reset("game"),
-  new:()=>ask(t().askNew,t().yes,()=>reset("setup")),
+  // sem pontos marcados, ou com a partida já decidida, volta direto; os jogadores ficam para a próxima
+  fin(){const go=()=>reset("setup");(S.rounds.length||Object.keys(S.cur).length)&&status()!=="over"?ask(t().askFin,t().fin,go):go()},
   async copy(){const txt=`Flip 7 Score + · ${S.rounds.length} ${t().rounds.toLowerCase()}\n`+ranking().map(({p,t:v},i,r)=>`${1+r.filter(q=>q.t>v).length}. ${nm(p)}: ${v}`).join("\n");
     try{await navigator.clipboard.writeText(txt);toast(t().copied)}catch(e){toast(t().nocopy)}}
 };
