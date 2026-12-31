@@ -1,7 +1,7 @@
 // Service worker: deixa os jogos funcionando sem internet.
 // Estratégia: responde do cache na hora e atualiza o cache em segundo plano quando há internet.
 // Ao publicar uma versão nova dos jogos, aumente VERSION para forçar a troca do cache.
-const VERSION = "jogos-v23";
+const VERSION = "jogos-v24";
 const FILES = [
   "./", "./index.html",
   "./perimetro.html", "./evacuacao.html", "./masmorra.html", "./pijama.html", "./duelo.html", "./flip7.html", "./foradoar.html",
